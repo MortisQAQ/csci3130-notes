@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSCI3130 Lecture 5 学习笔记（上下文无关文法）</title>
+<link rel="stylesheet" href="web-assets/katex.min.css">
+<style>
+:root{--ink:#26332e;--muted:#6e7971;--paper:#fbf8ef;--paper2:#f3eee1;--teal:#1c776b;--line:#d9d0be;--accent:#b47b35}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#e7e0d1;font-family:Cambria,'Noto Serif SC','Songti SC','Microsoft YaHei',serif;line-height:1.78}
+.top{position:sticky;top:0;z-index:20;height:54px;background:rgba(251,248,239,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 24px;backdrop-filter:blur(10px)}
+.brand{font-family:Georgia,serif;font-weight:700;letter-spacing:.04em;color:var(--teal);white-space:nowrap;flex-shrink:0;text-decoration:none}
+.nav-links{display:flex;gap:4px;font:12px/1.4 system-ui,sans-serif;overflow-x:auto;scrollbar-width:none;white-space:nowrap;flex:1;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--muted);text-decoration:none;padding:3px 7px;border-radius:4px;flex-shrink:0}
+.nav-links a:hover,.nav-links a.curr{background:#e7f0e8;color:var(--teal);font-weight:600}
+.status{font:12px/1.4 system-ui,sans-serif;color:var(--muted);margin-left:auto;white-space:nowrap;flex-shrink:0}
+.progress{position:absolute;bottom:-2px;left:0;height:2px;background:var(--accent);width:0}
+.layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:270px minmax(0,880px);gap:40px;padding:40px 28px 90px}
+.toc{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 105px);overflow:auto;font:13px/1.55 system-ui,sans-serif;padding-right:6px}
+.toc h2{font-family:Cambria,serif;font-size:18px;color:var(--teal);margin:0 0 14px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 6px;border-left:2px solid transparent;border-radius:0 4px 4px 0}
+.toc a.sub{padding-left:16px;font-size:12px}
+.toc a:hover,.toc a.active{color:var(--teal);font-weight:700;border-left-color:var(--teal);background:rgba(28,119,107,.06)}
+.page{background:var(--paper);padding:52px 68px;box-shadow:0 12px 40px rgba(52,42,26,.12);min-width:0}
+.page h1{font-size:clamp(26px,3.6vw,40px);line-height:1.22;color:#1b5e56;margin:0 0 22px;letter-spacing:-.02em}
+.page h2{border-top:1px solid var(--line);padding-top:26px;margin-top:40px;color:#24695f;font-size:25px;scroll-margin-top:70px}
+.page h3{color:#8c5a27;font-size:19.5px;margin-top:26px;scroll-margin-top:70px}
+.page h4{color:#6d5a3d;font-size:16px;margin-top:20px}
+.page a{color:#187064;overflow-wrap:anywhere}
+.page img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px;margin:10px 0}
+.page hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+.page blockquote{margin:18px 0;padding:12px 20px;border-left:4px solid #9eb8a6;background:#f2f5ed;color:#415247}
+.page table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.94em;display:block;overflow-x:auto}
+.page th{background:#e7f0e8;color:#205e54;white-space:nowrap}
+.page th,.page td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+.page tbody tr:nth-child(even){background:rgba(243,238,225,.45)}
+.page code{background:#eee9dc;border-radius:3px;padding:1px 5px;font-size:.89em;font-family:Consolas,'Cascadia Mono',monospace;overflow-wrap:anywhere}
+.page pre{background:#243530;color:#eef4e8;overflow:auto;padding:16px 18px;border-radius:5px;line-height:1.5;font:13px/1.55 Consolas,'Cascadia Mono',monospace}
+.page pre code{background:none;padding:0;overflow-wrap:normal;word-break:normal}
+.page details{margin:12px 0;padding:10px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.page details summary{cursor:pointer;color:#1b5e56;font-weight:700;padding:2px 0}
+.page details[open] summary{margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.callout{margin:18px 0;padding:13px 18px;border-radius:8px;border-left:4px solid var(--teal);background:#eff7f5;color:#23352f}
+.callout.tip{border-left-color:#1c776b;background:#eff7f5}
+.callout.note{border-left-color:#2b6cb0;background:#eef5fc}
+.callout.warn,.callout.warning{border-left-color:#c97a16;background:#fdf6e7}
+.callout-title{font-weight:700;margin-bottom:5px;font-family:system-ui,-apple-system,'Microsoft YaHei',sans-serif;font-size:14.5px;color:#1b5e56}
+.callout.note .callout-title{color:#1e4e8c}
+.callout.warn .callout-title,.callout.warning .callout-title{color:#9a5808}
+.diagram-card{margin:22px 0;padding:14px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.diagram-tools{display:flex;gap:8px;justify-content:flex-end;font:12px system-ui,sans-serif;margin-bottom:4px}
+.diagram-tools button,.source-toggle{border:1px solid #b9aa91;background:#fffaf0;color:#426058;border-radius:3px;padding:4px 9px;cursor:pointer}
+.diagram-tools button:hover,.source-toggle:hover{background:#e7f0e8}
+.diagram-svg{overflow:auto;text-align:center;padding:10px}
+.diagram-svg svg{max-width:100%;height:auto;transform-origin:top center;transition:transform .12s ease}
+.inline-svg-card svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.source{display:none;margin-top:8px}
+.source pre{margin:0;background:#303a36}
+.source.open{display:block}
+.error{color:#a43d2d;background:#f9e8df;padding:10px;border-left:3px solid #a43d2d;font:13px system-ui,sans-serif}
+.runinfo{font:12px/1.6 system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);margin-top:36px;padding-top:15px}
+@media(max-width:960px){.layout{display:block;padding:18px 10px}.toc{position:relative;top:auto;max-height:220px;margin-bottom:18px;background:var(--paper);padding:16px}.page{padding:28px 20px}.top{padding:0 14px;gap:10px}.brand{font-size:13px}.status{display:none}}
+@media print{body{background:white}.top,.toc,.diagram-tools,.source-toggle,.runinfo{display:none}.layout{display:block;padding:0}.page{box-shadow:none;padding:0}.diagram-card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="课程笔记索引.html">CSCI3130 · LECTURE 5 笔记</a>
+  <nav class="nav-links" aria-label="课程笔记切换">
+    <a href="课程笔记索引.html">总目录</a>
+    <a href="lec1-学习笔记.html">Lec 1</a>
+    <a href="lec2-学习笔记.html">Lec 2</a>
+    <a href="lec3-学习笔记.html">Lec 3</a>
+    <a href="lec4-自学教材.html">Lec 4</a>
+    <a href="lec5-自学教材.html">Lec 5</a>
+    <a href="lec6-自学教材.html">Lec 6</a>
+    <a href="lec7-自学教材.html">Lec 7</a>
+    <a href="lec8-自学教材.html">Lec 8</a>
+    <a href="lec9-自学教材.html">Lec 9</a>
+    <a href="lec10-自学教材.html">Lec 10</a>
+    <a href="期中CheatSheet.html">期中CS</a>
+    <a href="Quiz5-CheatSheet.html">Quiz5 CS</a>
+    <a href="真题/真题精选-Quiz2.html">Quiz2真题</a>
+    <a href="Homework2/题型总结.html">HW2总结</a>
+    <a href="Homework4/HW4-Quiz4-Cheat-Sheet.html">HW4 CS</a>
+    <a href="tutorials/Tutorial 8 - 复习要点.html">Tut 8</a>
+    <a href="PastExam/期末资料与真题清单.html">真题清单</a>
+  </nav>
+  <span class="status" id="status">正在解析正文…</span>
+  <span class="progress" id="progress"></span>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="章节目录"><h2>目录</h2><div id="toc-list">生成中…</div></nav>
+  <main class="page">
+    <article id="content"></article>
+    <div class="runinfo">离线 HTML 笔记：源文件 <code>lec5-学习笔记.mdx</code>，正文由本地 Marked 解析，流程图/状态图由本地 Mermaid / Viz.js 渲染，公式由本地 KaTeX 渲染（依赖 <code>web-assets/</code>）。双击 HTML 即可离线阅读与打印。</div>
+  </main>
+</div>
+<script id="source-md" type="application/json">"# CSCI3130 形式语言与自动机理论：Lecture 5 学习笔记\n\n课程：Formal Languages and Automata Theory；授课：何宗易 Tsung-Yi Ho。本文中的 Pxx 是原讲义 PDF 页码，λ 表示空串。\n\n这一讲把“语言”从有限记忆扩展到递归结构：用文法（grammar）产生串，用推导树（derivation tree）表示产生过程，再讨论怎样解析（parsing）、以及文法为什么会二义（ambiguous）。\n\n## 目录\n\n1. [上下文无关文法](#一上下文无关文法)\n2. [推导和推导树](#二推导和推导树)\n3. [解析](#三解析)\n4. [二义性](#四二义性)\n5. [程序语言](#五程序语言)\n6. [自测题与答案](#自测题与答案)\n\n## 一、上下文无关文法\n\n### 1.1 语言层次（language hierarchy，P3–6）\n\n正则语言（regular language）可以由有限自动机（finite automaton）识别。`{a^n b^n : n≥0}` 需要记住 a 的数量，再检查 b 的数量，不能用有限自动机识别，但可以用下推自动机（pushdown automaton）或 CFG 描述。讲义给出的包含关系为：\n\n```text\nRegular Languages ⊊ Context-Free Languages\n```\n\n例如 `{a^n b^n : n≥0}` 是上下文无关但不是正则语言。\n\n![P6：正则语言与上下文无关语言](notes-img/lec5-rewrite/page-06.png)\n\n一句话理解差别：DFA 只有“当前状态”这点记忆，记不住已经读了多少个 a；CFG 的递归规则相当于可以“留一个待办”，等读完 b 再逐条销掉。\n\n### 1.2 定义 5.1：上下文无关文法（context-free grammar, CFG）四元组（P7–9）\n\n上下文无关文法（context-free grammar, CFG）写作 `G=(V,T,S,P)`：\n\n| 记号 | 含义 |\n|---|---|\n| `V` | 变量（variable）或非终结符（nonterminal）集合 |\n| `T` | 终结符（terminal）集合，且 `V∩T=∅` |\n| `S∈V` | 起始变量 |\n| `P` | 产生式（production）集合；每条规则为 `A→x`，其中 `A∈V`、`x∈(V∪T)*` |\n\n称为“上下文无关”（context-free），是因为只要当前有变量 `A`，无论它左右是什么符号，都可以用 `A→x` 替换。若 `S⇒*w` 且 `w∈T*`（其中 `⇒*` 表示经过 0 步或多步推导（derivation），`T*` 表示纯终结符拼成的成品串），则 `w` 是该文法生成的字符串：\n\n```text\nL(G) = {w∈T* : S⇒*w}\n```\n\n若存在 CFG `G` 使 `L=L(G)`，则 `L` 是上下文无关语言（context-free language, CFL）。\n\n### 1.3 例子（P10–21）\n\n**相同数量的 a 和 b（P10–12）**：\n\n```text\nS → aSb | λ\n```\n\n推导 `S⇒aSb⇒aaSbb⇒aabb`，所以 `L(G)={a^n b^n:n≥0}`。每次递归同时增加一个 a 和一个 b，因此 a 总在 b 的左侧。\n\n**回文（P13–15）**：\n\n```text\nS → aSa | bSb | λ\n```\n\n两端每次加入相同字符，最后用 λ 结束，所以生成偶数长度回文。P15 写成 `L(G)={ww^R:w∈{a,b}*}`，它是上下文无关但不是正则语言。\n\n**线性文法（linear grammar，P16–18）**：每条规则右侧至多有一个变量，例如：\n\n```text\nS → abB\nA → aaBb\nB → bbAa\nA → λ\n```\n\n正则文法和线性文法都是 CFG，但 `S→SS` 这类规则使 CFG 不一定是线性的。\n\n**`n≠m` 的例子（P18）**：`L={aⁿbᵐ:n≠m}`，即串形如“若干 a 后接若干 b”，但 a 的个数 `n` 与 b 的个数 `m` 不相等。\n\n```text\nS → AS1 | S1B\nS1 → aS1b | λ\nA → aA | a\nB → bB | b\n```\n\n`A` 生成至少一个 a（`a⁺`），`B` 生成至少一个 b（`b⁺`），`S1` 生成 `aᵏbᵏ`。于是 `AS1` 得到 `aᵖ⁺ᵏbᵏ`（`n>m`），`S1B` 得到 `aᵏbᵏ⁺ᵠ`（`n\u003cm`），两支合起来正好是 `n≠m`。`S` 没有 λ 规则，因为 `λ` 对应 `n=m=0`，不属于该语言。这个文法包含 `S→AS1` 这类右侧有两个变量的规则，所以不是线性文法。\n\n**匹配括号（balanced parentheses，P19–21）**：把 a 看作左括号、b 看作右括号：\n\n```text\nS → aSb | SS | λ\n```\n\n`aSb` 表示**一对括号夹住一个合法串**（嵌套），`SS` 表示**两个合法串首尾相接**（串联）。两条都需要：只有 `aSb` 时每步都是“套一层”，永远得到 `aⁿbⁿ`，生成不出 `abab`（即 `()()`）；只有 `SS` 时又造不出括号对。\n\n语言可描述为：每个前缀中 a 的数量不少于 b 的数量，且总数相等。\n\n`aabb`（即 `(())`）走纯嵌套：\n\n```text\nS ⇒ aSb ⇒ aaSbb ⇒ aabb\n```\n\n`abab`（即 `()()`）必须用串联：\n\n```text\nS ⇒ SS ⇒ abS ⇒ abab\n```\n\n两条规则都不会让某个前缀出现 b 多于 a 的情况，所以不会出现“右括号先于左括号”的前缀。\n\n> 另有一个等价变体 `S → aSbS | λ`：末尾那个 `S` 就是“接在后面的另一个合法串”，一条规则同时表达嵌套与串联。讲义 P21 用的是 `aSb | SS | λ` 这种两条规则的写法。\n\n![P21：匹配括号的语言](notes-img/lec5-rewrite/page-21.png)\n\n这几个例子背后是同一套写法：**配对/嵌套**写成 `A→xAy`（两边同时加），**并列/重复**写成 `A→AA`，最后用 `λ` 收尾。看到“两端要相同”就想到第一种，看到“可以分成两段”就想到第二种。\n\n## 二、推导和推导树\n\n### 2.1 推导顺序（derivation order，P22–24）\n\n若 `uAv` 中的变量 `A` 用 `A→x` 替换，就有 `uAv⇒uxv`；重复若干步写作 `⇒*`。含变量的中间串是句型（sentential form），只有完全由终结符组成的句型才是语言中的字符串。\n\n若句型有多个变量，展开顺序可以不同。最左推导（leftmost derivation）每次展开最左变量；最右推导（rightmost derivation）每次展开最右变量。二者可以对应同一棵推导树。\n\n讲义 P24 的 Example 5.5 专门演示顺序：\n\n```text\n1. S → aAB      2. A → bBb\n3. B → A        4. B → λ\n```\n\n同一个串 `abbbb` 的两种推导：\n\n```text\n最左：S ⇒ aAB ⇒ abBbB ⇒ abAbB ⇒ abbBbbB ⇒ abbbbB ⇒ abbbb\n最右：S ⇒ aAB ⇒ aA ⇒ abBb ⇒ abAb ⇒ abbBbb ⇒ abbbb\n```\n\n两条路线替换的规则集合相同（都是 1、2、3、2、4、4），只是先后不同，因此对应同一棵推导树。判断某一步是不是“最左”，只看被替换的变量左边是否还有变量即可。\n\n![P24：最左推导与最右推导](notes-img/lec5-rewrite/page-24.png)\n\n### 2.2 推导树（derivation tree / parse tree）：定义 5.3（P25–38）\n\n推导树是有序树：\n\n1. 根节点标记 `S`。\n2. 每个内部节点标记变量。\n3. 若 `A` 的孩子从左到右是 `X1,…,Xk`，则必须有规则 `A→X1…Xk`。\n4. 每个叶子标记终结符或 λ。\n5. λ 叶子不能有兄弟。\n\n![P26：推导树 Definition 5.3](notes-img/lec5-rewrite/page-26.png)\n\n第 3 条是检查推导树对不对的唯一标准：**每个内部节点的孩子，必须能一字不差地对上某条产生式的右部**。画完树后逐个内部节点核对，比反复读整棵树可靠。\n\n从左到右读取叶子并忽略 λ，得到树的产出（yield）。定理 5.1：`w∈L(G)` 当且仅当存在以 `S` 为根、产出为 `w` 的推导树。完整树的叶子都是终结符或 λ；部分树（partial derivation tree）可以保留变量叶子。\n\nP31–32 的完整例子用 `S→AB`、`A→aaA|λ`、`B→Bb|λ`，它生成 `{a^(2n)b^m:n,m≥0}`。为生成 `aab`：\n\n```text\nS\n├─ A\n│  ├─ a\n│  ├─ a\n│  └─ A\n│     └─ λ\n└─ B\n   ├─ B\n   │  └─ λ\n   └─ b\n```\n\n从左到右读叶子：`a a λ λ b`，忽略 λ 后 yield 是 `aab`。P31–32 的图使用深度优先、从左到右展开尚未展开的分支。\n\n![P32：推导树与 yield](notes-img/lec5-rewrite/page-32.png)\n\n读图时按这个顺序走，就不容易读错：\n\n1. 先看根的孩子是什么产生式（这里是 `S→AB`）。\n2. 对每个变量孩子继续向下，直到叶子。\n3. 把所有叶子从左到右排成一行，**只删 λ，不调换顺序**。\n4. 若这一行正好是目标串，这棵树就是该串的一棵推导树。\n\n**部分推导树（P33–36）**：性质 3、4、5 保留，但根不一定是 `S`；叶子可以来自 `V∪T∪{λ}`。例如推导 `S⇒AB⇒aaAB` 的部分树 yield 为 `aaAB`，它是句型，不是最终语言字符串。\n\n## 三、解析\n\n### 3.1 解析（parsing）和穷举搜索（exhaustive search，P40–53）\n\n给定 CFG `G` 和终结符串 `w`，解析要回答 `w∈L(G)?`，并在答案为是时找到产生式推导或推导树。\n\n穷举搜索按轮次尝试所有推导，直到找到 `w` 或确认没有推导。若有 `A→λ` 或单位产生式 `A→B`，句型长度可能不增加，搜索可能不终止（P47–48）。没有这两类规则时，长度和终结符数量都不超过 `|w|`，最多约 `2|w|` 轮；若每轮产生式数为 `|P|`，时间上界量级为 `O(|P|^(2|w|+1))`（P49–52）。\n\n![P45：穷举解析的搜索树，只有一条分支通向 aabb](notes-img/lec5-rewrite/page-45.png)\n\n看图就明白为什么慢：`S⇒SS⇒SSS` 会让句型越来越长，`S⇒SS⇒S`（左支取 λ）又绕回原样，大量分支与目标串无关；真正通向 `aabb` 的只有 `S⇒aSb⇒aaSbb⇒aabb` 这一条。\n\nCYK 给出一般 CFG 的 `O(|w|^3)` 解析算法（P53）：它不在所有推导上盲目搜索，而是自底向上把“每个子串能由哪些变量生成”记下来，重复利用。\n\n### 3.2 S-grammar（确定性文法，P54–56）\n\nS-grammar 的产生式形如：\n\n```text\nA → aA1A2…Ak\n```\n\n其中 `a` 是一个终结符，后面是变量串；对固定的左侧变量 `A` 和首终结符 `a`，最多只有一条规则。例：\n\n```text\nS → aS | bSS | c\n```\n\n解析时当前输入符号唯一决定规则，没有分支；每个输入符号只需处理一次，所以时间为 `|w|`，即线性时间（P55–56）。例如 `abcc` 的推导唯一：\n\n```text\nS ⇒ aS ⇒ abSS ⇒ abcS ⇒ abcc\n```\n\n每读到一个字符（a、b、c、c），当前最左变量要用的规则就唯一确定，不需要回溯。\n\n![P55：S-grammar 与唯一推导](notes-img/lec5-rewrite/page-55.png)\n\n注意右侧那个反例：`S→aS | bSS | aSS | c` 不满足 S-grammar，因为对 `(S,a)` 有两条规则（`aS` 与 `aSS`），读到 a 时无法唯一决定。\n\n## 四、二义性（ambiguity）\n\n### 4.1 定义 5.5（P57–70）\n\n若存在某个 `w∈L(G)`，它有两棵不同的推导树，则 CFG `G` 是二义的（ambiguous）。等价地，存在两个不同的最左推导（leftmost derivations），或两个不同的最右推导（rightmost derivations），生成同一字符串（P64–65）。\n\n**第一个例子（例 5.10，P58）**：`S→aSb | SS | λ` 生成匹配括号串，但 `aabb` 有两种不同的推导结构：\n\n- **嵌套**：`S⇒aSb⇒aaSbb⇒aabb`，一对套一对；\n- **串联**：先用 `S→SS`，让左支取 λ（`S⇒SS⇒S`），再由右支 `S⇒aSb⇒aaSbb⇒aabb`。\n\n两棵树的叶子都是 `a a b b`，但根节点用的产生式不同（`aSb` 与 `SS`），所以是两棵不同的树。\n\n![P58：aabb 的两棵推导树](notes-img/lec5-rewrite/page-58.png)\n\n**第二个例子（例 5.11，P61）**：\n\n```text\nE → E + E | E * E | (E) | a\n```\n\n字符串 `a+a*a` 有两棵树：`(a+a)*a` 和 `a+(a*a)`。令 `a=2`，结果分别是 8 和 6；同一个输入得到不同结果，说明二义性会影响程序语义。\n\n![P61：a+a*a 的两棵推导树](notes-img/lec5-rewrite/page-61.png)\n\n左树先算 `a+a`，再乘 `a`；右树先算 `a*a`，再加 `a`。两棵树的叶子从左到右都是 `a + a * a`，但结合方式不同——这正是“二义”的可视化：**同一个 yield，不同的树**。\n\n### 4.2 用文法编码优先级与结合性（P71–74）\n\n```text\nE → E + T | T\nT → T * F | F\nF → (E) | a\n```\n\n`E` 负责加法，`T` 负责乘法，`F` 负责原子和括号。因为 `T` 位于 `E` 的下一层，乘法优先于加法；每个合法字符串只有一棵推导树。\n\n结合性由递归方向决定：`E→E+T` 的左边仍是 `E`，所以 `a+b+c` 只能解析成 `(a+b)+c`，即左结合。若写成 `E→T+E`，就变成右结合。\n\n### 4.3 Dangling else 与固有二义（P75–79）\n\n- **Dangling else**：`if e1 then if e2 then s1 else s2` 中，`else` 可以配给内层或外层 `if`。通常规定 `else` 配给最近尚未配对的 `if`。\n\n![P76：else 的两种归属，对应两棵不同的语法树](notes-img/lec5-rewrite/page-76.png)\n\n两棵树读起来很直观：上图 `else` 属于内层 `if`（`STMT` 包含 `else stmt2`），下图 `else` 属于外层 `if`（`STMT` 只到 `stmt1`，`else` 与它平级）。语法不写清楚，编译器就只能在两者之间猜。\n\n**固有二义（inherently ambiguous，P77–78）**：有些 CFL 的每一个 CFG 都二义，这种语言称为固有二义语言。指出一个文法有两棵树，只能证明该文法二义，不能证明语言固有二义。\n\n**练习 5.3.6（P79）**：题目给出\n\n```text\nS → AB | aaB\nA → a | Aa\nB → b\n```\n\n取 `w=aab`。两条不同的最左推导为：\n\n```text\nS ⇒ aaB ⇒ aab\nS ⇒ AB ⇒ AaB ⇒ aaB ⇒ aab\n```\n\n所以同一个字符串有两条不同的最左推导，文法是二义的。\n\n![P79：Exercise 5.3.6 与两条最左推导](notes-img/lec5-rewrite/page-79.png)\n\n注意两条推导的**第一步不同**：一条直接用 `S→aaB`，另一条先 `S→AB` 再展开 `A`。只比较推导的后续步骤，是看不出二义的。\n\n## 五、程序语言\n\n编译器中的 parser 使用文法识别程序结构并构造推导树，再据此生成中间代码或机器代码（P81–87）。例如输入 `10+2*5`，二义文法可得到：\n\n```text\nE → E + E | E * E | INT\nE ⇒ E+E ⇒ E+E*E ⇒ 10+E*E ⇒ 10+2*E ⇒ 10+2*5\n```\n\nBNF 是描述程序语言的常用 CFG 记法：\n\n```text\n\u003cexpr> ::= \u003cterm> | \u003cexpr> + \u003cterm>\n\u003cterm> ::= \u003cfactor> | \u003cterm> * \u003cfactor>\n```\n\n![P84：用 CFG 描述语句与表达式](notes-img/lec5-rewrite/page-84.png)\n\n同一棵树也直接决定代码生成的顺序：先算子树，再把结果往上传。\n\n![P87：由推导树生成机器码](notes-img/lec5-rewrite/page-87.png)\n\n图中先算 `2*5` 得到 `a`，再算 `10+a`；如果换成另一棵树先算 `10+2`，再乘以 `5`，生成的就完全不同。这也说明为什么编译器不能接受二义文法：**树不同，目标代码就不同**。\n\n语法规定结构，语义规定含义；LL/LR 文法可以线性时间解析。判断一个 CFG 是否固有二义、判断两个 CFG 是否等价，都是更复杂的问题（P88–89）。\n\n## 自测题与答案\n\n1. `S→aSb|λ` 每一步同时增加一个 a 和一个 b，所以生成 `{a^n b^n}`；该语言需要无限计数，故不是正则语言。\n2. 最左推导每次展开最左变量，最右推导每次展开最右变量；它们可以对应同一棵推导树。\n3. 按从左到右顺序读取叶子，忽略 λ。若还有变量叶子，得到的是句型而不是最终字符串。\n4. 找到一个字符串的两棵不同推导树，或两条不同最左推导，即可证明该 CFG 二义；不能单凭此证明语言固有二义。\n5. 用 `E/T/F` 分层：`E` 的规则调用 `T`，`T` 的规则调用 `F`，`F` 才产生原子和括号。越靠下的非终结符优先级越高，因此乘法先结合、加法后结合。\n\n## 截图索引\n\n原讲义截图位于 `notes-img/lec5-rewrite/`，文件名保留 PDF 页码：`page-06.png`、`page-16.png`、`page-17.png`、`page-18.png`、`page-21.png`、`page-24.png`、`page-26.png`、`page-32.png`、`page-36.png`、`page-38.png`、`page-45.png`、`page-48.png`、`page-50.png`、`page-55.png`、`page-58.png`、`page-61.png`、`page-71.png`、`page-76.png`、`page-77.png`、`page-78.png`、`page-79.png`、`page-82.png`、`page-84.png`、`page-87.png`、`page-89.png`。\n"</script>
+<script src="web-assets/marked.umd.js"></script>
+<script src="web-assets/viz-global.js"></script>
+<script src="web-assets/mermaid.min.js"></script>
+<script src="web-assets/katex.min.js"></script>
+<script>
+(async()=>{
+  const raw = JSON.parse(document.getElementById('source-md').textContent);
+  const status = document.getElementById('status');
+  const sourceStore = [];
+  let n = 0;
+
+  function protect(s){
+    const fence = String.fromCharCode(96).repeat(3);
+    return s.replace(new RegExp('(^|\n)(' + fence + '[\s\S]*?\n' + fence + '|~~~[\s\S]*?\n~~~)', 'g'), (m, pre, block)=>{
+      const k = '@@FENCE'+n+'@@';
+      sourceStore.push(marked.parse(block, {gfm:true, breaks:false}));
+      n++;
+      return pre + k;
+    });
+  }
+
+  function protectSvg(s){
+    return s.replace(/<svg[\s\S]*?<\/svg>/g, (m)=>{
+      const k = '@@SVG'+n+'@@';
+      sourceStore.push('<section class="diagram-card inline-svg-card"><div class="diagram-svg">' + m + '</div></section>');
+      n++;
+      return '\n\n' + k + '\n\n';
+    });
+  }
+
+  function protectInlineCode(s){
+    return s.replace(/`[^`\n]+`/g, (m)=>{
+      const k = '@@CODE'+n+'@@';
+      sourceStore.push(m);
+      n++;
+      return k;
+    });
+  }
+
+  function mathPass(s){
+    s = protect(s);
+    s = protectSvg(s);
+    s = protectInlineCode(s);
+    s = s.replace(/\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$/g, (m, a, b)=>{
+      const k = '@@MATH'+n+'@@';
+      sourceStore.push({math: a || b, display: !!a});
+      n++;
+      return k;
+    });
+    s = s.replace(/@@CODE(\d+)@@/g, (_, i)=>sourceStore[+i]);
+    return s;
+  }
+
+  const prepared = mathPass(raw);
+  let html = marked.parse(prepared, {gfm: true, breaks: false});
+  html = html.replace(/@@MATH(\d+)@@/g, (_, i)=>{
+    const x = sourceStore[+i];
+    try{
+      return katex.renderToString(x.math, {displayMode: x.display, throwOnError: false, trust: false});
+    }catch(e){
+      return '<span class="error">公式错误：'+String(e.message)+'</span>';
+    }
+  });
+  html = html.replace(/(?:<p>)?@@FENCE(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+  html = html.replace(/(?:<p>)?@@SVG(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+
+  const content = document.getElementById('content');
+  content.innerHTML = html;
+
+  // Build TOC and scroll progress IMMEDIATELY before async diagram rendering
+  const headings = [...content.querySelectorAll('h2,h3')];
+  const slug = s => s.trim().toLowerCase().replace(/<[^>]+>/g,'').replace(/\s+/g,'-').replace(/[^\w\u4e00-\u9fff-]/g,'');
+  const seen = {};
+  headings.forEach(h=>{
+    const base = slug(h.textContent) || 'sec';
+    const id = seen[base] != null ? base + '-' + (++seen[base]) : (seen[base] = 0, base);
+    h.id = id;
+  });
+
+  const tocEl = document.getElementById('toc-list');
+  tocEl.innerHTML = headings.map(h=>'<a href="#'+h.id+'" class="'+(h.tagName==='H3'?'sub':'')+'">'+h.textContent+'</a>').join('');
+  const tocLinks = [...tocEl.querySelectorAll('a')];
+  tocLinks.forEach(a=>a.addEventListener('click', e=>{
+    e.preventDefault();
+    const target = document.getElementById(a.getAttribute('href').slice(1));
+    if(target) target.scrollIntoView({behavior:'smooth'});
+  }));
+
+  if('IntersectionObserver' in window && headings.length){
+    const map = new Map(tocLinks.map(a=>[a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver(entries=>{
+      for(const en of entries){
+        if(en.isIntersecting){
+          tocLinks.forEach(x=>x.classList.remove('active'));
+          const a = map.get(en.target.id);
+          if(a) a.classList.add('active');
+        }
+      }
+    }, {rootMargin: '-60px 0px -75% 0px'});
+    headings.forEach(h=>io.observe(h));
+  }
+
+  const prog = document.getElementById('progress');
+  const updateProg = ()=>{
+    const d = document.documentElement;
+    const max = d.scrollHeight - innerHeight;
+    prog.style.width = (max > 0 ? Math.min(100, Math.max(0, scrollY / max * 100)) : 0) + '%';
+  };
+  addEventListener('scroll', updateProg, {passive: true});
+  updateProg();
+
+  let diagrams = 0, mermaids = 0;
+  const inlineSvgs = content.querySelectorAll('.inline-svg-card svg').length;
+  let vizInstance = null;
+  const pres = [...content.querySelectorAll('pre')];
+  for(const pre of pres){
+    const code = pre.querySelector('code');
+    if(!code) continue;
+    const cls = code.className || '';
+    const txt = code.textContent.trim();
+    const isDot = /\blanguage-dot\b|\blanguage-graphviz\b/.test(cls) || (!/\blanguage-mermaid\b/.test(cls) && /^digraph\s|^strict\s+digraph\s|^graph\s+\w+\s*\{/.test(txt));
+    const isMermaid = /\blanguage-mermaid\b/.test(cls) || (!isDot && /^(flowchart|graph|sequenceDiagram|stateDiagram|stateDiagram-v2|erDiagram)\b/.test(txt));
+
+    if(isDot){
+      diagrams++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      card.innerHTML = '<div class="diagram-tools"><button type="button" class="zoom-in">放大</button><button type="button" class="zoom-out">缩小</button><button type="button" class="zoom-reset">重置</button><button type="button" class="source-toggle">查看 DOT 源</button></div><div class="diagram-svg"></div><div class="source"><pre></pre></div>';
+      pre.replaceWith(card);
+      card.querySelector('.source pre').textContent = txt;
+      try{
+        if(!vizInstance) vizInstance = await Viz.instance();
+        const svg = vizInstance.renderSVGElement(txt);
+        card.querySelector('.diagram-svg').append(svg);
+        let scale = 1;
+        const set = ()=>{ svg.style.transform = 'scale('+scale+')'; };
+        card.querySelector('.zoom-in').onclick = ()=>{ scale = Math.min(2, +(scale + .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-out').onclick = ()=>{ scale = Math.max(.5, +(scale - .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-reset').onclick = ()=>{ scale = 1; set(); };
+        card.querySelector('.source-toggle').onclick = ()=>card.querySelector('.source').classList.toggle('open');
+      }catch(e){
+        card.querySelector('.diagram-svg').innerHTML = '<div class="error">DOT 渲染失败：'+String(e.message)+'</div>';
+      }
+    } else if(isMermaid){
+      mermaids++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      const host = document.createElement('div');
+      host.className = 'mermaid diagram-svg';
+      host.textContent = txt;
+      card.append(host);
+      pre.replaceWith(card);
+    }
+  }
+
+  mermaid.initialize({startOnLoad: false, securityLevel: 'loose', theme: 'neutral'});
+  let mIdx = 0;
+  for(const host of content.querySelectorAll('.mermaid')){
+    try{
+      const id = 'mermaid-' + (++mIdx);
+      const r = await mermaid.render(id, host.textContent);
+      host.innerHTML = r.svg;
+    }catch(e){
+      host.innerHTML = '<div class="error">Mermaid 渲染失败：'+String(e.message)+'</div>';
+    }
+  }
+
+  const parts = ['Marked ✓'];
+  if(diagrams) parts.push(diagrams + ' DOT');
+  if(mermaids) parts.push(mermaids + ' Mermaid');
+  if(inlineSvgs) parts.push(inlineSvgs + ' SVG');
+  parts.push('本地离线');
+  status.textContent = parts.join(' · ');
+  updateProg();
+})();
+</script>
+</body>
+</html>

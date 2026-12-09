@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSCI3130 Lecture 2 完整学习笔记（有限自动机）</title>
+<link rel="stylesheet" href="web-assets/katex.min.css">
+<style>
+:root{--ink:#26332e;--muted:#6e7971;--paper:#fbf8ef;--paper2:#f3eee1;--teal:#1c776b;--line:#d9d0be;--accent:#b47b35}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#e7e0d1;font-family:Cambria,'Noto Serif SC','Songti SC','Microsoft YaHei',serif;line-height:1.78}
+.top{position:sticky;top:0;z-index:20;height:54px;background:rgba(251,248,239,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 24px;backdrop-filter:blur(10px)}
+.brand{font-family:Georgia,serif;font-weight:700;letter-spacing:.04em;color:var(--teal);white-space:nowrap;flex-shrink:0;text-decoration:none}
+.nav-links{display:flex;gap:4px;font:12px/1.4 system-ui,sans-serif;overflow-x:auto;scrollbar-width:none;white-space:nowrap;flex:1;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--muted);text-decoration:none;padding:3px 7px;border-radius:4px;flex-shrink:0}
+.nav-links a:hover,.nav-links a.curr{background:#e7f0e8;color:var(--teal);font-weight:600}
+.status{font:12px/1.4 system-ui,sans-serif;color:var(--muted);margin-left:auto;white-space:nowrap;flex-shrink:0}
+.progress{position:absolute;bottom:-2px;left:0;height:2px;background:var(--accent);width:0}
+.layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:270px minmax(0,880px);gap:40px;padding:40px 28px 90px}
+.toc{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 105px);overflow:auto;font:13px/1.55 system-ui,sans-serif;padding-right:6px}
+.toc h2{font-family:Cambria,serif;font-size:18px;color:var(--teal);margin:0 0 14px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 6px;border-left:2px solid transparent;border-radius:0 4px 4px 0}
+.toc a.sub{padding-left:16px;font-size:12px}
+.toc a:hover,.toc a.active{color:var(--teal);font-weight:700;border-left-color:var(--teal);background:rgba(28,119,107,.06)}
+.page{background:var(--paper);padding:52px 68px;box-shadow:0 12px 40px rgba(52,42,26,.12);min-width:0}
+.page h1{font-size:clamp(26px,3.6vw,40px);line-height:1.22;color:#1b5e56;margin:0 0 22px;letter-spacing:-.02em}
+.page h2{border-top:1px solid var(--line);padding-top:26px;margin-top:40px;color:#24695f;font-size:25px;scroll-margin-top:70px}
+.page h3{color:#8c5a27;font-size:19.5px;margin-top:26px;scroll-margin-top:70px}
+.page h4{color:#6d5a3d;font-size:16px;margin-top:20px}
+.page a{color:#187064;overflow-wrap:anywhere}
+.page img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px;margin:10px 0}
+.page hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+.page blockquote{margin:18px 0;padding:12px 20px;border-left:4px solid #9eb8a6;background:#f2f5ed;color:#415247}
+.page table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.94em;display:block;overflow-x:auto}
+.page th{background:#e7f0e8;color:#205e54;white-space:nowrap}
+.page th,.page td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+.page tbody tr:nth-child(even){background:rgba(243,238,225,.45)}
+.page code{background:#eee9dc;border-radius:3px;padding:1px 5px;font-size:.89em;font-family:Consolas,'Cascadia Mono',monospace;overflow-wrap:anywhere}
+.page pre{background:#243530;color:#eef4e8;overflow:auto;padding:16px 18px;border-radius:5px;line-height:1.5;font:13px/1.55 Consolas,'Cascadia Mono',monospace}
+.page pre code{background:none;padding:0;overflow-wrap:normal;word-break:normal}
+.page details{margin:12px 0;padding:10px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.page details summary{cursor:pointer;color:#1b5e56;font-weight:700;padding:2px 0}
+.page details[open] summary{margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.callout{margin:18px 0;padding:13px 18px;border-radius:8px;border-left:4px solid var(--teal);background:#eff7f5;color:#23352f}
+.callout.tip{border-left-color:#1c776b;background:#eff7f5}
+.callout.note{border-left-color:#2b6cb0;background:#eef5fc}
+.callout.warn,.callout.warning{border-left-color:#c97a16;background:#fdf6e7}
+.callout-title{font-weight:700;margin-bottom:5px;font-family:system-ui,-apple-system,'Microsoft YaHei',sans-serif;font-size:14.5px;color:#1b5e56}
+.callout.note .callout-title{color:#1e4e8c}
+.callout.warn .callout-title,.callout.warning .callout-title{color:#9a5808}
+.diagram-card{margin:22px 0;padding:14px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.diagram-tools{display:flex;gap:8px;justify-content:flex-end;font:12px system-ui,sans-serif;margin-bottom:4px}
+.diagram-tools button,.source-toggle{border:1px solid #b9aa91;background:#fffaf0;color:#426058;border-radius:3px;padding:4px 9px;cursor:pointer}
+.diagram-tools button:hover,.source-toggle:hover{background:#e7f0e8}
+.diagram-svg{overflow:auto;text-align:center;padding:10px}
+.diagram-svg svg{max-width:100%;height:auto;transform-origin:top center;transition:transform .12s ease}
+.inline-svg-card svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.source{display:none;margin-top:8px}
+.source pre{margin:0;background:#303a36}
+.source.open{display:block}
+.error{color:#a43d2d;background:#f9e8df;padding:10px;border-left:3px solid #a43d2d;font:13px system-ui,sans-serif}
+.runinfo{font:12px/1.6 system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);margin-top:36px;padding-top:15px}
+@media(max-width:960px){.layout{display:block;padding:18px 10px}.toc{position:relative;top:auto;max-height:220px;margin-bottom:18px;background:var(--paper);padding:16px}.page{padding:28px 20px}.top{padding:0 14px;gap:10px}.brand{font-size:13px}.status{display:none}}
+@media print{body{background:white}.top,.toc,.diagram-tools,.source-toggle,.runinfo{display:none}.layout{display:block;padding:0}.page{box-shadow:none;padding:0}.diagram-card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="课程笔记索引.html">CSCI3130 · LECTURE 2</a>
+  <nav class="nav-links" aria-label="课程笔记切换">
+    <a href="课程笔记索引.html">总目录</a>
+    <a href="lec1-学习笔记.html">Lec 1</a>
+    <a href="lec2-学习笔记.html" class="curr">Lec 2</a>
+    <a href="lec3-学习笔记.html">Lec 3</a>
+    <a href="lec4-自学教材.html">Lec 4</a>
+    <a href="lec5-自学教材.html">Lec 5</a>
+    <a href="lec6-自学教材.html">Lec 6</a>
+    <a href="lec7-自学教材.html">Lec 7</a>
+    <a href="lec8-自学教材.html">Lec 8</a>
+    <a href="lec9-自学教材.html">Lec 9</a>
+    <a href="lec10-自学教材.html">Lec 10</a>
+    <a href="期中CheatSheet.html">期中CS</a>
+    <a href="Quiz5-CheatSheet.html">Quiz5 CS</a>
+    <a href="真题/真题精选-Quiz2.html">Quiz2真题</a>
+    <a href="Homework2/题型总结.html">HW2总结</a>
+    <a href="Homework4/HW4-Quiz4-Cheat-Sheet.html">HW4 CS</a>
+    <a href="tutorials/Tutorial 8 - 复习要点.html">Tut 8</a>
+    <a href="PastExam/期末资料与真题清单.html">真题清单</a>
+  </nav>
+  <span class="status" id="status">正在解析正文…</span>
+  <span class="progress" id="progress"></span>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="章节目录"><h2>目录</h2><div id="toc-list">生成中…</div></nav>
+  <main class="page">
+    <article id="content"></article>
+    <div class="runinfo">离线 HTML 笔记：源文件 <code>lec2-学习笔记.mdx</code>，正文由本地 Marked 解析，流程图/状态图由本地 Mermaid / Viz.js 渲染，公式由本地 KaTeX 渲染（依赖 <code>web-assets/</code>）。双击 HTML 即可离线阅读与打印。</div>
+  </main>
+</div>
+<script id="source-md" type="application/json">"# CSCI3130 形式语言与自动机理论 · Lecture 2 完整学习笔记\n\n> **课程**：Formal Languages and Automata Theory\n> **授课**：何宗易 Tsung-Yi Ho（tyho@cse.cuhk.edu.hk），CUHK CSE\n> **讲义来源**：`lecture/lec2.pdf`（共 207 页，对应教材 Peter Linz 第 2 章 Finite Automata）\n> **考试关联**：🎯 **Quiz 2（2026-10-06）范围 = 本讲 + Lecture 3**；HW2 三道题（DFA 构造 / NFA 构造 / 子集构造）全部出自本讲\n>\n> **阅读约定**：`Pxx` 指 `lec2.pdf` 的页码；`λ` 是空串，`Σ*` 是 Σ 上所有有限串的集合；`2^Q` 是状态集 Q 的幂集；`δ` 处理单个符号，`δ*` 处理整串。\n\n***\n\n## 目录\n\n1. 自动机与转移图\n2. DFA 确定有限接受器\n3. NFA 非确定有限接受器\n4. DFA 与 NFA 的等价性\n5. FA 状态数的化简\n6. 易错点清单\n7. 自测题\n8. 外部学习资源\n\n***\n\n## 一、自动机与转移图\n\n### 1.1 自动机 Automaton（P3）\n\n> **自动机是数字计算机的抽象模型**：控制单元 + 输入 + 输出 + （可选的）存储。\n\n两个维度分类：\n\n| 分类轴    | 取值                        | 含义                  |\n| ------ | ------------------------- | ------------------- |\n| 按输出    | **Accepter 接受器**          | 输出只有 YES / NO（本讲主角） |\n| \u003cbr /> | **Transducer 变换器**        | 输出是符号串（如后续的图灵机变体）   |\n| 按行为    | **Deterministic 确定型**     | 每步移动唯一确定（DFA）       |\n| \u003cbr /> | **Nondeterministic 非确定型** | 每步可有多种选择（NFA）       |\n\n### 1.2 转移图 Transition Graph（P4）\n\n有限接受器画成带标签的有向图：\n\n- **圆圈** = 一个状态；\n- **双圈** = 接受状态（final / accept state）；\n- **没有来源的入箭头** = 初始状态；\n- **带标签的有向边** = 转移：边上写 `a` 表示\"读入 `a` 时走这条边\"；\n- 一条边可以同时标 `a, b`，表示读 `a` 或 `b` 都走它。\n\n读串的过程就是沿着边从初始状态出发，每读一个字符走一条对应标签的边；输入读完后停在双圈里就接受，否则拒绝。\n\n### 1.3 本讲主角：6 状态示例机 M₁（P4–P17）\n\n讲义第一个贯穿性例子，先把它完整画出来（后面 δ、δ\\*、L(M) 都用它）：\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0((q0))\n    q1((q1))\n    q2((q2))\n    q3((q3))\n    q4(((q4)))\n    q5((q5))\n    st --\u003e q0\n    q0 --\u003e|a| q1\n    q0 --\u003e|b| q5\n    q1 --\u003e|b| q2\n    q1 --\u003e|a| q5\n    q2 --\u003e|b| q3\n    q2 --\u003e|a| q5\n    q3 --\u003e|a| q4\n    q3 --\u003e|b| q5\n    q4 --\u003e|\"a, b\"| q5\n    q5 --\u003e|\"a, b\"| q5\n    classDef hidden fill:none,stroke:none\n```\n\n***\n\n## 二、DFA 确定有限接受器\n\n### 2.1 机器是怎么跑的（示例走查）\n\n以 M₁ 读入 `abba`（P5–P10）：\n\n```\nq0 --a--\u003e q1 --b--\u003e q2 --b--\u003e q3 --a--\u003e q4   输入耗尽，q4 ∈ F → \"accept\"\n```\n\n拒绝的两种情形（P11–P17）：\n\n- **输入耗尽时停在非接受状态**：如 `aba` 依次走到 q₅，q₅ ∉ F；空串 `λ` 停在 q₀，而 q₀ ∉ F。\n- **掉进陷阱状态（trap state）**：P18–P27 的三状态例子中，读入非法字符后进入一个只指向自己的状态，之后怎么读都出不来，最终仍是非接受状态。\n\nDFA 的 δ 是全函数，所以不会\"卡死\"；对 DFA 而言，接受与否只看**读完整个串后停在哪个状态**。\n\n**DFA Recap（P59–60）**：有限个状态，任一时刻处于其中一个；逐字符读入；每读一个字符，根据当前状态 + 读到的字符**唯一确定**下一状态；读完后停在 final 状态 → 接受，否则拒绝。\n\n### 2.2 Definition 2.1：五元组（P28）\n\n> **DFA M = (Q, Σ, δ, q₀, F)**\n\n| 分量     | 含义                  | 约束                                       |\n| ------ | ------------------- | ---------------------------------------- |\n| **Q**  | 有限状态集               | M₁: Q = \\{q₀,…,q₅\\}（P30）                   |\n| **Σ**  | 输入字母表               | M₁: Σ = \\{a, b\\}（P29）                      |\n| **δ**  | 转移函数 `δ: Q × Σ → Q` | **全函数（total function）**：每个 (状态,符号) 对都有定义 |\n| **q₀** | 初始状态，q₀ ∈ Q         | M₁: q₀                                   |\n| **F**  | 接受状态集，F ⊆ Q         | M₁: F = \\{q₄\\}（P32）                        |\n\nM₁ 的完整转移表（P37）：\n\n| δ   | a      | b  |\n| --- | ------ | -- |\n| →q₀ | q₁     | q₅ |\n| q₁  | q₅     | q₂ |\n| q₂  | q₅     | q₃ |\n| q₃  | **q₄** | q₅ |\n| q₄  | q₅     | q₅ |\n| q₅  | q₅     | q₅ |\n\n> **\"Deterministic\" 的含义**：δ 是单值全函数——每个格子恰好填一个状态。\n> 如果把 F 改成 \\{q₀, q₂, q₄\\}，同一台机器的语言就变成 `{λ, ab, abba}`（P48）——**F 的选择直接决定语言**。\n\n### 2.3 转移函数 δ 与扩展转移函数 δ\\*\n\n**δ 处理单个符号**（P33–36）：\n\nδ(q₀, a) = q₁,      δ(q₀, b) = q₅,      δ(q₂, b) = q₃\n\n**δ\\* 处理整个字符串**（P38）：`δ*: Q × Σ* → Q`\n\n**Theorem 2.1（P42）——δ\\* 与\"路径\"的等价**：\n\n> `δ*(q, w) = q'` **当且仅当** 转移图中存在一条从 q 到 q′、标签恰为 w 的**通路（walk）**。\n\n**递归定义（P43–44）**——考试会考\"按定义展开\"：\n\n(1) 基础情形：δ\\*(q, λ) = q\n\n(2) 递归情形：δ\\*(q, wa) = δ(δ\\*(q, w), a)\n\n例（P45）：\n\n```\nδ*(q0, ab) = δ(δ*(q0, a), b)      （拆出最后一个字符 a）\n           = δ(δ(δ*(q0, λ), a), b)\n           = δ(δ(q0, a), b)        （δ*(q,λ)=q）\n           = δ(q1, b)\n           = q2\n```\n\n### 2.4 DFA 接受的语言与正则语言\n\n**Definition（P46 / P49）**：对 DFA M = (Q, Σ, δ, q₀, F)，它接受的语言是\n\nL(M) = \\{ w ∈ Σ\\* : δ\\*(q₀, w) ∈ F \\}\n\n即\"**能把机器从 q₀ 驱赶到某个 final 状态的字符串全体**\"。相应地，被拒绝的语言是 `δ*(q₀,w) ∉ F` 的那些 w（P50）。\n\n**Definition：正则语言 Regular Language（P54）**\n\n> 语言 L 是**正则的** ⟺ **存在**某台 DFA M 使 L = L(M)。\n> 全体正则语言构成一个语言族（language family）。\n\n正则语言的例子（P55）：`{abba}`、`{λ, ab, abba}`、`{aⁿb : n ≥ 0}`、含前缀 ab 的所有串、不含子串 001 的所有串……\n\n**存在不是正则的语言（P58）**：`L = {aⁿbⁿ : n ≥ 0}` **没有** DFA 能接受（后面用泵引理证明）。\n\n> 直觉：DFA 只有有限个状态，无法\"数清\"任意多的 a。这是本课程第一条分界线。\n\n### 2.5 例题 2.2–2.6\n\n#### Example 2.2（P51）：L = \\{aⁿb : n ≥ 0\\}\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0((q0))\n    q1(((q1)))\n    q2((q2))\n    st --\u003e q0\n    q0 --\u003e|a| q0\n    q0 --\u003e|b| q1\n    q1 --\u003e|\"a, b\"| q2\n    q2 --\u003e|\"a, b\"| q2\n    classDef hidden fill:none,stroke:none\n```\n\n#### Example 2.3（P52）：L = 所有以 ab 为前缀的串\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0((q0))\n    q1((q1))\n    q2(((q2)))\n    q3((q3))\n    st --\u003e q0\n    q0 --\u003e|a| q1\n    q0 --\u003e|b| q3\n    q1 --\u003e|b| q2\n    q1 --\u003e|a| q3\n    q2 --\u003e|\"a, b\"| q2\n    q3 --\u003e|\"a, b\"| q3\n    classDef hidden fill:none,stroke:none\n```\n\nq₀→q₁→q₂ 匹配前缀 `ab`，成功后自锁在 q₂；q₃ 是\"前缀匹配失败\"的陷阱。\n\n#### Example 2.4（P53）🔧：L = 所有不含子串 001 的串（Σ = \\{0,1\\}）\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0(((q0)))\n    q1(((q1)))\n    q2(((q2)))\n    q3((q3))\n    st --\u003e q0\n    q0 --\u003e|0| q1\n    q0 --\u003e|1| q0\n    q1 --\u003e|0| q2\n    q1 --\u003e|1| q0\n    q2 --\u003e|0| q2\n    q2 --\u003e|1| q3\n    q3 --\u003e|\"0, 1\"| q3\n    classDef hidden fill:none,stroke:none\n```\n\n状态 = \"当前已匹配 001 的最长前缀长度\"（0/1/2 个字符）＋ 陷阱 q₃（已出现 001）。\n**套路：'不含子串 s' 的 DFA = 沿 s 做 KMP 式前进 + 匹配完成即进陷阱。**\n\n#### Example 2.5（P56）🔧：L = \\{awa : w ∈ \\{a,b\\}\\*\\}（以 a 开头且以 a 结尾）\n\n5 状态：q₀（开始）→ q₁（已见首 a）→ q₂（中间游走）→ q₃（当前位置是可能的结尾 a）→ q₄（首字符非 a 的陷阱）：\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0((q0))\n    q1((q1))\n    q2((q2))\n    q3(((q3)))\n    q4((q4))\n    st --\u003e q0\n    q0 --\u003e|a| q1\n    q0 --\u003e|b| q4\n    q1 --\u003e|a| q3\n    q1 --\u003e|b| q2\n    q2 --\u003e|a| q3\n    q2 --\u003e|b| q2\n    q3 --\u003e|a| q3\n    q3 --\u003e|b| q2\n    q4 --\u003e|\"a, b\"| q4\n    classDef hidden fill:none,stroke:none\n```\n\n#### Example 2.6（P57）：`L² = {a w₁ a a w₂ a : w₁,w₂ ∈ {a,b}*}`\n\n即把 `L = {awa}` 连接两次。它仍然正则：把 Example 2.5 的机器串接两次，中间共享一个 `a`，讲义给出 6 状态 DFA（原图见 `notes-img/lec2_page_56.png`）。这说明\"数到常数个 a\"的约束 DFA 都能处理。\n\n#### 不是正则的对照（P58）\n\n`{aⁿbⁿ}`、`{aⁿ : n 为素数}` 这类需要**无限计数**的语言不是正则的——\"数到 k\" 可以，\"数到任意 n\" 不行。\n\n### 2.6 构造 DFA 的常见套路\n\nP63–69 给了一批口头练习，全部可以用下面的套路解决：\n\n| 语言                  | 状态记什么                                  |\n| ------------------- | -------------------------------------- |\n| 恰好含 4 个 0           | 0 的计数器：0,1,2,3,4（≥4 合并）＋陷阱             |\n| 恰好 4 个 0 且至少 2 个 1  | **乘积构造**：计数器(0–4) × 计数器(0,1,≥2)        |\n| 长度 ≤ 5              | 长度计数器 0–5，超过进陷阱                        |\n| 以 1101 结尾           | 匹配后缀的 KMP 式前进（4 步 + 陷阱）                |\n| 二进制解释被 5 整除         | 记余数 0–4；读入 x 后 `r' = (2r + bit) mod 5` |\n| 含子串 0101 / 不含子串 110 | 同 Example 2.4 套路                       |\n\n**Exercise 2.1.7（P70）**：Σ = \\{a,b\\}\n\n(a) `L = {w : |w| mod 3 = 0}` —— 对**长度** mod 3 计数：\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0(((q0)))\n    q1((q1))\n    q2((q2))\n    st --\u003e q0\n    q0 --\u003e|\"a, b\"| q1\n    q1 --\u003e|\"a, b\"| q2\n    q2 --\u003e|\"a, b\"| q0\n    classDef hidden fill:none,stroke:none\n```\n\n(b) `L = {w : na(w) mod 3 > nb(w) mod 3}` —— **乘积构造**：状态 = (na mod 3, nb mod 3) 共 9 个，接受其中 i > j 的那些；9 个状态对 a、b 都有转移，本身已是全函数，不需要额外陷阱。\n\n\\*\\*Exercise 2.1.9（P72）\\*\\*🔧：Σ = \\{0,1\\}，每个 00 后面必须紧跟 1（即禁止 000、001）：\n状态 = 末尾连续 0 的个数（0/1/2），读到第 3 个连续 0（或 00 后读 0）进陷阱：\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0(((q0)))\n    q1(((q1)))\n    q2(((q2)))\n    q3((q3))\n    st --\u003e q0\n    q0 --\u003e|0| q1\n    q0 --\u003e|1| q0\n    q1 --\u003e|0| q2\n    q1 --\u003e|1| q0\n    q2 --\u003e|1| q0\n    q2 --\u003e|0| q3\n    q3 --\u003e|\"0, 1\"| q3\n    classDef hidden fill:none,stroke:none\n```\n\n**P73–74 口头题**：\n\n1. 所有\"以 0 开头且长度为奇数\"或\"以 1 开头且长度为偶数\"的串。状态记 `(首字符 0/1, 当前长度奇偶)`，共 4 个；接受 `(0, 奇)` 与 `(1, 偶)`。\n2. 所有\"奇数位（第 1、3、5…位）都是 1\"的串。状态记 `(当前长度奇偶, 是否已违规)`：偶数长度时下一个是奇数位，只允许读 1；奇数长度时下一个是偶数位，读什么都行；违规进陷阱。\n\n***\n\n## 三、NFA 非确定有限接受器\n\n### 3.1 非确定性：两条规定（P76–78）\n\nNFA 与 DFA 的图几乎一样，但允许：\n\n- **同一状态读同一符号有多条出边**：读入时\"分身\"走所有可能的分支（P77 的 \"Two choices\"）；\n- **某些 (状态, 符号) 没有转移**：δ 可以是空集，机器在这条分支上\"卡死\"（P78 的 \"No transition\"）。\n\n此外，NFA 的边还可以标 `λ`（不消耗输入字符，见 3.3 节）。\n\n> 讲义的直觉：**NFA 总是\"尽力接受\"**——只要存在一条走得通并能停在 final 的路径，就算接受。\n\n贯穿示例：4 状态 NFA，Σ = \\{a\\}：\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0((q0))\n    q1((q1))\n    q2(((q2)))\n    q3((q3))\n    st --\u003e q0\n    q0 --\u003e|a| q1\n    q0 --\u003e|a| q3\n    q1 --\u003e|a| q2\n    classDef hidden fill:none,stroke:none\n```\n\n（q₃ 没有任何出边。）\n\n### 3.2 接受与拒绝（P78–95）\n\nNFA 读串时，每一步的**每一种选择**都是一条独立的\"计算路径（computation）\"：\n\n> **Definition（P86 / P94）**\n>\n> NFA **接受** w：存在一条计算路径，读完全部输入且停在 final 状态。\n>\n> NFA **拒绝** w：不存在这样的路径。具体有两种失败方式：\n> 1. 所有输入读完后停在非 final 状态；\n> 2. 输入还没读完，但当前分支已经没有可走的边（机器\"hang\"住）。\n\n**\"存在性\"是 NFA 的灵魂**：一台机器赢一次就算赢。所以上例 `L = {aa}`（P105–106）。\n\n### 3.3 λ 转移（P107–118）\n\nλ 边 = **不消耗输入字符**的转移（read head does not move）。\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0((q0))\n    q1((q1))\n    q2((q2))\n    q3(((q3)))\n    st --\u003e q0\n    q0 --\u003e|a| q1\n    q1 --\u003e|λ| q2\n    q2 --\u003e|a| q3\n    classDef hidden fill:none,stroke:none\n```\n\n**另一个 λ 例子（P119–131）**：\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0((q0))\n    q1((q1))\n    q2(((q2)))\n    q3((q3))\n    st --\u003e q0\n    q0 --\u003e|a| q1\n    q1 --\u003e|b| q2\n    q2 --\u003e|λ| q3\n    q3 --\u003e|λ| q0\n    classDef hidden fill:none,stroke:none\n```\n\n读 `abab`：q0→q1→q2（final，接受 `ab`）-λ→q3 -λ→q0 →q1→q2（再次接受）→ accept。语言 `L = L(ab)⁺ = {ab, abab, ababab, …}`（P132）。\n\n> λ 环 q2→q3→q0 让 `ab` 可以无限重复；q2 本身就是 final，所以每读完一个 `ab` 就已经可以接受。\n\n**Remarks（P132–133）**：\n\n- `λ` **永远不会出现在输入带上**，它只是转移边的标签；\n- 两台\"极简\"自动机：一台没有任何 final 状态，`L(M₁) = ∅`；另一台只有一条 `q₀ -λ→ q₁`（q₁ 是 final），`L(M₂) = {λ}`；\n- NFA 往往能用更少的状态、更直观的图描述同一个语言——这是引入非确定性的实际理由。\n\n### 3.4 形式定义：与 DFA 的三点区别（P134–135）\n\n> **NFA M = (Q, Σ, δ, q₀, F)**，其中 **δ: Q × (Σ ∪ \\{λ\\}) → 2^Q**\n\n| \u003cbr />        | DFA      | NFA               |\n| ------------- | -------- | ----------------- |\n| δ 的值域         | Q（单值）    | **2^Q（状态的集合）**    |\n| δ 的第二参数       | Σ        | **Σ ∪ \\{λ\\}**       |\n| δ(qᵢ, a) 可否为空 | 不可以（全函数） | **可以为 ∅**（对应\"卡死\"） |\n\n> `2^Q` 是幂集——Lec 1 里埋的伏笔：\"一输入多输出\"用集合表示。\n> 三个差异分别对应 3.1 节的两条规定 + λ 边。\n\n### 3.5 Example 2.8（P136–141）\n\nΣ = \\{0,1\\}，F = \\{q₀\\}：\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0(((q0)))\n    q1((q1))\n    q2((q2))\n    st --\u003e q0\n    q0 --\u003e|1| q1\n    q0 --\u003e|λ| q2\n    q1 --\u003e|0| q0\n    q1 --\u003e|\"0, 1\"| q2\n    classDef hidden fill:none,stroke:none\n```\n\n（q₂ 没有任何出边。）\n\n转移函数（讲义重点计算了三个）：\n\nδ(q₀, 1) = \\{q₁\\},      δ(q₁, 0) = \\{q₀, q₂\\},      δ(q₂, 1) = ∅\n\n### 3.6 NFA 的扩展转移函数 δ\\*（P142–151）\n\n`δ*: Q × Σ* → 2^Q`，语义换成\"**通路的终点集合**\"：\n\n> `qⱼ ∈ δ*(qᵢ, w)` ⟺ 图中存在一条从 qᵢ 到 qⱼ、标签为 w 的通路（walk；λ 边不算字符）。\n\n**Example 2.9（P147–148）**：6 状态带 λ 的 NFA，`F = {q₀, q₅}`：\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0(((q0)))\n    q1((q1))\n    q2((q2))\n    q3((q3))\n    q4((q4))\n    q5(((q5)))\n    st --\u003e q0\n    q0 --\u003e|a| q1\n    q1 --\u003e|a| q4\n    q1 --\u003e|a| q5\n    q1 --\u003e|b| q2\n    q2 --\u003e|λ| q3\n    q3 --\u003e|λ| q0\n    classDef hidden fill:none,stroke:none\n```\n\n讲义强调的现象：**λ 边不消耗字符，所以一条标签为 `ab` 的通路可以有 4 条边**：\n`q₀ -a→ q₁ -b→ q₂ -λ→ q₃ -λ→ q₀`。\n\n由 q₀ 出发读串：\n\n| w      | δ\\*(q₀, w)   | w ∈ L(M)?    |\n| ------ | ------------ | ------------ |\n| `aa`   | \\{q₄, q₅\\}     | ✔（q₅ ∈ F）    |\n| `ab`   | \\{q₀\\}         | ✔（q₀ ∈ F）    |\n| `abaa` | \\{q₄, q₅\\}     | ✔            |\n| `aba`  | \\{q₁\\}         | ✘            |\n\n最终 `L(M) = {ab}*(λ + aa)`（P152）。\n\n> **Definition 2.6（P153）**：`L(M) = { w ∈ Σ* : δ*(q₀, w) ∩ F ≠ ∅ }`\n> 与 DFA 唯一的区别：终点是集合，**与 F 相交非空**即接受。\n\n### 3.7 NFA 接受的语言\n\n（已并入 3.6，注意 Definition 2.6 的 `∩ F ≠ ∅` 写法，考试写定义时要写全。）\n\n### 3.8 为什么需要非确定性（P154–156）\n\n- 很多确定性算法在某个阶段都必须\"做一个选择\"（博弈程序、TSP 等）；非确定性正好用来描述\"同时尝试所有选择\"；\n- 非确定性可以用很短的描述表达复杂的语言。例：`S → aSb | λ` 一眼看出生成 `{aⁿbⁿ}`，而 DFA 根本做不到；\n- 同一个语言，NFA 常常比 DFA 少很多状态。下面\"含子串 `0101`\"的 NFA 只要 5 个状态。\n\n含子串 `0101` 的 NFA（5 状态，P157）：\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0((q0))\n    q1((q1))\n    q2((q2))\n    q3((q3))\n    q4(((q4)))\n    st --\u003e q0\n    q0 --\u003e|\"0, 1\"| q0\n    q0 --\u003e|0| q1\n    q1 --\u003e|1| q2\n    q2 --\u003e|0| q3\n    q3 --\u003e|1| q4\n    q4 --\u003e|\"0, 1\"| q4\n    classDef hidden fill:none,stroke:none\n```\n\n（q₀ 的自环 = \"还没开始匹配，随便读\"；进入 q₁ 后开始逐字符锁定 `0101`。）\n\n***\n\n## 四、DFA 与 NFA 的等价性\n\n### 4.1 等价的机器（P159–161）\n\n> **Definition 2.7**：两台有限接受器 M₁、M₂ **等价** ⟺ `L(M₁) = L(M₂)`。\n\n例子（P161）：NFA M₁（2 状态）与 DFA M₂（3 状态）都接受 `{10}*`：\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0(((q0)))\n    q1((q1))\n    st --\u003e q0\n    q0 --\u003e|1| q1\n    q1 --\u003e|0| q0\n    classDef hidden fill:none,stroke:none\n```\n\nNFA M₁：L(M₁) = \\{10\\}\\*\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0(((q0)))\n    q1((q1))\n    q2((q2))\n    st --\u003e q0\n    q0 --\u003e|1| q1\n    q0 --\u003e|0| q2\n    q1 --\u003e|0| q0\n    q1 --\u003e|1| q2\n    q2 --\u003e|\"0, 1\"| q2\n    classDef hidden fill:none,stroke:none\n```\n\nDFA M₂：L(M₂) = \\{10\\}\\*\n\n**谁更强？（P162）**：\"more powerful\" = 能做对方做不到的事。\n\n结论（P162–164）：\n\n```\nNFA 接受的语言类 = DFA 接受的语言类 = 正则语言\n```\n\n证明分两步（P163–164）：\n\n1. **DFA ⊆ NFA**：每台 DFA 本来就是一台 NFA（把单值转移看成单元素集合），所以 DFA 接受的语言 NFA 都能接受。\n2. **NFA ⊆ DFA**：用**子集构造法**把任意 NFA 转成等价 DFA（下一节），所以 NFA 接受的语言 DFA 也能接受。\n\n两步合起来：`{NFA 接受的语言} = {DFA 接受的语言} = 正则语言`。\n\n### 4.2 子集构造法 NFA → DFA\n\n**核心思想**：DFA 的一个状态 = \"NFA 当前**可能**处于的状态集合\"。NFA 读串时是\"分身术\"，DFA 就把每一种\"分身组合\"当成一个状态。幂集 `2^Q` 正是 Lec 1 的伏笔：n 个状态的 NFA 最坏要 `2ⁿ` 个 DFA 状态（P174）。\n\n#### 贯穿示例（P165–173, Example 2.12 P176–181）\n\nNFA M：`q₀ -a→ q₁`，q₁ 有 a 自环，`q₁ -λ→ q₂`，`q₂ -b→ q₀`；F = \\{q₁\\}：\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0((q0))\n    q1(((q1)))\n    q2((q2))\n    st --\u003e q0\n    q0 --\u003e|a| q1\n    q1 --\u003e|a| q1\n    q1 --\u003e|λ| q2\n    q2 --\u003e|b| q0\n    classDef hidden fill:none,stroke:none\n```\n\n> 注：λ 闭包 `λ(q₁) = {q₁,q₂}`，`λ(q₂) = {q₂}`。\n\n**构造步骤（P174–180）**：\n\n先定义 **λ 闭包**：`λ(q)` 是从 q 出发、只走 λ 边能到达的所有状态（含 q 自己）；对状态集合 S，`λ(S) = ⋃_{q∈S} λ(q)`。\n\nDFA M′ 的构造规则：\n\n- 状态：Q 的每个子集（实际只取从初态可达的那些）；\n- 初态：`λ({q₀})`；\n- 转移：`δ′(S, a) = λ( ⋃_{q∈S} δ(q, a) )`——先走 a 边，再沿 λ 边扩散；\n- 接受态：所有满足 `S ∩ F ≠ ∅` 的子集 S；\n- 空集 `∅` 若出现，作为陷阱状态，对每个符号都转到自己。\n\n**逐状态演算**：\n\n| DFA 状态 | 读 a | 读 b |\n| --- | --- | --- |\n| `{q₀}` | δ(q₀,a)=\\{q₁\\}，λ 闭包 → **\\{q₁,q₂\\}** | ∅ |\n| `{q₁,q₂}` | δ(q₁,a)∪δ(q₂,a) = \\{q₁\\}，λ 闭包 → **\\{q₁,q₂\\}**（自环） | δ(q₂,b)=\\{q₀\\} → **\\{q₀\\}** |\n| `∅` | ∅ | ∅ |\n\n得到的 DFA M′（F′ = \\{\\{q₁,q₂\\}\\}，因为含 q₁）：\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    s0((s0))\n    s12(((s12)))\n    dead((dead))\n    st --\u003e s0\n    s0 --\u003e|a| s12\n    s0 --\u003e|b| dead\n    s12 --\u003e|a| s12\n    s12 --\u003e|b| s0\n    dead --\u003e|\"a, b\"| dead\n    classDef hidden fill:none,stroke:none\n```\n\n图内记号：`s0` = 子集状态 q0 单元素；`s12` = q1、q2 两元素；`dead` = 空集（陷阱）。\n\n验证语言：`L(M′) = (a⁺b)*a⁺ = L(M)` ✔（P172：L(M′) = L(M)）。\n**∅ 是合法的 DFA 状态**：它就是\"死路\"状态，自动补全了 DFA 的全函数要求。\n\n#### Example 2.13（P183–184）\n\nNFA：q₀ 有 0 自环，`q₀ -(0,1)→ q₁`，`q₁ -(0,1)→ q₂`，q₂ 只有 1 自环；q₁ 是唯一 final（原图见 `notes-img/lec2_page_183.png`）。\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0((q0))\n    q1(((q1)))\n    q2((q2))\n    st --\u003e q0\n    q0 --\u003e|0| q0\n    q0 --\u003e|\"0, 1\"| q1\n    q1 --\u003e|\"0, 1\"| q2\n    q2 --\u003e|1| q2\n    classDef hidden fill:none,stroke:none\n```\n\n子集构造（树状展开，DFA 只生成**可达**状态）：\n\n| DFA 状态 | 读 0 | 读 1 |\n| --- | --- | --- |\n| `{q₀}` | \\{q₀,q₁\\} | \\{q₁\\} |\n| `{q₀,q₁}` | \\{q₀,q₁,q₂\\} | \\{q₁,q₂\\} |\n| `{q₁}` | \\{q₂\\} | \\{q₂\\} |\n| `{q₀,q₁,q₂}` | \\{q₀,q₁,q₂\\} | \\{q₁,q₂\\} |\n| `{q₁,q₂}` | \\{q₂\\} | \\{q₂\\} |\n| `{q₂}` | ∅ | \\{q₂\\} |\n| `∅` | ∅ | ∅ |\n\n含 q₁ 的子集都是 final：`{q₀,q₁}`、`{q₁}`、`{q₀,q₁,q₂}`、`{q₁,q₂}`。\n\n**要点**：不需要真的枚举全部 2³ = 8 个子集——**从 \\{q₀\\} 出发 BFS 只生成可达状态**，本例得到 7 个（含陷阱 ∅）。考试画 DFA 时也是这样一层层展开。\n\n### 4.3 Theorem 2.2 与归纳证明思路（P184–195）\n\n> **Theorem 2.2**：对 NFA M 按上述步骤构造出 DFA M′，则 M 与 M′ 等价：`L(M) = L(M′)`。\n\n证明框架（P185–195）：证两个包含。\n\n**⊂ 方向（L(M) ⊆ L(M′)）**：取任意 w ∈ L(M)。\nNFA 中存在标签为 w、从 q₀ 到某个 q\\_f ∈ F 的通路（P188）。对 DFA M′ 用**对 |w| 归纳**证明关键引理（P190–193）：\n\n> **引理**：若在 NFA M 中存在从 qᵢ 到 qⱼ、标签为 v（|v| = k）的通路，则在 DFA M′ 中 `δ′*({qᵢ,…}, v) ∋ qⱼ`（qⱼ 在对应的子集状态里）。\n\n于是读完后 M′ 的状态子集包含 q\\_f ∈ F ⟹ 该子集是 M′ 的 final ⟹ w ∈ L(M′)。\n\n**⊃ 方向（L(M′) ⊆ L(M)）**：对称（P195：proof is similar）——M′ 的每条边恰好模拟 M 里\"某条标签为 a 的通路\"，把 M′ 的运行轨迹拆回 M 的通路即可。\n\n∴ L(M) = L(M′)，**NFA 接受的语言都是正则语言**（P196–197）。∎\n\n> **考试写法**：记住\"两个包含 + 对串长归纳 + λ 闭包出现在定义里\"这三件套即可复述。\n\n### 4.4 化归到单一接受状态（P197–200, Exercise 2.3.7）\n\n**任何 NFA 都能转成等价、只有 1 个接受状态的 NFA**：\n\n1. 新增一个 final 状态 `f`；\n2. 原来每个 final 状态都加一条 `λ` 边指向 `f`；\n3. 取消所有旧 final 的接受身份，只保留 `f` 为 final；\n4. 极端情形：原机器没有 final（接受空语言 `∅`）时，直接加一个没有任何入边的 `f`。\n\n> 这个引理是 Lec 3 里 RE→NFA 构造的前提（每台中间机器都假设单 final）。\n\n***\n\n## 五、FA 状态数的化简（\\*）\n\n（讲义大纲第 4 节，P202–206；带 \\* 表示选讲，但定义考过。）\n\n### 5.1 不可达状态 Inaccessible States（P203）\n\n**Example 2.14**：图中 δ(q₀,0) = q₁、δ(q₀,1) = q₂，q₀ 能走到 q₁、q₂ 等状态；但**没有任何边指向 q₅**（q₅ 只有出边和 0 自环），所以 q₅ 是**不可达状态**。\n**化简第一步：删掉所有不可达状态**（它们对 L(M) 毫无贡献，如本例删 q₅）。\n\n### 5.2 可区分与不可区分（P204, Definition 2.8）\n\n> 状态 p、q **不可区分（indistinguishable）**：对所有 w ∈ Σ\\*，\n> `δ*(p,w) ∈ F ⟺ δ*(q,w) ∈ F`（要么同时接受、要么同时拒绝）。\n>\n> 若**存在** w 使其中一个接受另一个拒绝，则 p、q **被 w 可区分（distinguishable by w）**。\n\n直觉：从 p 和 q 出发\"对外表现完全一样\"的两个状态就是冗余的，可以合并。\n\n**Example 2.15（P205–206）**：`F = {q₂, q₄}`，非 final 为 `{q₀, q₁, q₃}`。\n\n- `δ(q₀,0)=q₁`、`δ(q₁,0)=q₂`：读 `0` 后 q₀ 到非 final、q₁ 到 final，所以 **q₀ 与 q₁ 被 `0` 区分**；\n- `δ(q₂,0)=q₁`、`δ(q₄,0)=q₄`：读 `0` 后 q₂ 到非 final、q₄ 到 final，所以 **q₂ 与 q₄ 被 `0` 区分**；\n- q₁ 与 q₃ 对 `0` 都到 q₂、对 `1` 都到 q₄，行为完全一样，**不可区分**，可以合并。\n\n于是状态集被分成 `{q₀}`、`{q₁,q₃}`、`{q₂}`、`{q₄}` 四个等价类，得到 4 状态的最简 DFA（原图与最简图见 `notes-img/lec2_page_205.png`）。\n\n### 5.3 补充：表格填充最小化算法 🔧\n\n（讲义只讲到定义；下面是标准算法，Quiz 若考\"化简 DFA\"按此操作。）\n\n1. 先删掉所有**不可达状态**；\n2. 画一张 `|Q| × |Q|` 的三角表，行、列都是状态，格子 `(p,q)` 记录 p、q 是否可区分；\n3. **初始标记**：一个 final、一个非 final 的状态对，直接标\"可区分\"；\n4. **迭代**：对每个还没标记的状态对 `(p,q)`，若存在符号 `a` 使 `(δ(p,a), δ(q,a))` 已被标记，则把 `(p,q)` 也标记；重复到表不再变化；\n5. 表中**未标记**的状态对就是不可区分的，把它们合并成等价类；\n6. 每个等价类作为新 DFA 的一个状态，转移取类中任一代表元的转移。\n\n等价理论：**Myhill–Nerode 定理**——\"不可区分\"是等价关系，等价类即最简 DFA 的状态；最简 DFA 在同构意义下唯一。\n\n***\n\n## 六、易错点清单\n\n| #  | 易错点                   | 正确理解                                             |\n| -- | --------------------- | ------------------------------------------------ |\n| 1  | DFA 的 δ 必须**全函数**     | 每个 (状态,符号) 都有出边；没有意义转移就补**陷阱状态**（trap state）     |\n| 2  | NFA 的 δ 值是**集合**      | 写 `δ(q,1) = {q0,q1}`，不是 `= q1`；空集 ∅ = 卡死         |\n| 3  | NFA 接受 = **存在**一条接受路径 | 不是\"所有路径\"；一条赢即可                                   |\n| 4  | NFA 拒绝 = **所有**路径失败   | 两种失败：停在非 final、中途卡死                              |\n| 5  | λ 边**不消耗输入**          | 标签 λ 的通路长度可以 > 字符串长度（Ex 2.9：标签 a 的通路有 4 条边）      |\n| 6  | `∅` 状态在子集构造中合法        | 它是 DFA 的\"陷阱\"，对 a、b 都转到 ∅                         |\n| 7  | 子集构造只需**可达**子集        | 从 \\{q₀\\} BFS 展开，不要枚举 2ⁿ 全部                         |\n| 8  | DFA final 的判定         | 子集**包含**至少一个 NFA final 即 final，不是\"全部都是\"          |\n| 9  | δ\\*(q,λ) = q          | 基础情形别忘；DFA 的 λ 闭包就是自己，NFA 要沿 λ 边扩散               |\n| 10 | F 改了语言就改              | 同一台机器 F=\\{q₄\\} → \\{abba\\}；F=\\{q₀,q₂,q₄\\} → \\{λ,ab,abba\\} |\n| 11 | 正则 ≠ \"看起来有规律\"         | \\{aⁿbⁿ\\} 很有规律但**不**正则；判据是\"能否只数到常数\"                 |\n| 12 | 等价机器定义                | L(M₁)=L(M₂)，与状态数、形状无关                            |\n| 13 | λ 永不在输入带上             | 它只是转移标签，不是字符                                     |\n| 14 | 单 final 化             | 新 final 靠 λ 边汇入；原 final 撤销；空语言时 f 无入边            |\n\n***\n\n## 七、自测题\n\n1. M₁（F=\\{q₄\\}）读入 `abba` 后停在哪个状态？是否接受？\n2. 计算 M₁ 的 `δ*(q₀, bab)`。\n3. 构造 Σ=\\{a,b\\} 上\"含奇数个 a 且含子串 ab\"的 DFA，说明状态怎么记。\n4. NFA 拒绝一个串有哪两种方式？\n5. §3.3 第一个 λ-NFA 中，从 q₁ 出发只走 λ 边能到哪个状态？\n6. Example 2.8 中 `δ(q₁,0)` 与 `δ(q₂,1)` 分别是什么？\n7. 对 §4.2 的 NFA 做子集构造，求 `δ′*({q₀}, aa)` 和 F′。\n8. 子集构造为什么只展开可达子集？最坏情况下有多少个 DFA 状态？\n9. Example 2.13 的子集构造共得到几个可达 DFA 状态？\n10. 子集构造中的 `∅` 状态为什么是合法的？\n11. §4.1 中那台 NFA 和那台 DFA 分别接受什么语言？\n12. Example 2.3 的 4 状态 DFA 是否已经最小？为什么？\n13. 怎样把任意 NFA 化成只有一个 final 的等价 NFA？\n\n\u003cdetails>\n\u003csummary>\u003cb>参考答案\u003c/b>（点击展开）\u003c/summary>\n\n1. `q₀ -a→ q₁ -b→ q₂ -b→ q₃ -a→ q₄`，停在 q₄ ∈ F，接受。\n2. `δ(q₀,b)=q₅`，之后 q₅ 对 a、b 都自环，所以 `δ*(q₀,bab)=q₅`。\n3. 状态记 `(a 的奇偶, 匹配 ab 的进度)`：进度 0 = 还没开始/上一个字符不是 a，1 = 上一个字符是 a，2 = 已经见过 ab；共 2×3=6 个状态，接受 `(奇, 2)`。读 a 翻转奇偶并把进度置 1（已到 2 就保持 2）；读 b 时进度 1→2，其余保持。\n4. ① 输入读完停在非 final；② 输入还没读完，当前分支已无路可走（hang）。\n5. 只走 λ 边到 q₂（q₁ 本身也算，所以完整 λ 闭包是 \\{q₁,q₂\\}）。\n6. `δ(q₁,0)={q₀,q₂}`，`δ(q₂,1)=∅`。\n7. `{q₀} -a→ {q₁,q₂}`（走 a 后再取 λ 闭包），再读 a 仍回到 `{q₁,q₂}`；F′=\\{\\{q₁,q₂\\}\\}。\n8. 不可达子集永远不会被走到，枚举它们没有意义；最坏有 `2ⁿ` 个状态（n 为 NFA 状态数）。\n9. 7 个（含陷阱 ∅；不把 ∅ 算进去则是 6 个）。从 \\{q₀\\} 出发 BFS 展开即可，不必枚举全部 2³=8 个。\n10. 它代表\"所有分支都死了\"的陷阱状态，对每个符号都转到自己，正好补全 DFA 的全函数要求。\n11. 两台都接受 `{10}*`。\n12. 已经最小。4 个状态两两可区分：接受态与非接受态立刻可分，两个非接受态再读一个字符也会分道扬镳。\n13. 新增 final `f`，从每个旧 final 加 λ 边指向 `f`，取消旧 final 的接受身份；若原机器没有 final，则加一个没有入边的 `f`。\n\n\u003c/details>\n\n***\n\n## 八、外部学习资源\n\n### 8.1 本讲专题精读\n\n| 资源                                                    | 链接                                                                                                             | 说明                           |\n| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------- |\n| **Stanford CS103 — Guide to the Subset Construction** | http://web.stanford.edu/class/archive/cs/cs103/cs103.1202/notes/Guide%20to%20the%20Subset%20Construction.pdf | 子集构造法最好的单篇讲义，含正确性论证          |\n| Powerset construction · Wikipedia                     | https://en.wikipedia.org/wiki/Powerset_construction                                                          | 子集构造的术语出处与复杂度讨论              |\n| GeeksforGeeks — Conversion from NFA to DFA            | https://www.geeksforgeeks.org/theory-of-computation/conversion-from-nfa-to-dfa                               | 带转移表的手算示例（与 Ex 2.12/2.13 同型） |\n| GeeksforGeeks — DFA Minimization (Myhill–Nerode)      | https://www.geeksforgeeks.org/theory-of-computation/minimization-of-dfa-using-myhill-nerode-theorem          | 5.3 节表格填充算法的手算例子             |\n| Myhill–Nerode Theorem · TutorialsPoint                | https://www.tutorialspoint.com/automata_theory/myhill_nerode_theorem.htm                                     | 最小化理论背景                      |\n| Cornell CS2800 — Kleene's Theorem                     | https://www.cs.cornell.edu/courses/cs2800/2017sp/lectures/lec27-kleene.html                                  | NFA≡DFA≡RE 的整体地图（衔接 Lec 3）   |\n\n### 8.2 百科速查\n\n\u003cdetails>\n\u003csummary>\u003cb>展开全部百科链接\u003c/b>\u003c/summary>\n\n- [Deterministic finite automaton — Wikipedia](https://en.wikipedia.org/wiki/Deterministic_finite_automaton)\n- [Nondeterministic finite automaton — Wikipedia](https://en.wikipedia.org/wiki/Nondeterministic_finite_automaton)\n- [Powerset construction — Wikipedia](https://en.wikipedia.org/wiki/Powerset_construction)\n- [DFA minimization — Wikipedia](https://en.wikipedia.org/wiki/DFA_minimization)\n- [Myhill–Nerode theorem — Wikipedia](https://en.wikipedia.org/wiki/Myhill%E2%80%93Nerode_theorem)\n\n\u003c/details>\n\n### 8.3 动手工具\n\n| 工具        | 链接                       | 说明                                   |\n| --------- | ------------------------ | ------------------------------------ |\n| **JFLAP** | https://www.jflap.org/ | 可视化构造 DFA/NFA、一键子集构造、最小化——把本讲每个例子做一遍 |\n\n***\n\n## 附：讲义页码对照\n\n| PDF 页码    | 主题                               | 教材对应    |\n| --------- | -------------------------------- | ------- |\n| P3–P4     | 自动机模型 / 转移图                      | §2.1    |\n| P18–P27   | 3 状态机走查（trap state）              | §2.1    |\n| P28–P44   | Definition 2.1、δ、δ\\*、Theorem 2.1 | §2.1    |\n| P46–P58   | L(M)、正则语言定义、例 2.2–2.6            | §2.1    |\n| P63–P74   | 构造练习（Ex 2.1.7 / 2.1.9 等）         | §2.1 习题 |\n| P76–P106  | 非确定性、接受/拒绝、\\{aa\\} 例                | §2.2    |\n| P107–P133 | λ 转移、(ab)⁺ 例、remarks             | §2.2    |\n| P134–P158 | 形式定义、Ex 2.8、δ\\*、Ex 2.9、为什么非确定    | §2.2    |\n| P159–P181 | 等价性、子集构造、Ex 2.12                 | §2.3    |\n| P182–P200 | Ex 2.13、Theorem 2.2、单 final 化    | §2.3    |\n| P202–P206 | 不可达状态、可区分性（Ex 2.14/2.15）         | §2.4    |\n\n> **说明**：本文档由 `lec2.pdf` 全文（207 页）逐页提取整理而成；例 2.4/2.5、Ex 2.1.9 等 🔧 处原图无完整文字层，按 Linz 标准答案补全。关键原图已截取到 `notes-img/`，可直接点开对照。\n\n"</script>
+<script src="web-assets/marked.umd.js"></script>
+<script src="web-assets/viz-global.js"></script>
+<script src="web-assets/mermaid.min.js"></script>
+<script src="web-assets/katex.min.js"></script>
+<script>
+(async()=>{
+  const raw = JSON.parse(document.getElementById('source-md').textContent);
+  const status = document.getElementById('status');
+  const sourceStore = [];
+  let n = 0;
+
+  function protect(s){
+    const fence = String.fromCharCode(96).repeat(3);
+    return s.replace(new RegExp('(^|\n)(' + fence + '[\s\S]*?\n' + fence + '|~~~[\s\S]*?\n~~~)', 'g'), (m, pre, block)=>{
+      const k = '@@FENCE'+n+'@@';
+      sourceStore.push(marked.parse(block, {gfm:true, breaks:false}));
+      n++;
+      return pre + k;
+    });
+  }
+
+  function protectSvg(s){
+    return s.replace(/<svg[\s\S]*?<\/svg>/g, (m)=>{
+      const k = '@@SVG'+n+'@@';
+      sourceStore.push('<section class="diagram-card inline-svg-card"><div class="diagram-svg">' + m + '</div></section>');
+      n++;
+      return '\n\n' + k + '\n\n';
+    });
+  }
+
+  function protectInlineCode(s){
+    return s.replace(/`[^`\n]+`/g, (m)=>{
+      const k = '@@CODE'+n+'@@';
+      sourceStore.push(m);
+      n++;
+      return k;
+    });
+  }
+
+  function mathPass(s){
+    s = protect(s);
+    s = protectSvg(s);
+    s = protectInlineCode(s);
+    s = s.replace(/\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$/g, (m, a, b)=>{
+      const k = '@@MATH'+n+'@@';
+      sourceStore.push({math: a || b, display: !!a});
+      n++;
+      return k;
+    });
+    s = s.replace(/@@CODE(\d+)@@/g, (_, i)=>sourceStore[+i]);
+    return s;
+  }
+
+  const prepared = mathPass(raw);
+  let html = marked.parse(prepared, {gfm: true, breaks: false});
+  html = html.replace(/@@MATH(\d+)@@/g, (_, i)=>{
+    const x = sourceStore[+i];
+    try{
+      return katex.renderToString(x.math, {displayMode: x.display, throwOnError: false, trust: false});
+    }catch(e){
+      return '<span class="error">公式错误：'+String(e.message)+'</span>';
+    }
+  });
+  html = html.replace(/(?:<p>)?@@FENCE(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+  html = html.replace(/(?:<p>)?@@SVG(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+
+  const content = document.getElementById('content');
+  content.innerHTML = html;
+
+  // Build TOC and scroll progress IMMEDIATELY before async diagram rendering
+  const headings = [...content.querySelectorAll('h2,h3')];
+  const slug = s => s.trim().toLowerCase().replace(/<[^>]+>/g,'').replace(/\s+/g,'-').replace(/[^\w\u4e00-\u9fff-]/g,'');
+  const seen = {};
+  headings.forEach(h=>{
+    const base = slug(h.textContent) || 'sec';
+    const id = seen[base] != null ? base + '-' + (++seen[base]) : (seen[base] = 0, base);
+    h.id = id;
+  });
+
+  const tocEl = document.getElementById('toc-list');
+  tocEl.innerHTML = headings.map(h=>'<a href="#'+h.id+'" class="'+(h.tagName==='H3'?'sub':'')+'">'+h.textContent+'</a>').join('');
+  const tocLinks = [...tocEl.querySelectorAll('a')];
+  tocLinks.forEach(a=>a.addEventListener('click', e=>{
+    e.preventDefault();
+    const target = document.getElementById(a.getAttribute('href').slice(1));
+    if(target) target.scrollIntoView({behavior:'smooth'});
+  }));
+
+  if('IntersectionObserver' in window && headings.length){
+    const map = new Map(tocLinks.map(a=>[a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver(entries=>{
+      for(const en of entries){
+        if(en.isIntersecting){
+          tocLinks.forEach(x=>x.classList.remove('active'));
+          const a = map.get(en.target.id);
+          if(a) a.classList.add('active');
+        }
+      }
+    }, {rootMargin: '-60px 0px -75% 0px'});
+    headings.forEach(h=>io.observe(h));
+  }
+
+  const prog = document.getElementById('progress');
+  const updateProg = ()=>{
+    const d = document.documentElement;
+    const max = d.scrollHeight - innerHeight;
+    prog.style.width = (max > 0 ? Math.min(100, Math.max(0, scrollY / max * 100)) : 0) + '%';
+  };
+  addEventListener('scroll', updateProg, {passive: true});
+  updateProg();
+
+  let diagrams = 0, mermaids = 0;
+  const inlineSvgs = content.querySelectorAll('.inline-svg-card svg').length;
+  let vizInstance = null;
+  const pres = [...content.querySelectorAll('pre')];
+  for(const pre of pres){
+    const code = pre.querySelector('code');
+    if(!code) continue;
+    const cls = code.className || '';
+    const txt = code.textContent.trim();
+    const isDot = /\blanguage-dot\b|\blanguage-graphviz\b/.test(cls) || (!/\blanguage-mermaid\b/.test(cls) && /^digraph\s|^strict\s+digraph\s|^graph\s+\w+\s*\{/.test(txt));
+    const isMermaid = /\blanguage-mermaid\b/.test(cls) || (!isDot && /^(flowchart|graph|sequenceDiagram|stateDiagram|stateDiagram-v2|erDiagram)\b/.test(txt));
+
+    if(isDot){
+      diagrams++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      card.innerHTML = '<div class="diagram-tools"><button type="button" class="zoom-in">放大</button><button type="button" class="zoom-out">缩小</button><button type="button" class="zoom-reset">重置</button><button type="button" class="source-toggle">查看 DOT 源</button></div><div class="diagram-svg"></div><div class="source"><pre></pre></div>';
+      pre.replaceWith(card);
+      card.querySelector('.source pre').textContent = txt;
+      try{
+        if(!vizInstance) vizInstance = await Viz.instance();
+        const svg = vizInstance.renderSVGElement(txt);
+        card.querySelector('.diagram-svg').append(svg);
+        let scale = 1;
+        const set = ()=>{ svg.style.transform = 'scale('+scale+')'; };
+        card.querySelector('.zoom-in').onclick = ()=>{ scale = Math.min(2, +(scale + .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-out').onclick = ()=>{ scale = Math.max(.5, +(scale - .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-reset').onclick = ()=>{ scale = 1; set(); };
+        card.querySelector('.source-toggle').onclick = ()=>card.querySelector('.source').classList.toggle('open');
+      }catch(e){
+        card.querySelector('.diagram-svg').innerHTML = '<div class="error">DOT 渲染失败：'+String(e.message)+'</div>';
+      }
+    } else if(isMermaid){
+      mermaids++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      const host = document.createElement('div');
+      host.className = 'mermaid diagram-svg';
+      host.textContent = txt;
+      card.append(host);
+      pre.replaceWith(card);
+    }
+  }
+
+  mermaid.initialize({startOnLoad: false, securityLevel: 'loose', theme: 'neutral'});
+  let mIdx = 0;
+  for(const host of content.querySelectorAll('.mermaid')){
+    try{
+      const id = 'mermaid-' + (++mIdx);
+      const r = await mermaid.render(id, host.textContent);
+      host.innerHTML = r.svg;
+    }catch(e){
+      host.innerHTML = '<div class="error">Mermaid 渲染失败：'+String(e.message)+'</div>';
+    }
+  }
+
+  const parts = ['Marked ✓'];
+  if(diagrams) parts.push(diagrams + ' DOT');
+  if(mermaids) parts.push(mermaids + ' Mermaid');
+  if(inlineSvgs) parts.push(inlineSvgs + ' SVG');
+  parts.push('本地离线');
+  status.textContent = parts.join(' · ');
+  updateProg();
+})();
+</script>
+</body>
+</html>

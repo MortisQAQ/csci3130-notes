@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CSCI3130 Homework 1 — Solutions</title>
+<style>
+  @page { size: Letter; margin: 19mm 18mm 18mm 18mm; }
+
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  body {
+    font-family: Cambria, "Times New Roman", Georgia, serif;
+    font-size: 10.8pt;
+    line-height: 1.58;
+    color: #111111;
+    margin: 0;
+  }
+
+  /* ---------- Title block ---------- */
+  .titleblock {
+    text-align: center;
+    border-bottom: 1.6pt solid #1a3a63;
+    padding-bottom: 9px;
+    margin-bottom: 20px;
+  }
+  .course { font-size: 10.5pt; letter-spacing: .02em; color: #333; margin: 0 0 2px; }
+  h1 { font-size: 16pt; margin: 6px 0 4px; letter-spacing: .01em; }
+  .meta { font-size: 9.6pt; color: #555; margin: 0; }
+
+  /* ---------- Question headers ---------- */
+  h2 {
+    font-size: 11.6pt;
+    margin: 22px 0 8px;
+    padding: 3px 0 3px 9px;
+    border-left: 3.5pt solid #1a3a63;
+    background: #f2f5f9;
+    page-break-after: avoid;
+  }
+  h2 .pts { font-weight: normal; font-size: 10pt; color: #666; }
+
+  h3 { font-size: 10.6pt; margin: 13px 0 5px; page-break-after: avoid; }
+
+  p { margin: 6px 0; text-align: justify; }
+
+  ul, ol { margin: 6px 0 6px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+
+  /* ---------- Math ---------- */
+  .m { font-style: italic; font-family: Cambria, "Times New Roman", serif; }
+  .comp { text-decoration: overline; }
+  .op { font-style: normal; }
+
+  .eq {
+    text-align: center;
+    margin: 9px 0;
+    font-size: 11.4pt;
+  }
+  .eq.small { font-size: 10.6pt; }
+
+  /* ---------- Tables ---------- */
+  table {
+    border-collapse: collapse;
+    margin: 9px auto 9px auto;
+    font-size: 10pt;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  tr { page-break-inside: avoid; break-inside: avoid; }
+  th, td { border: 0.6pt solid #9aa7b6; padding: 3.5px 10px; text-align: center; }
+  th { background: #eaeff5; font-weight: bold; }
+  td.left, th.left { text-align: left; }
+  .center { text-align: center; }
+
+  /* ---------- Misc ---------- */
+  .proof { font-style: italic; }
+  .qed { float: right; }
+  .note {
+    font-size: 9.6pt;
+    color: #444;
+    background: #f7f7f4;
+    border-left: 2.5pt solid #c2b280;
+    padding: 6px 10px;
+    margin: 9px 0;
+  }
+  .answer {
+    border: 0.8pt solid #1a3a63;
+    background: #f4f7fb;
+    padding: 7px 11px;
+    margin: 9px 0;
+  }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 10pt; }
+  .nb, .nowrap { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<div class="titleblock">
+  <p class="course">The Chinese University of Hong Kong &middot; Department of Computer Science and Engineering</p>
+  <h1>Formal Languages and Automata Theory (CSCI3130)<br>Homework 1 &mdash; Solutions</h1>
+  <p class="meta">Total: 100 points &nbsp;|&nbsp; Released: Sep. 14, 2026 &nbsp;|&nbsp; Due: Sep. 21, 2026, 23:59 (HKT)</p>
+</div>
+
+<!-- ================= Q1 ================= -->
+<h2>Q1. <span class="pts">(25 pts)</span> &nbsp;Second DeMorgan&rsquo;s Law</h2>
+
+<p><b>Problem.</b> Let <span class="m">A</span> and <span class="m">B</span> be subsets of a universal set <span class="m">U</span>.
+Prove the second DeMorgan&rsquo;s Law
+<span class="eq inline"><span class="comp">A &cap; B</span> = <span class="comp">A</span> &cup; <span class="comp">B</span></span>,
+where <span class="comp">X</span> denotes the complement of <span class="m">X</span> relative to <span class="m">U</span>, i.e.
+<span class="comp">X</span> = { <span class="m">x</span> &isin; <span class="m">U</span> : <span class="m">x</span> &notin; <span class="m">X</span> }.</p>
+
+<h3>Proof</h3>
+
+<p>Since both sides are subsets of <span class="m">U</span>, it suffices to show that they contain exactly the same elements,
+i.e. we prove the two inclusions <span class="comp">A &cap; B</span> &sube; <span class="comp">A</span> &cup; <span class="comp">B</span>
+and <span class="comp">A</span> &cup; <span class="comp">B</span> &sube; <span class="comp">A &cap; B</span>.</p>
+
+<p><b>(&sube;) First inclusion.</b> Take an arbitrary element
+<span class="m">x</span> &isin; <span class="comp">A &cap; B</span>. By the definition of complement this means
+<span class="m">x</span> &notin; <span class="m">A</span> &cap; <span class="m">B</span>, i.e. the proposition
+&ldquo;<span class="m">x</span> &isin; <span class="m">A</span> and <span class="m">x</span> &isin; <span class="m">B</span>&rdquo; is <b>false</b>:</p>
+
+<div class="eq">&not;( <span class="m">x</span> &isin; <span class="m">A</span> &nbsp;&and;&nbsp; <span class="m">x</span> &isin; <span class="m">B</span> ).</div>
+
+<p>Applying DeMorgan&rsquo;s Law of propositional logic,
+&not;(<span class="m">p</span> &and; <span class="m">q</span>) &equiv; &not;<span class="m">p</span> &or; &not;<span class="m">q</span>,
+with <span class="m">p</span> = &ldquo;<span class="m">x</span> &isin; <span class="m">A</span>&rdquo; and
+<span class="m">q</span> = &ldquo;<span class="m">x</span> &isin; <span class="m">B</span>&rdquo;, we obtain</p>
+
+<div class="eq"><span class="m">x</span> &notin; <span class="m">A</span>
+&nbsp;&nbsp;<span class="op">or</span>&nbsp;&nbsp; <span class="m">x</span> &notin; <span class="m">B</span>,
+&nbsp;&nbsp;that is,&nbsp;&nbsp; <span class="m">x</span> &isin; <span class="comp">A</span>
+&nbsp;&nbsp;<span class="op">or</span>&nbsp;&nbsp; <span class="m">x</span> &isin; <span class="comp">B</span>.</div>
+
+<p>Hence <span class="m">x</span> &isin; <span class="comp">A</span> &cup; <span class="comp">B</span>.
+As <span class="m">x</span> was arbitrary, <span class="comp">A &cap; B</span> &sube; <span class="comp">A</span> &cup; <span class="comp">B</span>. &nbsp;&#9633;</p>
+
+<p><b>(&supe;) Second inclusion.</b> Conversely, take an arbitrary element
+<span class="m">x</span> &isin; <span class="comp">A</span> &cup; <span class="comp">B</span>. Then
+<span class="m">x</span> &isin; <span class="comp">A</span> or <span class="m">x</span> &isin; <span class="comp">B</span>, i.e.
+<span class="m">x</span> &notin; <span class="m">A</span> or <span class="m">x</span> &notin; <span class="m">B</span>. In either case the conjunction
+&ldquo;<span class="m">x</span> &isin; <span class="m">A</span> and <span class="m">x</span> &isin; <span class="m">B</span>&rdquo; fails, so</p>
+
+<div class="eq"><span class="m">x</span> &notin; <span class="m">A</span> &cap; <span class="m">B</span>,
+&nbsp;&nbsp;equivalently&nbsp;&nbsp; <span class="m">x</span> &isin; <span class="comp">A &cap; B</span>.</div>
+
+<p>Since <span class="m">x</span> was arbitrary, <span class="comp">A</span> &cup; <span class="comp">B</span> &sube; <span class="comp">A &cap; B</span>. &nbsp;&#9633;</p>
+
+<p>Combining both inclusions (antisymmetry of &sube;) gives</p>
+
+<div class="answer center"><span class="eq"><span class="comp">A &cap; B</span> = <span class="comp">A</span> &cup; <span class="comp">B</span>.</span></div>
+
+<h3>Verification by cases</h3>
+
+<p>Both sides are functions of the two truth values
+&ldquo;<span class="m">x</span> &isin; <span class="m">A</span>&rdquo; and &ldquo;<span class="m">x</span> &isin; <span class="m">B</span>&rdquo;.
+The four possible cases confirm the identity elementwise:</p>
+
+<table>
+  <tr>
+    <th><span class="m">x</span> &isin; <span class="m">A</span></th>
+    <th><span class="m">x</span> &isin; <span class="m">B</span></th>
+    <th><span class="m">x</span> &isin; <span class="m">A</span> &cap; <span class="m">B</span></th>
+    <th><span class="m">x</span> &isin; <span class="comp">A &cap; B</span></th>
+    <th><span class="m">x</span> &isin; <span class="comp">A</span></th>
+    <th><span class="m">x</span> &isin; <span class="comp">B</span></th>
+    <th><span class="m">x</span> &isin; <span class="comp">A</span> &cup; <span class="comp">B</span></th>
+  </tr>
+  <tr><td>T</td><td>T</td><td>T</td><td>F</td><td>F</td><td>F</td><td>F</td></tr>
+  <tr><td>T</td><td>F</td><td>F</td><td>T</td><td>F</td><td>T</td><td>T</td></tr>
+  <tr><td>F</td><td>T</td><td>F</td><td>T</td><td>T</td><td>F</td><td>T</td></tr>
+  <tr><td>F</td><td>F</td><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
+</table>
+
+<p>The 4th and the 7th columns are identical in every row, which verifies
+<span class="comp">A &cap; B</span> = <span class="comp">A</span> &cup; <span class="comp">B</span>. &nbsp;<span class="qed">&#9633;</span></p>
+
+<!-- ================= Q2 ================= -->
+<h2>Q2. <span class="pts">(25 pts)</span> &nbsp;Equivalence classes of <span class="m">R</span></h2>
+
+<p><b>Problem.</b> Let <span class="m">S</span> = {0, 1, 3, 4, 6, 7, 8, 10, 11, 13}. Define a relation <span class="m">R</span> on <span class="m">S</span> by</p>
+
+<div class="eq"><span class="m">x R y</span> &nbsp;&hArr;&nbsp; (<span class="m">x</span> mod 4) = (<span class="m">y</span> mod 4).</div>
+
+<p>Partition <span class="m">S</span> into equivalence classes under <span class="m">R</span>.</p>
+
+<h3>Solution</h3>
+
+<p><span class="m">R</span> is an equivalence relation: congruence modulo 4 is reflexive (<span class="m">x</span> mod 4 = <span class="m">x</span> mod 4),
+symmetric, and transitive (equality of the residues is itself an equivalence relation). Hence <span class="m">R</span> partitions
+<span class="m">S</span> into the classes of elements having the same remainder modulo&nbsp;4. First compute the remainders:</p>
+
+<table>
+  <tr>
+    <th class="left nowrap">Element&nbsp;<span class="m">x</span></th>
+    <td>0</td><td>1</td><td>3</td><td>4</td><td>6</td><td>7</td><td>8</td><td>10</td><td>11</td><td>13</td>
+  </tr>
+  <tr>
+    <th class="left"><span class="m">x</span> mod 4</th>
+    <td>0</td><td>1</td><td>3</td><td>0</td><td>2</td><td>3</td><td>0</td><td>2</td><td>3</td><td>1</td>
+  </tr>
+</table>
+
+<p>Grouping the elements by these remainders gives the equivalence classes
+[<span class="m">x</span>] = { <span class="m">y</span> &isin; <span class="m">S</span> : <span class="m">y</span> &equiv; <span class="m">x</span> (mod 4) }:</p>
+
+<table>
+  <tr><th>Residue class</th><th>Elements</th><th>Size</th></tr>
+  <tr><td>[0] = { <span class="m">x</span> &isin; <span class="m">S</span> : <span class="m">x</span> &equiv; 0 (mod 4) }</td><td>{0, 4, 8}</td><td>3</td></tr>
+  <tr><td>[1] = { <span class="m">x</span> &isin; <span class="m">S</span> : <span class="m">x</span> &equiv; 1 (mod 4) }</td><td>{1, 13}</td><td>2</td></tr>
+  <tr><td>[2] = { <span class="m">x</span> &isin; <span class="m">S</span> : <span class="m">x</span> &equiv; 2 (mod 4) }</td><td>{6, 10}</td><td>2</td></tr>
+  <tr><td>[3] = { <span class="m">x</span> &isin; <span class="m">S</span> : <span class="m">x</span> &equiv; 3 (mod 4) }</td><td>{3, 7, 11}</td><td>3</td></tr>
+</table>
+
+<p>Indeed, 4 = 4&middot;1 + 0, 8 = 4&middot;2 + 0, 13 = 4&middot;3 + 1, 6 = 4&middot;1 + 2, 10 = 4&middot;2 + 2,
+7 = 4&middot;1 + 3, 11 = 4&middot;2 + 3, consistent with the table above.</p>
+
+<p>The four classes are pairwise disjoint and their union is <span class="m">S</span>
+(3 + 2 + 2 + 3 = 10 = |<span class="m">S</span>|), so they form a partition of <span class="m">S</span>:</p>
+
+<div class="answer center"><span class="eq">S = {0, 4, 8} &nbsp;&cup;&nbsp; {1, 13} &nbsp;&cup;&nbsp; {6, 10} &nbsp;&cup;&nbsp; {3, 7, 11}.</span></div>
+
+<p class="note"><b>Remark.</b> There are exactly 4 equivalence classes because <span class="m">S</span> contains elements in all four
+residue classes modulo 4; the quotient set is <span class="m">S</span>/<span class="m">R</span> = { [0], [1], [2], [3] }.</p>
+
+<!-- ================= Q3 ================= -->
+<h2>Q3. <span class="pts">(25 pts)</span> &nbsp;All strings in <span class="m">L</span><sup>3</sup></h2>
+
+<p><b>Problem.</b> Let <span class="m">L</span> = {<i>ab</i>, <i>b</i>}. List all strings in <span class="m">L</span><sup>3</sup>.</p>
+
+<h3>Solution</h3>
+
+<p>By definition, <span class="m">L</span><sup>3</sup> = <span class="m">L</span>&middot;<span class="m">L</span>&middot;<span class="m">L</span>
+consists of all concatenations <span class="m">w</span><sub>1</sub><span class="m">w</span><sub>2</sub><span class="m">w</span><sub>3</sub>
+with <span class="m">w</span><sub>1</sub>, <span class="m">w</span><sub>2</sub>, <span class="m">w</span><sub>3</sub> &isin; <span class="m">L</span>.
+Each of the three factors is either <i>ab</i> or <i>b</i>, so there are 2<sup>3</sup> = 8 concatenations in total:</p>
+
+<table>
+  <tr>
+    <th>#</th>
+    <th>(<span class="m">w</span><sub>1</sub>, <span class="m">w</span><sub>2</sub>, <span class="m">w</span><sub>3</sub>)</th>
+    <th>Concatenation</th>
+    <th>Resulting string</th>
+  </tr>
+  <tr><td>1</td><td>(<i>ab</i>, <i>ab</i>, <i>ab</i>)</td><td><i>ab</i> &middot; <i>ab</i> &middot; <i>ab</i></td><td><b>ababab</b></td></tr>
+  <tr><td>2</td><td>(<i>ab</i>, <i>ab</i>, <i>b</i>)</td><td><i>ab</i> &middot; <i>ab</i> &middot; <i>b</i></td><td><b>ababb</b></td></tr>
+  <tr><td>3</td><td>(<i>ab</i>, <i>b</i>, <i>ab</i>)</td><td><i>ab</i> &middot; <i>b</i> &middot; <i>ab</i></td><td><b>abbab</b></td></tr>
+  <tr><td>4</td><td>(<i>ab</i>, <i>b</i>, <i>b</i>)</td><td><i>ab</i> &middot; <i>b</i> &middot; <i>b</i></td><td><b>abbb</b></td></tr>
+  <tr><td>5</td><td>(<i>b</i>, <i>ab</i>, <i>ab</i>)</td><td><i>b</i> &middot; <i>ab</i> &middot; <i>ab</i></td><td><b>babab</b></td></tr>
+  <tr><td>6</td><td>(<i>b</i>, <i>ab</i>, <i>b</i>)</td><td><i>b</i> &middot; <i>ab</i> &middot; <i>b</i></td><td><b>babb</b></td></tr>
+  <tr><td>7</td><td>(<i>b</i>, <i>b</i>, <i>ab</i>)</td><td><i>b</i> &middot; <i>b</i> &middot; <i>ab</i></td><td><b>bbab</b></td></tr>
+  <tr><td>8</td><td>(<i>b</i>, <i>b</i>, <i>b</i>)</td><td><i>b</i> &middot; <i>b</i> &middot; <i>b</i></td><td><b>bbb</b></td></tr>
+</table>
+
+<p>All eight results are distinct (they are distinguished, for instance, by their first symbol and their length),
+so no concatenation collapses and the answer is</p>
+
+<div class="answer center"><span class="eq"><span class="m">L</span><sup>3</sup> = { <i>ababab</i>, <i>ababb</i>, <i>abbab</i>, <i>abbb</i>, <i>babab</i>, <i>babb</i>, <i>bbab</i>, <i>bbb</i> }.</span></div>
+
+<p class="note"><b>Check.</b> |<span class="m">L</span><sup>3</sup>| = |<span class="m">L</span>|<sup>3</sup> = 2<sup>3</sup> = 8 &nbsp;&#10003;.
+The strings have lengths 6, 5, 5, 4, 5, 4, 4, 3; a string of <span class="m">L</span><sup>3</sup> has length 3&middot;2 = 6 when all three
+factors are <i>ab</i>, and length 3 when all three are <i>b</i>.</p>
+
+<!-- ================= Q4 ================= -->
+<h2>Q4. <span class="pts">(25 pts)</span> &nbsp;A grammar for <span class="m">L</span> = { <span class="m">a</span><sup><span class="m">n</span></sup><span class="m">b</span><sup>2<span class="m">n</span></sup> : <span class="m">n</span> &ge; 0 }</h2>
+
+<p><b>Problem.</b> Construct a grammar that generates the language
+<span class="m">L</span> = { <span class="m">a</span><sup><span class="m">n</span></sup><span class="m">b</span><sup>2<span class="m">n</span></sup> : <span class="m">n</span> &ge; 0 }.</p>
+
+<h3>Solution</h3>
+
+<p><b>Grammar.</b> Take <span class="m">G</span> = (<span class="m">V</span>, &Sigma;, <span class="m">P</span>, <span class="m">S</span>) with</p>
+
+<div class="eq">
+  <span class="m">V</span> = { <span class="m">S</span> }, &nbsp;&nbsp;&nbsp;
+  &Sigma; = { <span class="m">a</span>, <span class="m">b</span> }, &nbsp;&nbsp;&nbsp;
+  <span class="m">P</span> : &nbsp; <span class="m">S</span> &rarr; <span class="m">aSbb</span> &nbsp;|&nbsp; &epsilon;.
+</div>
+
+<p>Here <span class="m">S</span> &isin; <span class="m">V</span> is the start symbol. Written as separate productions,</p>
+
+<div class="eq small"><span class="m">P</span> = { <span class="m">S</span> &rarr; <span class="m">aSbb</span>,
+&nbsp;&nbsp; <span class="m">S</span> &rarr; &epsilon; }.</div>
+
+<p><b>The grammar generates only strings of <span class="m">L</span>.</b> Every derivation starts from <span class="m">S</span>.
+A derivation consists of some number <span class="m">k</span> &ge; 0 of applications of <span class="m">S</span> &rarr; <span class="m">aSbb</span>
+followed (necessarily, to eliminate the only variable) by one application of <span class="m">S</span> &rarr; &epsilon;:</p>
+
+<div class="eq">
+  <span class="m">S</span> &rArr; <span class="m">aSbb</span> &rArr; <span class="m">aaSbbbb</span> &rArr; &hellip; &rArr;
+  <span class="m">a</span><sup><span class="m">k</span></sup><span class="m">S</span> <span class="m">b</span><sup>2<span class="m">k</span></sup>
+  &rArr; <span class="m">a</span><sup><span class="m">k</span></sup><span class="m">b</span><sup>2<span class="m">k</span></sup>.
+</div>
+
+<p>Each application of <span class="m">S</span> &rarr; <span class="m">aSbb</span> adds exactly one <span class="m">a</span> on the left
+and exactly two <span class="m">b</span>&rsquo;s on the right, so after <span class="m">k</span> steps the sentential form is
+<span class="m">a</span><sup><span class="m">k</span></sup><span class="m">S</span><span class="m">b</span><sup>2<span class="m">k</span></sup>.
+Formally, by induction on <span class="m">k</span>:
+<span class="m">S</span> &rArr;* <span class="m">a</span><sup><span class="m">k</span></sup><span class="m">S</span><span class="m">b</span><sup>2<span class="m">k</span></sup>
+for all <span class="m">k</span> &ge; 0 (base case <span class="m">k</span> = 0 is <span class="m">S</span> &rArr;* <span class="m">S</span>;
+the inductive step appends one <span class="m">a</span> and two <span class="m">b</span>&rsquo;s). Hence
+<span class="m">S</span> &rArr;* <span class="m">a</span><sup><span class="m">n</span></sup><span class="m">b</span><sup>2<span class="m">n</span></sup>
+for every <span class="m">n</span> &ge; 0, i.e. <span class="m">L</span>(<span class="m">G</span>) &supe;
+{ <span class="m">a</span><sup><span class="m">n</span></sup><span class="m">b</span><sup>2<span class="m">n</span></sup> : <span class="m">n</span> &ge; 0 }.
+No other terminal string can be derived, since no other production exists, so
+<span class="m">L</span>(<span class="m">G</span>) &sube; <span class="m">L</span> as well.</p>
+
+<p><b>Every string of <span class="m">L</span> is generated.</b> Conversely, given any
+<span class="m">n</span> &ge; 0, the derivation</p>
+
+<div class="eq"><span class="m">S</span> &rArr; <span class="m">aSbb</span> &rArr; &hellip; &rArr;
+<span class="m">a</span><sup><span class="m">n</span></sup><span class="m">S</span><span class="m">b</span><sup>2<span class="m">n</span></sup>
+&rArr; <span class="m">a</span><sup><span class="m">n</span></sup><span class="m">b</span><sup>2<span class="m">n</span></sup></div>
+
+<p>produces <span class="m">a</span><sup><span class="m">n</span></sup><span class="m">b</span><sup>2<span class="m">n</span></sup>
+in exactly <span class="m">n</span> + 1 steps. In particular:</p>
+
+<table>
+  <tr><th><span class="m">n</span></th><th>Derivation</th><th>String</th></tr>
+  <tr><td>0</td><td><span class="m">S</span> &rArr; &epsilon;</td><td>&epsilon;</td></tr>
+  <tr><td>1</td><td><span class="m">S</span> &rArr; <span class="m">aSbb</span> &rArr; <span class="m">a</span>&epsilon;<span class="m">bb</span> = <i>abb</i></td><td><i>abb</i></td></tr>
+  <tr><td>2</td><td><span class="m">S</span> &rArr; <span class="m">aSbb</span> &rArr; <span class="m">aaSbbbb</span> &rArr; <span class="m">aa</span>&epsilon;<span class="m">bbbb</span> = <i>aabbbb</i></td><td><i>aabbbb</i></td></tr>
+  <tr><td>3</td><td><span class="m">S</span> &rArr; &hellip; &rArr; <span class="m">aaa</span>&epsilon;<span class="m">bbbbbb</span> = <i>aaabbbbbb</i></td><td><i>aaabbbbbb</i></td></tr>
+</table>
+
+<p>Therefore <span class="m">L</span>(<span class="m">G</span>) = { <span class="m">a</span><sup><span class="m">n</span></sup><span class="m">b</span><sup>2<span class="m">n</span></sup> : <span class="m">n</span> &ge; 0 }, as required. &nbsp;<span class="qed">&#9633;</span></p>
+
+<div class="answer">
+<p style="margin:0"><b>Final answer.</b> <span class="m">G</span> = ( { <span class="m">S</span> }, { <span class="m">a</span>, <span class="m">b</span> }, <span class="m">P</span>, <span class="m">S</span> )
+with <span class="m">P</span> = { <span class="m">S</span> &rarr; <span class="m">aSbb</span>, &nbsp;<span class="m">S</span> &rarr; &epsilon; }
+is a context-free grammar with <span class="m">L</span>(<span class="m">G</span>) = { <span class="m">a</span><sup><span class="m">n</span></sup><span class="m">b</span><sup>2<span class="m">n</span></sup> : <span class="m">n</span> &ge; 0 }.</p>
+</div>
+
+<p class="note"><b>Remark.</b> The recursive production <span class="m">S</span> &rarr; <span class="m">aSbb</span> keeps the two sides in the
+ratio 1 : 2 required by the language, and <span class="m">S</span> &rarr; &epsilon; terminates the recursion (it is the only production
+needed to derive the empty string, corresponding to <span class="m">n</span> = 0). The resulting grammar is unambiguous: each
+<span class="m">a</span><sup><span class="m">n</span></sup><span class="m">b</span><sup>2<span class="m">n</span></sup>
+has the unique derivation determined by <span class="m">n</span>.</p>
+
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CSCI3130 Lecture 10 自学教材：图灵机变体、通用图灵机、可数性与 LBA</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-2: #f4f3ee;
+    --ink: #1c1917;
+    --muted: #57534e;
+    --border: #e7e5e4;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --ok: #047857;
+    --ok-soft: #ecfdf5;
+    --bad: #b91c1c;
+    --bad-soft: #fef2f2;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --serif: "Cambria", "Noto Serif SC", Georgia, serif;
+    --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.75; font-size: 16px; }
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 860px); gap: 32px; max-width: 1180px; margin: 0 auto; padding: 28px 24px 80px; }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; padding: 18px 16px 64px; } .toc { position: static !important; max-height: none !important; margin-bottom: 12px; } }
+  .toc { position: sticky; top: 20px; align-self: start; max-height: calc(100vh - 40px); overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; font-size: 13.5px; }
+  .toc-title { font-weight: 700; color: var(--muted); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 10px; }
+  .toc a { display: block; color: var(--muted); text-decoration: none; padding: 5px 8px; border-radius: 6px; line-height: 1.4; }
+  .toc a:hover { background: var(--surface-2); color: var(--ink); }
+  .toc .nav-links { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
+  .toc .nav-links a { color: var(--accent); font-weight: 600; }
+  main { min-width: 0; }
+  .hero { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 26px 28px; margin-bottom: 24px; }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.3; }
+  .subtitle { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
+  .meta-box { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; font-size: 14px; color: #3f3f46; }
+  h2 { margin: 36px 0 14px; padding-bottom: 8px; border-bottom: 2px solid var(--border); font-size: 21px; }
+  h3 { margin: 22px 0 10px; font-size: 17px; color: #1e293b; }
+  code { font-family: var(--mono); font-size: 0.9em; background: var(--surface-2); padding: 1px 6px; border-radius: 5px; }
+  .formula-block { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 14px 18px; margin: 14px 0; font-family: var(--serif); font-size: 16.5px; line-height: 1.8; }
+  .formula-block.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+  .formula-block.bad { border-left-color: var(--bad); background: var(--bad-soft); }
+  .callout { border-radius: 10px; padding: 14px 16px; margin: 16px 0; border: 1px solid var(--border); background: var(--surface); }
+  .callout-title { font-weight: 700; margin-bottom: 6px; font-size: 14.5px; }
+  .callout.info { background: var(--accent-soft); border-color: #bfdbfe; }
+  .callout.info .callout-title { color: var(--accent); }
+  .callout.warn { background: var(--warn-soft); border-color: #fde68a; }
+  .callout.warn .callout-title { color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; background: var(--surface); border-radius: 10px; overflow: hidden; border: 1px solid var(--border); font-size: 14.5px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: var(--surface-2); font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+  .viz { background: var(--surface); border: 1px solid #cbd5e1; border-radius: 12px; margin: 18px 0; overflow: hidden; }
+  .viz-head { background: #f8fafc; border-bottom: 1px solid var(--border); padding: 11px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .viz-title { font-weight: 700; font-size: 14.5px; }
+  .viz-hint { font-size: 12.5px; color: var(--muted); }
+  .viz-body { padding: 16px; }
+  .viz-cap { padding: 10px 16px; border-top: 1px dashed var(--border); font-size: 14px; background: #fffdf7; color: #334155; }
+  .btn { border: 1px solid #cbd5e1; background: #fff; color: #0f172a; padding: 5px 11px; border-radius: 7px; cursor: pointer; font-size: 13px; font-weight: 600; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .diag-tbl { width: auto; font-family: var(--mono); }
+  .diag-tbl td, .diag-tbl th { text-align: center; width: 44px; padding: 7px; }
+  .diag-cell { background: #fee2e2; color: #991b1b; font-weight: 700; cursor: pointer; border: 2px solid #ef4444 !important; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .card h4 { margin: 0 0 8px; font-size: 15px; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-title">Lecture 10 目录</div>
+    <a href="#s1">1. 六大图灵机变体与模拟等价性</a>
+    <a href="#s2">2. 通用图灵机（UTM）与二进制编码</a>
+    <a href="#s3">3. 可数集、枚举与对角线证明</a>
+    <a href="#s4">4. 线性有界自动机（LBA）</a>
+    <a href="#s5">5. 课堂补充例题 &amp; 一页速记</a>
+    <div class="nav-links">
+      <a href="lec8-自学教材.html">← Lecture 8 CFL 性质</a>
+      <a href="lec9-自学教材.html">← Lecture 9 标准图灵机</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <div class="badge-row">
+        <span class="badge">CSCI3130 · Lecture 10</span>
+        <span class="badge ok">Peter Linz Ch. 10</span>
+        <span class="badge warn">HW5 Q2（双带 TM）&amp; Final 核心</span>
+      </div>
+      <h1>图灵机变体、通用图灵机、可数性与 LBA</h1>
+      <p class="subtitle">证明给图灵机加上 Stay 选项、多条纸带、二维平面甚至非确定性都不会增加可识别语言的范围；再用康托尔对角线法证明“存在任何图灵机都无法识别的语言”！</p>
+      <div class="meta-box">
+        <div><strong>授课教师</strong>：何宗易（Tsung-Yi Ho）· 原始讲义 <code>lecture/lec10.pdf</code>（131 页）</div>
+        <div><strong>Quiz 5 提示</strong>：Quiz 5 官方范围为 Lectures 8 &amp; 9；本讲的<strong>多带图灵机（§1）</strong>直接服务于 <strong>HW5 Q2</strong>，其余内容供 Final 预习与融会贯通。</div>
+      </div>
+    </div>
+
+    <section id="s1">
+      <h2>1. 六大图灵机变体：能力完全等价，只有速度差别！</h2>
+      <p><strong>核心定理</strong>：两类图灵机“能力等价（Same Power）”，意思是它们能识别的语言集合完全相同。证明方法统一为<strong>双向模拟（Simulation）</strong>：标准机显然是变体的特例；反过来，用标准单带机分步模拟变体的每一步转移。</p>
+
+      <table>
+        <thead><tr><th style="width:20%">变体模型</th><th style="width:26%">与标准 TM 的区别</th><th style="width:36%">标准单带 TM 如何模拟它？</th><th style="width:18%">能力 / 速度</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Stay-Option</strong><br/>（P011–018）</td>
+            <td>方向允许 <code>L, R, S</code>（原地不动）</td>
+            <td>把 <code>(q₁, a) → (q₂, b, S)</code> 拆成两步：<br/><code>(q₁, a) → (q₂', b, L)</code>，然后对所有 <code>x ∈ Γ</code> 补 <code>(q₂', x) → (q₂, x, R)</code>（左移再右移回来）！</td>
+            <td>等价 / 常数倍</td>
+          </tr>
+          <tr>
+            <td><strong>2. 多轨纸带</strong><br/>Multi-Track（P019–020）</td>
+            <td>一条纸带竖着分 <code>k</code> 轨，<strong>共用 1 个读写头</strong></td>
+            <td>直接把每列 <code>(a₁, a₂)</code> 当成扩展纸带字母表 <code>Γ×Γ</code> 里的<strong>单个符号</strong>！</td>
+            <td>等价 / 1:1</td>
+          </tr>
+          <tr>
+            <td><strong>3. 半无限纸带</strong><br/>Semi-Infinite（P021–031）</td>
+            <td>左端有墙 <code>#</code>，只向右无限延伸</td>
+            <td>把双向无限带从参考点“对折”成<strong>两轨半无限带</strong>：上轨存右半部分，下轨倒着存左半部分；用状态下标 <code>q_R / q_L</code> 记住当前在右半还是左半，撞到 <code>(#,#)</code> 就换轨反向！</td>
+            <td>等价 / 常数倍</td>
+          </tr>
+          <tr>
+            <td><strong>4. 离线图灵机</strong><br/>Off-Line（P032–039）</td>
+            <td>只读输入带 + 独立读写工作带</td>
+            <td>用标准 <strong>4 轨纸带</strong>：轨 1 存输入文件、轨 2 标输入头位置（0/1）、轨 3 存工作带、轨 4 标工作头位置。</td>
+            <td>等价 / 多项式</td>
+          </tr>
+          <tr>
+            <td><strong>5. 多带图灵机 ⭐</strong><br/>Multitape（P041–049）</td>
+            <td><code>k</code> 条独立纸带 + <strong><code>k</code> 个独立读写头</strong>；边标 <code>(b,f),(g,d),L,R</code></td>
+            <td>用标准 <strong><code>2k</code> 轨纸带</strong>（如 2-tape 用 4 轨：每条带配一条 <code>0/1</code> 头位置轨）。每模拟一步：回到参考点 <code>#</code> → 扫出所有带当前符号 → 逐一更新并挪动 <code>1</code> 标记！</td>
+            <td><strong>能力等价，但更快！</strong><br/>例：<code>aⁿbⁿ</code> 单带 <code>O(n²)</code>，双带只需 <strong><code>O(n)</code></strong>！</td>
+          </tr>
+          <tr>
+            <td><strong>6. 多维图灵机</strong><br/>Multidimensional（P050–055）</td>
+            <td>二维网格带，方向 <code>L, R, U, D</code></td>
+            <td>用标准 <strong>2 轨纸带</strong>：轨 1 存格子符号，轨 2 存坐标 <code>(x, y)</code>，每步算新坐标再扫描定位。</td>
+            <td>等价 / 多项式</td>
+          </tr>
+          <tr>
+            <td><strong>7. 非确定图灵机</strong><br/>NTM（P056–068）</td>
+            <td><code>δ(q, a)</code> 允许有<strong>多个分支</strong>；只要存在一条分支停在终态即接受</td>
+            <td>确定性 TM 用<strong>广度优先（BFS）</strong>维护所有并行计算配置（讲义用二维带/多行 <code>#</code> 分隔），每轮所有分支同步推进一步；遇到多分支就复制配置！</td>
+            <td><strong>能力等价，但模拟慢指数倍！</strong><br/>（⚠️ 对比 PDA：NPDA 严格强于 DPDA；而 <strong>NTM ≡ DTM</strong>！）</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout warn">
+        <div class="callout-title">🔥 经典考点对比：非确定性（Nondeterminism）对三种自动机的影响</div>
+        <ul>
+          <li><strong>有限自动机</strong>：NFA <strong>≡</strong> DFA（子集构造，状态数可能指数涨，但能力等价）</li>
+          <li><strong>下推自动机</strong>：NPDA <strong>⊋</strong> DPDA（<strong>严格更强！</strong>例：<code>{wwᴿ}</code> 只有 NPDA 没有 DPDA）</li>
+          <li><strong>图灵机</strong>：NTM <strong>≡</strong> DTM（<strong>能力等价！</strong>确定性 TM 可以 BFS 模拟，代价是指数时间）</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="s2">
+      <h2>2. 通用图灵机（Universal Turing Machine, UTM · P069–081）</h2>
+      <p>普通图灵机是“硬连线（hardwired）”的，一台机器只能跑一个程序。<strong>通用图灵机 <code>M_u</code></strong> 是一台“可编程计算机”：输入任意图灵机 <code>M</code> 的编码 <code>⟨M⟩</code> 和输入串 <code>w</code>，它就能忠实模拟 <code>M</code> 在 <code>w</code> 上的运行！</p>
+      <ul>
+        <li><strong>经典三带结构（P073）</strong>：Tape 1 存 <code>M</code> 的转移编码 <code>⟨M⟩</code>；Tape 2 存被模拟机 <code>M</code> 的纸带内容；Tape 3 存 <code>M</code> 当前状态。</li>
+        <li><strong>讲义二进制编码约定（P075–078）</strong>：
+          <ul>
+            <li>符号编码：<code>a→1, b→11, c→111, ...</code>（一元 <code>1</code> 串）</li>
+            <li>状态编码：<code>q₁→1, q₂→11, q₃→111, ...</code>；方向：<code>L→1, R→11</code></li>
+            <li>单条转移用单个 <code>0</code> 分隔 5 个部分：<code>δ(q₁, a) = (q₂, b, L)</code> → <code>1 0 1 0 11 0 11 0 1</code>（注意讲义 P077 顺序为 <code>state, read, next_state, write, dir</code>，具体按题目约定）</li>
+            <li>不同转移之间用双零 <strong><code>00</code></strong> 分隔！</li>
+          </ul>
+        </li>
+      </ul>
+      <p><strong>核心推论</strong>：每一台图灵机都能唯一编码成一个<strong>有限长的 0/1 字符串</strong> ⇒ 所有图灵机的集合可以视为 <code>{0, 1}*</code> 的一个子集（语言）！</p>
+    </section>
+
+    <section id="s3">
+      <h2>3. 可数集、枚举与康托尔对角线证明（P082–124）</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h4>✅ 可数集（Countable Set）</h4>
+          <p>有限集，或能与正整数 <code>{1, 2, 3, ...}</code> 建立<strong>一一对应</strong>的无穷集。</p>
+          <ul>
+            <li><strong>判定法（枚举程序 Enumeration Procedure）</strong>：只要存在一台图灵机能在有限时间内把集合每个元素逐个打印出来，该集合就必然<strong>可数</strong>！</li>
+            <li><strong>有理数 <code>ℚ</code> 可数</strong>：沿斜对角线枚举（不能按一行行枚举）。</li>
+            <li><strong>所有有限字符串 <code>Σ*</code> 可数</strong>：按<strong>规范序（Proper Order）</strong>——先按长度 0, 1, 2, ...，同长度按字典序！（纯字典序 <code>a, aa, aaa...</code> 永远到不了 <code>b</code>，不行！）</li>
+            <li><strong>定理 10.3：所有图灵机的集合是可数的！</strong>（按 Proper Order 枚举 <code>{0,1}*</code>，过滤出合法的 TM 编码即可！）</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>🚫 不可数集（Uncountable Set）</h4>
+          <p><strong>定理</strong>：若 <code>S</code> 是无穷可数集，则其幂集 <strong><code>2^S</code> 不可数</strong>！</p>
+          <p><strong>推论（P119–124 震撼结论）</strong>：</p>
+          <ul>
+            <li><code>Σ*</code> 无穷可数 ⇒ 所有语言的集合 <code>2^{Σ*}</code> 是<strong>不可数（Uncountable）</strong>的！</li>
+            <li>而所有图灵机的集合是<strong>可数（Countable）</strong>的！</li>
+            <li><strong>鸽巢对比</strong>：语言比图灵机“多得多” ⇒ <strong>必然存在大量无法被任何图灵机识别（没有算法可解）的语言！</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Interactive Diagonalization Visualizer -->
+      <div class="viz">
+        <div class="viz-head">
+          <span class="viz-title">交互图：康托尔对角线法（Cantor's Diagonalization · 讲义 P113–118）</span>
+          <span class="viz-hint">点击红色对角线上的 0/1 翻转它，看看为什么新集合永远不在表格里</span>
+        </div>
+        <div class="viz-body">
+          <p style="margin-top:0;font-size:14px;">假设幂集 <code>2^S</code> 可数，就能把它的所有元素 <code>t₁, t₂, t₃, t₄, ...</code> 排成无穷表格，第 <code>i</code> 行第 <code>j</code> 列表示 <code>s_j ∈ t_i</code>（1）还是 <code>∉</code>（0）：</p>
+          <table class="diag-tbl" id="diag-tbl"></table>
+          <div style="margin-top:10px;font-family:var(--mono);font-size:14.5px;" id="diag-res"></div>
+        </div>
+        <div class="viz-cap">无论对手把表排得多满，构造新元素 <strong><code>t_new</code></strong>：令它的第 <code>i</code> 位恰好等于表格第 <code>i</code> 行第 <code>i</code> 列的<strong>取反（0↔1）</strong>。则 <code>t_new</code> 与每一行 <code>t_i</code> 至少在第 <code>i</code> 位不同 ⇒ <code>t_new</code> 不可能等于表中的任何一行 ⇒ 矛盾！</div>
+      </div>
+    </section>
+
+    <section id="s4">
+      <h2>4. 线性有界自动机（Linear Bounded Automata, LBA · P125–128）</h2>
+      <div class="formula-block warn">
+        <strong>LBA</strong> 与标准图灵机的唯一区别：纸带左右两端被死锁在输入串的起止边界标记 <code>[</code> 和 <code>]</code> 之间——<strong>只允许使用输入串本身占据的空间（线性空间 <code>O(|w|)</code>）</strong>，读写头不能越界！
+      </div>
+      <ul>
+        <li>典型 LBA 语言：<code>{aⁿbⁿcⁿ}</code>、<code>{aⁿ!}</code>（都不需要超出输入串长度的额外空间）。</li>
+        <li>计算能力严格定位：<strong><code>DFA ⊊ DPDA ⊊ NPDA ⊊ LBA ⊊ TM</code></strong>（对应乔姆斯基层级：正则 ⊊ 上下文无关 ⊊ 上下文有关 CSL ⊊ 递归可枚举语言）。</li>
+      </ul>
+    </section>
+
+    <section id="s5">
+      <h2>5. 讲义末页附加例题（P130–131）&amp; 速记</h2>
+      <div class="card">
+        <h4>讲义 P130 附加题：单带 TM 识别 <code>L = { ww : w ∈ {a, b}⁺ }</code> 的思路</h4>
+        <ol>
+          <li><strong>找中点（偶数长度划分）</strong>：把最左未标的小写 <code>a/b</code> 改成大写 <code>A/B</code>，跑到最右把最右未标的小写 <code>a/b</code> 改成大写 <code>A/B</code>；反复从两头往中间收拢。如果最后正好两头碰面（无落单小写字母），就精准找到了中点，且顺便把整条串转成了大写（或把前半和后半区分标记）！</li>
+          <li><strong>逐位比对前后两半</strong>：把前半恢复（或用不同标记组），逐个匹配前半的第 <code>k</code> 位与后半的第 <code>k</code> 位，全匹配则接受。</li>
+          <li>对比 P131 的<strong>非确定性 TM（NTM）</strong>：直接用非确定性“猜”中点，省掉找中点的来回扫描！</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const diagData = [
+  [1, 0, 0, 0, 1],
+  [0, 1, 1, 0, 0],
+  [1, 0, 1, 1, 0],
+  [0, 1, 0, 1, 1],
+  [1, 1, 0, 0, 0],
+];
+function renderDiag() {
+  let html = '<thead><tr><th>元素</th><th>s₁</th><th>s₂</th><th>s₃</th><th>s₄</th><th>s₅</th><th>…</th></tr></thead><tbody>';
+  const flipped = [];
+  for (let i = 0; i < 5; i++) {
+    html += `<tr><th>t<sub>${i+1}</sub></th>`;
+    for (let j = 0; j < 5; j++) {
+      const v = diagData[i][j];
+      if (i === j) {
+        flipped.push(1 - v);
+        html += `<td class="diag-cell" title="点击修改对角线位" onclick="diagData[${i}][${j}]=1-diagData[${i}][${j}];renderDiag()">${v}</td>`;
+      } else {
+        html += `<td>${v}</td>`;
+      }
+    }
+    html += '<td>…</td></tr>';
+  }
+  html += '</tbody>';
+  document.getElementById('diag-tbl').innerHTML = html;
+  document.getElementById('diag-res').innerHTML =
+    `对角线原串：<code>${diagData.map((r,i)=>r[i]).join('')}...</code> &nbsp;⇒&nbsp; 按位取反得新元素 <strong><code>t_new = ${flipped.join('')}...</code></strong>（与 t₁…t₅ 每一行都不同！）`;
+}
+renderDiag();
+</script>
+</body>
+</html>

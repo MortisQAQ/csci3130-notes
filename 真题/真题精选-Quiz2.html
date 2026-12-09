@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSCI3130 真题精选 · Quiz 2</title>
+<link rel="stylesheet" href="../web-assets/katex.min.css">
+<style>
+:root{--ink:#26332e;--muted:#6e7971;--paper:#fbf8ef;--paper2:#f3eee1;--teal:#1c776b;--line:#d9d0be;--accent:#b47b35}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#e7e0d1;font-family:Cambria,'Noto Serif SC','Songti SC','Microsoft YaHei',serif;line-height:1.78}
+.top{position:sticky;top:0;z-index:20;height:54px;background:rgba(251,248,239,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 24px;backdrop-filter:blur(10px)}
+.brand{font-family:Georgia,serif;font-weight:700;letter-spacing:.04em;color:var(--teal);white-space:nowrap;flex-shrink:0;text-decoration:none}
+.nav-links{display:flex;gap:4px;font:12px/1.4 system-ui,sans-serif;overflow-x:auto;scrollbar-width:none;white-space:nowrap;flex:1;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--muted);text-decoration:none;padding:3px 7px;border-radius:4px;flex-shrink:0}
+.nav-links a:hover,.nav-links a.curr{background:#e7f0e8;color:var(--teal);font-weight:600}
+.status{font:12px/1.4 system-ui,sans-serif;color:var(--muted);margin-left:auto;white-space:nowrap;flex-shrink:0}
+.progress{position:absolute;bottom:-2px;left:0;height:2px;background:var(--accent);width:0}
+.layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:270px minmax(0,880px);gap:40px;padding:40px 28px 90px}
+.toc{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 105px);overflow:auto;font:13px/1.55 system-ui,sans-serif;padding-right:6px}
+.toc h2{font-family:Cambria,serif;font-size:18px;color:var(--teal);margin:0 0 14px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 6px;border-left:2px solid transparent;border-radius:0 4px 4px 0}
+.toc a.sub{padding-left:16px;font-size:12px}
+.toc a:hover,.toc a.active{color:var(--teal);font-weight:700;border-left-color:var(--teal);background:rgba(28,119,107,.06)}
+.page{background:var(--paper);padding:52px 68px;box-shadow:0 12px 40px rgba(52,42,26,.12);min-width:0}
+.page h1{font-size:clamp(26px,3.6vw,40px);line-height:1.22;color:#1b5e56;margin:0 0 22px;letter-spacing:-.02em}
+.page h2{border-top:1px solid var(--line);padding-top:26px;margin-top:40px;color:#24695f;font-size:25px;scroll-margin-top:70px}
+.page h3{color:#8c5a27;font-size:19.5px;margin-top:26px;scroll-margin-top:70px}
+.page h4{color:#6d5a3d;font-size:16px;margin-top:20px}
+.page a{color:#187064;overflow-wrap:anywhere}
+.page img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px;margin:10px 0}
+.page hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+.page blockquote{margin:18px 0;padding:12px 20px;border-left:4px solid #9eb8a6;background:#f2f5ed;color:#415247}
+.page table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.94em;display:block;overflow-x:auto}
+.page th{background:#e7f0e8;color:#205e54;white-space:nowrap}
+.page th,.page td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+.page tbody tr:nth-child(even){background:rgba(243,238,225,.45)}
+.page code{background:#eee9dc;border-radius:3px;padding:1px 5px;font-size:.89em;font-family:Consolas,'Cascadia Mono',monospace;overflow-wrap:anywhere}
+.page pre{background:#243530;color:#eef4e8;overflow:auto;padding:16px 18px;border-radius:5px;line-height:1.5;font:13px/1.55 Consolas,'Cascadia Mono',monospace}
+.page pre code{background:none;padding:0;overflow-wrap:normal;word-break:normal}
+.page details{margin:12px 0;padding:10px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.page details summary{cursor:pointer;color:#1b5e56;font-weight:700;padding:2px 0}
+.page details[open] summary{margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.callout{margin:18px 0;padding:13px 18px;border-radius:8px;border-left:4px solid var(--teal);background:#eff7f5;color:#23352f}
+.callout.tip{border-left-color:#1c776b;background:#eff7f5}
+.callout.note{border-left-color:#2b6cb0;background:#eef5fc}
+.callout.warn,.callout.warning{border-left-color:#c97a16;background:#fdf6e7}
+.callout-title{font-weight:700;margin-bottom:5px;font-family:system-ui,-apple-system,'Microsoft YaHei',sans-serif;font-size:14.5px;color:#1b5e56}
+.callout.note .callout-title{color:#1e4e8c}
+.callout.warn .callout-title,.callout.warning .callout-title{color:#9a5808}
+.diagram-card{margin:22px 0;padding:14px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.diagram-tools{display:flex;gap:8px;justify-content:flex-end;font:12px system-ui,sans-serif;margin-bottom:4px}
+.diagram-tools button,.source-toggle{border:1px solid #b9aa91;background:#fffaf0;color:#426058;border-radius:3px;padding:4px 9px;cursor:pointer}
+.diagram-tools button:hover,.source-toggle:hover{background:#e7f0e8}
+.diagram-svg{overflow:auto;text-align:center;padding:10px}
+.diagram-svg svg{max-width:100%;height:auto;transform-origin:top center;transition:transform .12s ease}
+.inline-svg-card svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.source{display:none;margin-top:8px}
+.source pre{margin:0;background:#303a36}
+.source.open{display:block}
+.error{color:#a43d2d;background:#f9e8df;padding:10px;border-left:3px solid #a43d2d;font:13px system-ui,sans-serif}
+.runinfo{font:12px/1.6 system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);margin-top:36px;padding-top:15px}
+@media(max-width:960px){.layout{display:block;padding:18px 10px}.toc{position:relative;top:auto;max-height:220px;margin-bottom:18px;background:var(--paper);padding:16px}.page{padding:28px 20px}.top{padding:0 14px;gap:10px}.brand{font-size:13px}.status{display:none}}
+@media print{body{background:white}.top,.toc,.diagram-tools,.source-toggle,.runinfo{display:none}.layout{display:block;padding:0}.page{box-shadow:none;padding:0}.diagram-card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../课程笔记索引.html">CSCI3130 · QUIZ 2 真题精选</a>
+  <nav class="nav-links" aria-label="课程笔记切换">
+    <a href="../课程笔记索引.html">总目录</a>
+    <a href="../lec1-学习笔记.html">Lec 1</a>
+    <a href="../lec2-学习笔记.html">Lec 2</a>
+    <a href="../lec3-学习笔记.html">Lec 3</a>
+    <a href="../lec4-自学教材.html">Lec 4</a>
+    <a href="../lec5-自学教材.html">Lec 5</a>
+    <a href="../lec6-自学教材.html">Lec 6</a>
+    <a href="../lec7-自学教材.html">Lec 7</a>
+    <a href="../lec8-自学教材.html">Lec 8</a>
+    <a href="../lec9-自学教材.html">Lec 9</a>
+    <a href="../lec10-自学教材.html">Lec 10</a>
+    <a href="../期中CheatSheet.html">期中CS</a>
+    <a href="../Quiz5-CheatSheet.html">Quiz5 CS</a>
+    <a href="真题精选-Quiz2.html" class="curr">Quiz2真题</a>
+    <a href="../Homework2/题型总结.html">HW2总结</a>
+    <a href="../Homework4/HW4-Quiz4-Cheat-Sheet.html">HW4 CS</a>
+    <a href="../tutorials/Tutorial 8 - 复习要点.html">Tut 8</a>
+    <a href="../PastExam/期末资料与真题清单.html">真题清单</a>
+  </nav>
+  <span class="status" id="status">正在解析正文…</span>
+  <span class="progress" id="progress"></span>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="章节目录"><h2>目录</h2><div id="toc-list">生成中…</div></nav>
+  <main class="page">
+    <article id="content"></article>
+    <div class="runinfo">离线 HTML 笔记：源文件 <code>真题/真题精选-Quiz2.mdx</code>，正文由本地 Marked 解析，流程图/状态图由本地 Mermaid / Viz.js 渲染，公式由本地 KaTeX 渲染（依赖 <code>web-assets/</code>）。双击 HTML 即可离线阅读与打印。</div>
+  </main>
+</div>
+<script id="source-md" type="application/json">"# CSCI3130 · Quiz 2 真题精选（附详解）\n\n> **来源**：CUHK CSCI3130 历年练习卷（Bogdanov 老师课程主页公开的 2011/2010 期中、期末练习卷与作业，原文见 https://andrejb.net/csc3130/f11 及同级 f08/f10 目录；本地 PDF 副本已清理）。题目按 Quiz 2 范围（Lec 2 有限自动机 + Lec 3 正则语言）筛选，CFG/PDA/泵引理题已剔除。\n>\n> **用法**：每题先看题干自己做（限时！Quiz 2 全场才 20 分钟），再展开解答对照。标 ⚠ 的地方是官方解答与原图有出入、按可验证的计算修正过的。\n>\n> **考点对照**\n>\n> | 真题 | 对应讲义 |\n> |---|---|\n> | A 组 | lec2 §3–4（NFA、λ、子集构造） |\n> | B 组 | lec2 §2（DFA 设计）、§5（可区分性/最小化） |\n> | C 组 | lec3 §2（RE 写法） |\n> | D 组 | lec2–3 概念（等价性、闭包、最小 DFA） |\n> | E 组 | lec2 §2.6（DFA 构造套路） |\n\n---\n\n## A 组 · NFA → DFA（子集构造法，必考题型）\n\n### A1（2011 期中卷 1 · Problem 1，30 分）\n\n考虑 NFA M：\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e q0\n    q0 --\u003e q0 : a\n    q0 --\u003e q1 : ε\n    q1 --\u003e q1 : b\n    q0 --\u003e [*]\n    q1 --\u003e [*]\n```\n\n- **(a)**（10 分）把 M 转成**只有 2 个状态、没有任何 ε 边**的 NFA。\n- **(b)**（10 分）给出 L 的**最小 DFA**，并证明它最小。\n- **(c)**（10 分）给出 `L ∩ Lᴿ`（L 的反转语言）的正则表达式。\n\n\u003cdetails>\n\u003csummary>\u003cb>解答（点击展开）\u003c/b>\u003c/summary>\n\n先看清这台机器：q₀ 自环 a、经 ε 跳到 q₁、q₁ 自环 b，**两个状态都是接受状态**。语言 L = **a\\*b\\***（ε、a、ab、aabb…）。\n\n**(a)** 消 ε 的标准做法：对每个状态求 λ 闭包，把\"经 ε 能到的状态的出边\"并过来。\n- λ(q₀) = \\{q₀, q₁\\}，λ(q₁) = \\{q₁\\}。\n- q₀ 读 a：a·(λ 闭包内) → \\{q₀\\}；q₀ 读 b：q₁ 的 b 边 → \\{q₁\\}；q₁ 读 b：\\{q₁\\}；q₁ 读 a：无 → 卡死。\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e q0\n    q0 --\u003e q0 : a\n    q0 --\u003e q1 : b\n    q1 --\u003e q1 : b\n    q0 --\u003e [*]\n    q1 --\u003e [*]\n```\n\n（q₁ 读 a 无转移，即卡死拒绝——这正是\"b 之后不许再出现 a\"。）\n\n**(b)** 对 (a) 的 NFA 做子集构造：\n\n| 子集 | a | b |\n|---|---|---|\n| \\{q₀\\} | \\{q₀\\} | \\{q₁\\} |\n| \\{q₁\\} | ∅ | \\{q₁\\} |\n| ∅ | ∅ | ∅ |\n\n（\\{q₁\\} 读 a 无转移 → ∅ 死状态，DFA 必须补全它。）得到 3 状态 DFA：\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e s0\n    s0 --\u003e s0 : a\n    s0 --\u003e s1 : b\n    s1 --\u003e s1 : b\n    s1 --\u003e dead : a\n    dead --\u003e dead : a, b\n    s0 --\u003e [*]\n    s1 --\u003e [*]\n```\n\n**最小性证明（可区分性）**：三对状态全部可区分——\n- (s₀, s₁)：读 `a`，s₀ 停在 s₀（接受），s₁ 进 dead（拒绝）→ 被 `a` 区分；\n- (s₀, dead)、(s₁, dead)：读 ε（空串），s₀、s₁ 接受而 dead 拒绝 → 被 ε 区分。\n\n∴ 3 状态最小。（官方解答走另一条路：对**原 NFA**（含 ε）做子集构造得 4 状态 \\{q₀\\}、\\{q₀,q₁\\}、\\{q₁\\}、∅，其中 \\{q₀\\} 与 \\{q₀,q₁\\} 不可区分合并——两种路径结果相同。）\n\n**(c)** L = a\\*b\\* ⟹ Lᴿ = b\\*a\\*。交集：既形如 a\\*b\\* 又形如 b\\*a\\* 的串，只能是纯 a 串或纯 b 串：\n\nL ∩ Lᴿ = a\\* + b\\*\n\n（注意 λ 同时属于两者。官方解答原文：*\"L contains all the strings of the form a\\*b\\*, so Lᴿ contains those of the form b\\*a\\*. The intersection is described by the regular expression a\\* + b\\*.\"*）\n\u003c/details>\n\n---\n\n### A2（2011 期中卷 2 · Problem 2(a)，8 分）\n\n考虑 NFA M：\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e q0\n    q0 --\u003e q0 : 1\n    q0 --\u003e q1 : 0, 1\n    q1 --\u003e q1 : 0\n    q1 --\u003e [*]\n```\n\n（q₀ 读 1 可以留在 q₀ 或跳到 q₁；q₀ 读 0 到 q₁；q₁ 读 0 自锁；q₁ 读 1 卡死。）\n\n用**子集构造**把它转成 DFA（可省略不可达状态）。\n\n\u003cdetails>\n\u003csummary>\u003cb>解答（点击展开）\u003c/b>\u003c/summary>\n\n从 \\{q₀\\} 出发逐层展开：\n\n| 子集 | 0 | 1 |\n|---|---|---|\n| \\{q₀\\} | \\{q₁\\} | \\{q₀,q₁\\} |\n| \\{q₁\\} | \\{q₁\\} | ∅ |\n| \\{q₀,q₁\\} | \\{q₁\\} | \\{q₀,q₁\\} |\n| ∅ | ∅ | ∅ |\n\n推导要点：\\{q₀,q₁\\} 读 1 = δ(q₀,1) ∪ δ(q₁,1) = \\{q₀,q₁\\} ∪ ∅ = \\{q₀,q₁\\}（自环）；\\{q₀,q₁\\} 读 0 = \\{q₁\\} ∪ \\{q₁\\} = \\{q₁\\}。\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e A\n    A --\u003e B : 0\n    A --\u003e AB : 1\n    AB --\u003e B : 0\n    AB --\u003e AB : 1\n    B --\u003e B : 0\n    B --\u003e dead : 1\n    dead --\u003e dead : 0, 1\n    AB --\u003e [*]\n    B --\u003e [*]\n```\n\n（A = \\{q₀\\}，B = \\{q₁\\}，AB = \\{q₀,q₁\\}，dead = ∅。终态 = 含 q₁ 的子集：AB、B。）\n\n顺便读懂语言：任何 1 到 AB（接受）且之后 0/1 都能续；纯 0 串走到 B 后只能再读 0，一旦读 1 即死。所以 **L = 1(0+1)\\* + 0⁺**。最小化检验：4 状态两两可区分——(·, dead) 由 ε；(A, B) 由 `1`（A-1→AB 接受，B-1→dead）；(A, AB) 由 ε（AB 接受而 A 不接受）。已最小。\n\u003c/details>\n\n---\n\n### A3（2010 期中卷 · Problem 2，25 分）\n\n考虑 NFA M：\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e q0\n    q0 --\u003e q0 : b\n    q0 --\u003e q1 : b\n    q1 --\u003e q1 : b\n    q1 --\u003e q0 : a\n    q1 --\u003e [*]\n```\n\n- **(a)**（15 分）用子集构造把 M 转成 DFA。\n- **(b)**（10 分）对结果跑 **DFA 最小化算法**，证明每一对状态都可区分。\n\n\u003cdetails>\n\u003csummary>\u003cb>解答（点击展开）\u003c/b>\u003c/summary>\n\n**(a)** 子集构造：\n\n| 子集 | a | b |\n|---|---|---|\n| \\{q₀\\} | ∅ | \\{q₀,q₁\\} |\n| \\{q₁\\} | \\{q₀\\} | \\{q₁\\} |\n| \\{q₀,q₁\\} | \\{q₀\\} | \\{q₀,q₁\\} |\n| ∅ | ∅ | ∅ |\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e A\n    A --\u003e dead : a\n    A --\u003e AB : b\n    AB --\u003e A : a\n    AB --\u003e AB : b\n    B --\u003e A : a\n    B --\u003e B : b\n    dead --\u003e dead : a, b\n    AB --\u003e [*]\n    B --\u003e [*]\n```\n\n（A=\\{q₀\\}，B=\\{q₁\\}，AB=\\{q₀,q₁\\}。终态 = 含 q₁：AB、B。）\n\n**(b)** 最小化（表格填充）：先标\"终态 vs 非终态\"的 4 对：(A,B)、(A,AB)、(dead,B)、(dead,AB)。剩下两对：\n- (B, AB)：a 都到 A；b 都到自己（同类）→ **不可区分**，合并为 QA；\n- (A, dead)：b：A→AB（接受），dead→dead（拒绝）→ **可区分**。\n\n合并后 3 状态 DFA（QA = B∪AB）：\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e A\n    A --\u003e dead : a\n    A --\u003e QA : b\n    QA --\u003e A : a\n    QA --\u003e QA : b\n    dead --\u003e dead : a, b\n    QA --\u003e [*]\n```\n\n**全部对可区分**：(A, dead) 由 b；(A, QA) 由 a（QA-a→A 接受，A-a→dead 拒绝）；(QA, dead) 由 ε。\n\n⚠ 官方解答文字写的合并对是 \"(q0, q01)\"，但其 PDF 文字层把 q₁ 提取成了 q₀；按图逐项计算，可合并的对是 **(q₁, q₀₁)**（转移完全一致：a 都到 \\{q₀\\}，b 都落在同一类），合并后 3 状态、语言不变。语言：**以 b 开头、不含子串 aa、且不以 a 结尾**的所有串（等价于 `b(b+ab)*`）——注意 \"ba\" 被拒绝（a 结尾），这是容易漏的情形。\n\n> **得分点**：子集构造要写清每个新子集是由哪些 δ 并出来的；最小化要给出每对的**区分串**（witness），像上面那样一行一个。\n\u003c/details>\n\n---\n\n## B 组 · DFA 设计 + 最小化\n\n### B1（2010 期中卷 · Problem 1，25 分）\n\nΣ = \\{a,b\\}，`L = {x : x 含子串 ab 或 ba，或两者都含}`。\n\n- **(a)**（8 分）给出 DFA 并解释工作原理。\n- **(b)**（8 分）给出 L 的正则表达式。\n- **(c)**（9 分）给出 **L 的补集**的正则表达式。\n\n\u003cdetails>\n\u003csummary>\u003cb>解答（点击展开）\u003c/b>\u003c/summary>\n\n**(a)** 状态记\"当前等待什么\"：q₀ 还没读到任何字符；q₁ 首字符是 a（在等 b 凑 ab）；q₂ 首字符是 b（在等 a 凑 ba）；q₃ 已凑齐（接受陷阱）。\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e q0\n    q0 --\u003e q1 : a\n    q0 --\u003e q2 : b\n    q1 --\u003e q1 : a\n    q1 --\u003e q3 : b\n    q2 --\u003e q2 : b\n    q2 --\u003e q3 : a\n    q3 --\u003e q3 : a, b\n    q3 --\u003e [*]\n```\n\n工作原理：首字符是 a，则 ab 必然先于 ba 出现机会，机器停在 q₁ 等第一个 b；首字符是 b 同理停在 q₂；一旦凑出 ab 或 ba 就进 q₃ 永久接受。\n\n**(b)** \"含子串 s\" 的万能写法 = 前缀 Σ\\* + 模式 + 后缀 Σ\\*：\n\n(a+b)\\*(ab+ba)(a+b)\\*\n\n**(c)** 补集 = 既不含 ab 也不含 ba 的串：一旦换个字符就构成\"变位\"模式。只能纯 a 或纯 b：\n\nL̅ = a\\* + b\\*\n\n官方解答原文：*\"If it starts with a, there should be no b following or we get pattern ab. This case can be expressed as a\\*; similarly … b\\*.\"*\n\n> 💡 检验：L ∪ L̄ = Σ*，且 a*+b* 与 (a) 的 DFA 接受集恰好互补——写完补集 RE 后用几个串对拍（ε、a、ab、ba、abb）是考场上最快的验错手段。\n\u003c/details>\n\n---\n\n### B2（2011 期中卷 2 · Problem 1，24 分）\n\nΣ = \\{a,b,c\\}，`L = {x : x 含字符 a，或含子串 bc，或两者都含}`。\n\n- **(a)**（12 分）给出**最小 DFA**并证明最小。\n- **(b)**（6 分）给出 L 的正则表达式。\n- **(c)**（6 分）给出 **L 的补集**的正则表达式。\n\n\u003cdetails>\n\u003csummary>\u003cb>解答（点击展开）\u003c/b>\u003c/summary>\n\n**(b) 先想 RE**（更容易反向设计 DFA）：\"含 a\" = (a+b+c)\\*a(a+b+c)\\*；\"含 bc\" = (a+b+c)\\*bc(a+b+c)\\*；L 是两者之并。\n\n**(c) 补集**：L̄ = 不含 a 且不含 bc 的串。在 \\{b,c\\} 上无 bc 因子 ⟹ 每个 b 后面（若还有字符）只能是 b ⟹ 从第一个 b 起全是 b：\n\nL̅ = c\\*b\\*\n\n（验证：\"ccbb\" ✓、\"bcc\" ✗ 含 bc、\"cbc\" ✗——都被 c\\*b\\* 正确排除。）\n\n**(a) 最小 DFA**（由 L̄ 反推，3 状态即可）：\n\n- s₀（start，非终）：还没见到 a / bc，且上一个字符不是 b（或还没读）；\n- s_b（非终）：没见过 a、没见过 bc，**刚读了一个 b**（若下一个是 c 就凑成 bc）；\n- acc（终态）：已含 a 或已含 bc。\n\ns₀ 读 a → acc；s₀ 读 b → s_b；s₀ 读 c → s₀。s_b 读 a 或 c → acc（分别凑出 a / bc）；s_b 读 b → s_b。acc 自环。\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e s0\n    s0 --\u003e s0 : c\n    s0 --\u003e sb : b\n    s0 --\u003e acc : a\n    sb --\u003e sb : b\n    sb --\u003e acc : a, c\n    acc --\u003e acc : a, b, c\n    acc --\u003e [*]\n```\n\n**最小性**：终态 acc 与其余由 ε 区分。s₀ vs s_b：读 c——s_b-c→acc（接受），s₀-c→s₀（拒绝）→ 由 c 区分。s₀ vs acc、s_b vs acc 由 ε。三对全可区分 ⟹ 最小。\n\n（官方答案 DFA 与此等价；考试时先写 (b)(c) 再反推 (a) 会快很多。）\n\u003c/details>\n\n---\n\n## C 组 · 正则表达式构造\n\n### C1（2011 期末练习卷 2 · 判断题改编）\n\n写出下列语言的正则表达式（Σ = \\{0,1,2\\} 或注明）：\n\n1. \"至少含一个 0、一个 1 和一个 2\" 的所有串；\n2. Σ = \\{0,1\\} 上\"含子串 00 且不含 000\"的所有串（自编变式，练组合）。\n\n\u003cdetails>\n\u003csummary>\u003cb>解答（点击展开）\u003c/b>\u003c/summary>\n\n**1.**（2011 FP2 #1，官方答案）三个\"至少各一\"= 六种排列的并：\n\nΣ\\*0Σ\\*1Σ\\*2Σ\\* + Σ\\*0Σ\\*2Σ\\*1Σ\\* + Σ\\*1Σ\\*0Σ\\*2Σ\\* + Σ\\*1Σ\\*2Σ\\*0Σ\\* + Σ\\*2Σ\\*0Σ\\*1Σ\\* + Σ\\*2Σ\\*1Σ\\*0Σ\\*\n\n（更省事的写法：固定第一个出现的新字符，如 `Σ*(0Σ*1Σ*2 + 0Σ*2Σ*1 + 1Σ*0Σ*2 + 1Σ*2Σ*0 + 2Σ*0Σ*1 + 2Σ*1Σ*0)Σ*`——枚举三个目标字符的相对顺序，再让每段内随便填。这也是官方 6 项的本质。）\n\n**2.** 含 00 但无 000：把串按 1 切开，每个 0-块长度 1 或 2，且至少一个块长度 2：\n\n1\\*(0 1\\* 001\\*)\\*(λ + 0) (1⁺(01\\*001\\*)\\*(λ+0))\\*\n\n更清晰的等价写法：`1*(01*01*(λ+0) | 01*0 | ...)` 容易写漏——**考场推荐**：先写\"无 000\"结构 `1*(01*0?1*)*`?? 容易绕晕。稳妥策略：无 000 ⟺ 每个 0 后（除串尾）跟 1 或\"0 后必须 1\"：`1*(011*)*(λ+0)` 是\"无 00\"；要\"含 00\"：把其中一处 0 换成 00：`1*(011*)*(0011*)(011*)*(λ+0)`。✓ 结构清晰：在无 000 的骨架中强制放入一个 00 块（00 后接 1\\* 保证不产生 000）。\n\u003c/details>\n\n---\n\n### C2（2011 期中卷 1 · Problem 1(c) 回顾）\n\n见 A1(c)：`L ∩ Lᴿ` 的 RE 是 **a\\* + b\\***。考点：交集题先分别写出 L 与 Lᴿ 的结构，再找公共形态，不要试图对 RE 直接做交运算。\n\n---\n\n## D 组 · 概念判断（True / False，需给证明或反例）\n\n> 这是 Bogdanov 期末卷的固定题型（每题 10 分：判对错 + 证明/反例各半分）。Quiz 2 若考概念题，大概率这个风格。以下 6 题全部是 FA/RE 范围内的原题。\n\n### D1（2011 FP1 · 题 1）\n\n**存在一台 2 状态 NFA 接受 (01)\\*。**\n\n\u003cdetails>\n\u003csummary>\u003cb>解答\u003c/b>\u003c/summary>\n\n**True。**\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e q0\n    q0 --\u003e q1 : 0\n    q1 --\u003e q0 : 1\n    q0 --\u003e [*]\n```\n\nq₀ 兼任初始与唯一接受状态：01 循环一圈回到 q₀，ε 直接接受。✓\n\u003c/details>\n\n### D2（2011 FP1 · 题 2）\n\n**存在一台 2 状态 DFA 接受 (01)\\*。**\n\n\u003cdetails>\n\u003csummary>\u003cb>解答\u003c/b>\u003c/summary>\n\n**False。** (01)\\* 的最小 DFA 要 3 个状态（偶位/奇位/陷阱）：\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e q0\n    q0 --\u003e q1 : 0\n    q0 --\u003e q2 : 1\n    q1 --\u003e q0 : 1\n    q1 --\u003e q2 : 0\n    q2 --\u003e q2 : 0, 1\n    q0 --\u003e [*]\n```\n\n最小性：3 对状态全部可区分——(q₀,q₂)、(q₁,q₂) 由 ε；(q₀,q₁) 由 `1`（q₀-1→q₂ 拒，q₁-1→q₀ 接受）。2 状态放不下：q₀ 既要接受 ε 又要读 0 后进入\"等待 1\"的子状态，还得有地方接收非法字符。\n\u003c/details>\n\n### D3（2011 FP1 · 题 3）\n\n**若 L 是 Σ=\\{0,1\\} 上的正则语言，则 L′ = \\{x : x ∈ L 且 x 的首字符与尾字符相同\\} 也是正则的。**\n\n\u003cdetails>\n\u003csummary>\u003cb>解答\u003c/b>\u003c/summary>\n\n**True。** 用闭包性：\n\nL' = L ∩ (0(0+1)\\*0  +  1(0+1)\\*1)\n\n方括号里的语言（\"首尾同为 0 或同为 1\"）是正则的（RE 显式写出），而正则语言对**交**封闭，故 L′ 正则。∎\n\n> 💡 注意单字符情形：x = \"0\" 首尾都是 0，但 0(0+1)\\*0 要求长度 ≥ 2！严格写应为 `0 + 1 + 0(0+1)*0 + 1(0+1)*1`。官方解答略过了这一点，考试写上更严谨。\n\u003c/details>\n\n### D4（2011 FP2 · 题 1）\n\n**L = \\{x ∈ \\{0,1,2\\}\\* : x 至少含一个 0、一个 1 和一个 2\\} 是正则的。**\n\n\u003cdetails>\n\u003csummary>\u003cb>解答\u003c/b>\u003c/summary>\n\n**True.** 见 C1 第 1 题的 RE（6 项并）。构造 DFA 也行：状态 = 已收集到的字符集合 ⊆ \\{0,1,2\\}，共 8 个状态，集齐即接受。\n\u003c/details>\n\n### D5（2011 FP2 · 题 2）\n\n**对任意正则 L，L 的最小 DFA 的状态数一定少于 L\\* 的最小 DFA。**\n\n\u003cdetails>\n\u003csummary>\u003cb>解答\u003c/b>\u003c/summary>\n\n**False。** 反例（官方）：Σ = \\{0,1\\}，L = \\{ε, 1\\}：\n\n- L\\* = 1\\*，最小 DFA 仅 2 状态（q₀ 接受、1 自环；0 进陷阱）；\n- 而 L 本身的最小 DFA 要 **3 状态**：q₀（接受，ε）、读 1 到 q₁（接受）、其余进 q₂ 陷阱。三对全可区分：(q₀,q₂)、(q₁,q₂) 由 ε；(q₀,q₁) 由 1（q₀-1→q₁ 接受？注意 q₀-1→q₁ 后再无输入——q₁ 接受；q₁-1→q₂ 拒绝）。\n\n所以 \"L 的最小 DFA 一定更小\" 不成立。∎\n\n> 💡 这题练的正是 D2 的可区分性论证——最小 DFA 的状态数比较必须落到具体机器上。\n\u003c/details>\n\n### D6（2011 FP2 · 题 3）\n\n**若 L 是 Σ=\\{0,1\\} 上的正则语言，则 L′ = \\{uxv : x ∈ L, u,v ∈ Σ\\*\\} 也是正则的。**\n\n\u003cdetails>\n\u003csummary>\u003cb>解答\u003c/b>\u003c/summary>\n\n**True。** L′ 就是\"在 L 的成员前后随意添加字符\"，即 Σ\\*LΣ\\*。若 R 是 L 的 RE，则\n\n(0+1)\\*R(0+1)\\*\n\n就是 L′ 的 RE。∎（直观：L′ = 含某个 L 成员作为子串的所有串。）\n\u003c/details>\n\n---\n\n## E 组 · 课后作业加练（DFA 设计，官方解答未公开，附我的详解）\n\n### E1（2011 作业 1 · Problem 1）\n\nΣ = \\{0,1,2\\}，给出 DFA（画转移图 + 一句话说明原理）：\n\n- **(a)** `L₁ = {w : w 以 0 开头或以 0 结尾，但不能两者都满足}`（异或）\n- **(b)** `L₂ = {w : w 含模式 01 至少两次}`\n- **(c)** `L₃ = {w : w 的数字和为奇数且是 3 的倍数}`\n\n\u003cdetails>\n\u003csummary>\u003cb>解答（点击展开）\u003c/b>\u003c/summary>\n\n**(a)** 状态 = (首字符是否 0, 当前尾字符是否 0)。读第一个字符时\"首\"分量定型，之后每次读入只翻转\"尾\"分量。接受 (首0,尾非0) 和 (首非0,尾0)，拒绝空串、(首0,尾0)、(首非0,尾非0)。下面的图画了 7 个状态（含刚定型时的过渡态 A0/A1，它们与 B0/C1 同签名、可合并成 5 状态版本）：\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e S\n    S --\u003e A0 : 0\n    S --\u003e A1 : 1, 2\n    A0 --\u003e B0 : 0\n    A0 --\u003e B1 : 1, 2\n    A1 --\u003e C0 : 0\n    A1 --\u003e C1 : 1, 2\n    B0 --\u003e B0 : 0\n    B0 --\u003e B1 : 1, 2\n    B1 --\u003e B0 : 0\n    B1 --\u003e B1 : 1, 2\n    C0 --\u003e C0 : 0\n    C0 --\u003e C1 : 1, 2\n    C1 --\u003e C0 : 0\n    C1 --\u003e C1 : 1, 2\n    B1 --\u003e [*]\n    C0 --\u003e [*]\n```\n\n（A0/A1 = 首 0 / 首非 0 的中间态；B、C 为稳定态对。原理一句话：首字符定型后，机器只在\"尾字符是否为 0\"间翻转，首尾状态组合决定接受。）\n\n**(b)** KMP 式进度计数：已完整匹配几个 `01`（0/1/2）+ 挂起态（刚读 0，等待判断）。5 状态：\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e p0\n    p0 --\u003e h0 : 0\n    p0 --\u003e p0 : 1, 2\n    h0 --\u003e h0 : 0\n    h0 --\u003e p1 : 1\n    h0 --\u003e p0 : 2\n    p1 --\u003e h1 : 0\n    p1 --\u003e p1 : 1, 2\n    h1 --\u003e h1 : 0\n    h1 --\u003e p2 : 1\n    h1 --\u003e p1 : 2\n    p2 --\u003e p2 : 0, 1, 2\n    p2 --\u003e [*]\n```\n\n（p₀/p₁/p₂ = 已匹配 0/1/2 个 `01`；h₀/h₁ = \"已匹配 i 个且刚读 0\"。p₂ 为接受态。）\n\n**(c)** 数字和 mod 6 计数器：读数字 d 时 `s ← (s + d) mod 6`，接受 s = 3（奇数且被 3 整除的最小正剩余类）。6 个状态 s₀…s₅，每个状态对 0/1/2 各有一条出边转到 (s+d) mod 6，接受 s₃。\n\n> 💡 (a)(c) 是\"乘积/计数器\"套路，(b) 是\"子串进度\"套路——对应 lec2 §2.6 的表格。\n\u003c/details>\n\n---\n\n## 考前检查清单（做完本页后自查）\n\n- [ ] 子集构造：初始状态 = λ 闭包（**有 ε 边时别忘了**）；新子集入队直到不再产生新状态；含 NFA 终态的子集都是终态\n- [ ] 消 ε：先求每个状态的 λ 闭包，再按 `δ'(q,a) = ⋃ λ闭包(δ(p,a))` 重算\n- [ ] 最小化：终/非终先分组，再按转移目标组细分；\"证明最小\" = 每对状态给一个区分串\n- [ ] \"含子串 s\" 的 RE：`Σ* s Σ*`；补集想\"什么结构才能避开 s\"（如 a\\*+b\\*、c\\*b\\*）\n- [ ] T/F 题套路：True 用闭包性/显式构造；False 给最小反例（常在 L = \\{ε,1\\}、单字符语言这种小例子上找）\n\n---\n\n> **来源 PDF**：A1 → `11MP01.pdf` + `11MPS01.pdf`；A2/B2 → `11MP02.pdf` + `11MPS02.pdf`；A3/B1 → `10MP01.pdf` + `10MPS01.pdf`；D 组 → `11FP01/02.pdf` + `11FPS1/2.pdf`；E 组 → `11H01.pdf`（均在 andrejb.net/csc3130/ 下 f10/f11 目录，本地副本已清理，需要时重新下载即可）。官方解答有出入处已用 ⚠ 标注并以计算验证为准。\n"</script>
+<script src="../web-assets/marked.umd.js"></script>
+<script src="../web-assets/viz-global.js"></script>
+<script src="../web-assets/mermaid.min.js"></script>
+<script src="../web-assets/katex.min.js"></script>
+<script>
+(async()=>{
+  const raw = JSON.parse(document.getElementById('source-md').textContent);
+  const status = document.getElementById('status');
+  const sourceStore = [];
+  let n = 0;
+
+  function protect(s){
+    const fence = String.fromCharCode(96).repeat(3);
+    return s.replace(new RegExp('(^|\n)(' + fence + '[\s\S]*?\n' + fence + '|~~~[\s\S]*?\n~~~)', 'g'), (m, pre, block)=>{
+      const k = '@@FENCE'+n+'@@';
+      sourceStore.push(marked.parse(block, {gfm:true, breaks:false}));
+      n++;
+      return pre + k;
+    });
+  }
+
+  function protectSvg(s){
+    return s.replace(/<svg[\s\S]*?<\/svg>/g, (m)=>{
+      const k = '@@SVG'+n+'@@';
+      sourceStore.push('<section class="diagram-card inline-svg-card"><div class="diagram-svg">' + m + '</div></section>');
+      n++;
+      return '\n\n' + k + '\n\n';
+    });
+  }
+
+  function protectInlineCode(s){
+    return s.replace(/`[^`\n]+`/g, (m)=>{
+      const k = '@@CODE'+n+'@@';
+      sourceStore.push(m);
+      n++;
+      return k;
+    });
+  }
+
+  function mathPass(s){
+    s = protect(s);
+    s = protectSvg(s);
+    s = protectInlineCode(s);
+    s = s.replace(/\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$/g, (m, a, b)=>{
+      const k = '@@MATH'+n+'@@';
+      sourceStore.push({math: a || b, display: !!a});
+      n++;
+      return k;
+    });
+    s = s.replace(/@@CODE(\d+)@@/g, (_, i)=>sourceStore[+i]);
+    return s;
+  }
+
+  const prepared = mathPass(raw);
+  let html = marked.parse(prepared, {gfm: true, breaks: false});
+  html = html.replace(/@@MATH(\d+)@@/g, (_, i)=>{
+    const x = sourceStore[+i];
+    try{
+      return katex.renderToString(x.math, {displayMode: x.display, throwOnError: false, trust: false});
+    }catch(e){
+      return '<span class="error">公式错误：'+String(e.message)+'</span>';
+    }
+  });
+  html = html.replace(/(?:<p>)?@@FENCE(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+  html = html.replace(/(?:<p>)?@@SVG(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+
+  const content = document.getElementById('content');
+  content.innerHTML = html;
+
+  // Build TOC and scroll progress IMMEDIATELY before async diagram rendering
+  const headings = [...content.querySelectorAll('h2,h3')];
+  const slug = s => s.trim().toLowerCase().replace(/<[^>]+>/g,'').replace(/\s+/g,'-').replace(/[^\w\u4e00-\u9fff-]/g,'');
+  const seen = {};
+  headings.forEach(h=>{
+    const base = slug(h.textContent) || 'sec';
+    const id = seen[base] != null ? base + '-' + (++seen[base]) : (seen[base] = 0, base);
+    h.id = id;
+  });
+
+  const tocEl = document.getElementById('toc-list');
+  tocEl.innerHTML = headings.map(h=>'<a href="#'+h.id+'" class="'+(h.tagName==='H3'?'sub':'')+'">'+h.textContent+'</a>').join('');
+  const tocLinks = [...tocEl.querySelectorAll('a')];
+  tocLinks.forEach(a=>a.addEventListener('click', e=>{
+    e.preventDefault();
+    const target = document.getElementById(a.getAttribute('href').slice(1));
+    if(target) target.scrollIntoView({behavior:'smooth'});
+  }));
+
+  if('IntersectionObserver' in window && headings.length){
+    const map = new Map(tocLinks.map(a=>[a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver(entries=>{
+      for(const en of entries){
+        if(en.isIntersecting){
+          tocLinks.forEach(x=>x.classList.remove('active'));
+          const a = map.get(en.target.id);
+          if(a) a.classList.add('active');
+        }
+      }
+    }, {rootMargin: '-60px 0px -75% 0px'});
+    headings.forEach(h=>io.observe(h));
+  }
+
+  const prog = document.getElementById('progress');
+  const updateProg = ()=>{
+    const d = document.documentElement;
+    const max = d.scrollHeight - innerHeight;
+    prog.style.width = (max > 0 ? Math.min(100, Math.max(0, scrollY / max * 100)) : 0) + '%';
+  };
+  addEventListener('scroll', updateProg, {passive: true});
+  updateProg();
+
+  let diagrams = 0, mermaids = 0;
+  const inlineSvgs = content.querySelectorAll('.inline-svg-card svg').length;
+  let vizInstance = null;
+  const pres = [...content.querySelectorAll('pre')];
+  for(const pre of pres){
+    const code = pre.querySelector('code');
+    if(!code) continue;
+    const cls = code.className || '';
+    const txt = code.textContent.trim();
+    const isDot = /\blanguage-dot\b|\blanguage-graphviz\b/.test(cls) || (!/\blanguage-mermaid\b/.test(cls) && /^digraph\s|^strict\s+digraph\s|^graph\s+\w+\s*\{/.test(txt));
+    const isMermaid = /\blanguage-mermaid\b/.test(cls) || (!isDot && /^(flowchart|graph|sequenceDiagram|stateDiagram|stateDiagram-v2|erDiagram)\b/.test(txt));
+
+    if(isDot){
+      diagrams++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      card.innerHTML = '<div class="diagram-tools"><button type="button" class="zoom-in">放大</button><button type="button" class="zoom-out">缩小</button><button type="button" class="zoom-reset">重置</button><button type="button" class="source-toggle">查看 DOT 源</button></div><div class="diagram-svg"></div><div class="source"><pre></pre></div>';
+      pre.replaceWith(card);
+      card.querySelector('.source pre').textContent = txt;
+      try{
+        if(!vizInstance) vizInstance = await Viz.instance();
+        const svg = vizInstance.renderSVGElement(txt);
+        card.querySelector('.diagram-svg').append(svg);
+        let scale = 1;
+        const set = ()=>{ svg.style.transform = 'scale('+scale+')'; };
+        card.querySelector('.zoom-in').onclick = ()=>{ scale = Math.min(2, +(scale + .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-out').onclick = ()=>{ scale = Math.max(.5, +(scale - .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-reset').onclick = ()=>{ scale = 1; set(); };
+        card.querySelector('.source-toggle').onclick = ()=>card.querySelector('.source').classList.toggle('open');
+      }catch(e){
+        card.querySelector('.diagram-svg').innerHTML = '<div class="error">DOT 渲染失败：'+String(e.message)+'</div>';
+      }
+    } else if(isMermaid){
+      mermaids++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      const host = document.createElement('div');
+      host.className = 'mermaid diagram-svg';
+      host.textContent = txt;
+      card.append(host);
+      pre.replaceWith(card);
+    }
+  }
+
+  mermaid.initialize({startOnLoad: false, securityLevel: 'loose', theme: 'neutral'});
+  let mIdx = 0;
+  for(const host of content.querySelectorAll('.mermaid')){
+    try{
+      const id = 'mermaid-' + (++mIdx);
+      const r = await mermaid.render(id, host.textContent);
+      host.innerHTML = r.svg;
+    }catch(e){
+      host.innerHTML = '<div class="error">Mermaid 渲染失败：'+String(e.message)+'</div>';
+    }
+  }
+
+  const parts = ['Marked ✓'];
+  if(diagrams) parts.push(diagrams + ' DOT');
+  if(mermaids) parts.push(mermaids + ' Mermaid');
+  if(inlineSvgs) parts.push(inlineSvgs + ' SVG');
+  parts.push('本地离线');
+  status.textContent = parts.join(' · ');
+  updateProg();
+})();
+</script>
+</body>
+</html>

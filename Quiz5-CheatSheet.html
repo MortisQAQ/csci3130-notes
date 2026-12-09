@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CSCI3130 Quiz 5 — 双面 A4 Cheat Sheet（Lec 8 &amp; Lec 9）</title>
+<style>
+  @page { size: A4 portrait; margin: 6mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    font-size: 8.1pt;
+    line-height: 1.32;
+    color: #111827;
+    background: #e2e8f0;
+  }
+
+  .toolbar {
+    max-width: 198mm;
+    margin: 10px auto 0;
+    padding: 8px 12px;
+    background: #1e293b;
+    color: #f8fafc;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 9pt;
+  }
+  .toolbar button {
+    background: #3b82f6;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 8.8pt;
+  }
+  .toolbar button:hover { background: #2563eb; }
+
+  .page {
+    width: 198mm;
+    min-height: 285mm;
+    margin: 10px auto 14px;
+    padding: 5mm 6mm 8mm;
+    background: #ffffff;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    position: relative;
+  }
+  .page.pb { page-break-after: always; break-after: page; }
+
+  @media print {
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .page {
+      width: auto;
+      min-height: 0;
+      margin: 0;
+      padding: 0 0 6mm;
+      box-shadow: none;
+    }
+  }
+
+  .hd {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1.6pt solid #3730a3;
+    padding-bottom: 1mm;
+    margin-bottom: 2.2mm;
+  }
+  .hd .t { font-size: 11pt; font-weight: 700; color: #3730a3; }
+  .hd .s { font-size: 7.4pt; color: #475569; }
+
+  .cols-a {
+    display: grid;
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 3.6mm;
+    align-items: start;
+  }
+  .cols-b-top {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 3.4mm;
+    align-items: start;
+    margin-bottom: 2.4mm;
+  }
+  .tm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5mm;
+    align-items: start;
+  }
+  .span-2 { grid-column: span 2; }
+
+  section { margin: 0 0 2.3mm 0; }
+  h2 {
+    font-size: 8.8pt;
+    font-weight: 700;
+    margin: 0 0 1.1mm 0;
+    color: #fff;
+    background: #3730a3;
+    padding: 0.7mm 1.8mm;
+    border-radius: 1.2mm;
+    letter-spacing: 0.2pt;
+  }
+  h2.g { background: #0f766e; }
+  h2.o { background: #b45309; }
+  h2.r { background: #9f1239; }
+  h2.b { background: #1d4ed8; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 7.5pt; margin: 0.6mm 0 1.2mm; }
+  td, th { padding: 0.65mm 1mm; border-bottom: 0.35pt solid #e5e7eb; vertical-align: top; text-align: left; }
+  th { background: #eef2ff; font-weight: 700; color: #312e81; }
+  .sym { font-family: "Cambria Math", "Segoe UI Symbol", Georgia, serif; }
+  code, .mono {
+    font-family: "Consolas", "JetBrains Mono", monospace;
+    font-size: 7.5pt;
+    background: #f1f5f9;
+    padding: 0 1.5pt;
+    border-radius: 1pt;
+  }
+
+  .box {
+    border-left: 2pt solid #3730a3;
+    background: #f8fafc;
+    padding: 1.1mm 1.8mm;
+    margin: 1.1mm 0;
+    border-radius: 0 1.2mm 1.2mm 0;
+    font-size: 7.7pt;
+  }
+  .box.w { border-left-color: #b45309; background: #fffbeb; }
+  .box.d { border-left-color: #9f1239; background: #fff1f2; }
+  .box.t { border-left-color: #0f766e; background: #f0fdfa; }
+
+  ul, ol { margin: 0.6mm 0 0.6mm 3.8mm; padding: 0; }
+  li { margin-bottom: 0.35mm; }
+  .warn { color: #b91c1c; font-weight: 700; }
+  .ok { color: #047857; font-weight: 700; }
+  .mini { font-size: 7.2pt; color: #475569; }
+
+  .svg-card {
+    border: 0.5pt solid #cbd5e1;
+    border-radius: 1.5mm;
+    background: #fcfcfd;
+    padding: 1mm 1.4mm;
+    margin: 1.1mm 0;
+  }
+  .svg-card .cap {
+    font-size: 7.2pt;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0.5mm;
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .svg-card svg { width: 100%; height: auto; display: block; }
+
+  .tm-card {
+    border: 0.6pt solid #cbd5e1;
+    border-radius: 1.5mm;
+    background: #ffffff;
+    padding: 1mm 1.4mm;
+  }
+  .tm-card-hd {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 7.6pt;
+    font-weight: 700;
+    color: #0f172a;
+    border-bottom: 0.35pt solid #e2e8f0;
+    padding-bottom: 0.5mm;
+    margin-bottom: 0.6mm;
+  }
+  .tm-card-hd span.sub { font-weight: 600; font-size: 6.9pt; color: #475569; }
+  .tm-card svg { width: 100%; height: auto; display: block; }
+  .tm-card-ft { font-size: 6.8pt; color: #475569; margin-top: 0.3mm; }
+
+  .ft {
+    position: absolute;
+    bottom: 2.5mm;
+    left: 6mm;
+    right: 6mm;
+    display: flex;
+    justify-content: space-between;
+    font-size: 6.8pt;
+    color: #64748b;
+    border-top: 0.35pt solid #cbd5e1;
+    padding-top: 0.6mm;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar no-print">
+  <span>📋 <strong>CSCI3130 Quiz 5 Cheat Sheet（双面 A4 图文手抄版）</strong> — 注意：考试只准带<strong>手写</strong>双面 A4（禁打印带入考场），本页方便你直接对照抄图！</span>
+  <button onclick="window.print()">🖨️ 打印 / 另存为 PDF 预览</button>
+</div>
+
+<!-- ================= PAGE 1: A 面 (Lecture 8) ================= -->
+<div class="page pb">
+  <div class="hd">
+    <span class="t">CSCI3130 Quiz 5 — A 面：Lecture 8（CFL 泵引理 · 闭包 · 判定算法）</span>
+    <span class="s">来源：lec8.pdf（含 P132–136 Quiz + P177 依赖图）· hw5_2026.pdf (Q1/Q4) · T7/T8 规范</span>
+  </div>
+
+  <div class="cols-a">
+    <!-- A 面左栏 -->
+    <div>
+      <section>
+        <h2>1 · 三类泵引理对比（绝不写混上限！）</h2>
+        <table>
+          <thead>
+            <tr><th>语言类</th><th>拆串</th><th>核心长度限制</th><th>非空</th><th>抽泵</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Regular</td><td><code>w=xyz</code></td><td><code>|xy| ≤ m</code>（锁最左前缀）</td><td><code>|y|≥1</code></td><td><code>xyⁱz ∈ L</code></td></tr>
+            <tr><td><b>CFL (PL I)</b></td><td><code>w=uvxyz</code></td><td><b class="warn">|vxy| ≤ m</b>（可全串任意滑动）</td><td><code>|vy|≥1</code></td><td><code>uvⁱxyⁱz ∈ L</code></td></tr>
+            <tr><td><b>Linear (PL II)</b></td><td><code>w=uvxyz</code></td><td><b style="color:#1d4ed8">|uvyz| ≤ m</b>（锁在左右两端）</td><td><code>|vy|≥1</code></td><td><code>uvⁱxyⁱz ∈ L</code></td></tr>
+          </tbody>
+        </table>
+        <div class="mini">• <b>包含关系</b>：<code>Regular ⊊ Linear ⊊ CFL</code>。注意：看到 <code>S → SS</code> 只能说该文法非线性，<b>不能</b>说明语言非线性，必须用 <b>PL II</b> 证！</div>
+
+        <div class="svg-card">
+          <div class="cap"><span>为什么成对抽泵？CFL 树套娃 vs Linear 单链锁两端</span><span class="mini">lec8 P005–035 &amp; P130</span></div>
+          <svg viewBox="0 0 420 112" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="a8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+              </marker>
+            </defs>
+            <!-- Left: CFL derivation tree -->
+            <text x="105" y="11" text-anchor="middle" font-size="8.5" font-weight="700" fill="#9f1239">CFL PL I：子树重复 ⇒ |vxy| ≤ m</text>
+            <line x1="105" y1="22" x2="36" y2="90" stroke="#475569" stroke-width="1.1"/>
+            <line x1="105" y1="22" x2="174" y2="90" stroke="#475569" stroke-width="1.1"/>
+            <line x1="36" y1="90" x2="174" y2="90" stroke="#475569" stroke-width="1.1"/>
+            <line x1="105" y1="44" x2="62" y2="90" stroke="#9f1239" stroke-width="1.3"/>
+            <line x1="105" y1="44" x2="148" y2="90" stroke="#9f1239" stroke-width="1.3"/>
+            <line x1="105" y1="67" x2="88" y2="90" stroke="#1d4ed8" stroke-width="1.3"/>
+            <line x1="105" y1="67" x2="122" y2="90" stroke="#1d4ed8" stroke-width="1.3"/>
+            <circle cx="105" cy="22" r="7" fill="#fff" stroke="#334155" stroke-width="1.1"/>
+            <text x="105" y="25" text-anchor="middle" font-size="8.5" font-weight="700">S</text>
+            <circle cx="105" cy="44" r="7" fill="#fee2e2" stroke="#9f1239" stroke-width="1.3"/>
+            <text x="105" y="47" text-anchor="middle" font-size="8.5" font-weight="700" fill="#9f1239">A</text>
+            <circle cx="105" cy="67" r="7" fill="#fee2e2" stroke="#9f1239" stroke-width="1.3"/>
+            <text x="105" y="70" text-anchor="middle" font-size="8.5" font-weight="700" fill="#9f1239">A</text>
+            <text x="49" y="99" text-anchor="middle" font-size="8.5" font-family="Consolas">u</text>
+            <text x="75" y="99" text-anchor="middle" font-size="8.5" font-family="Consolas" font-weight="700" fill="#9f1239">v</text>
+            <text x="105" y="99" text-anchor="middle" font-size="8.5" font-family="Consolas" font-weight="700" fill="#1d4ed8">x</text>
+            <text x="135" y="99" text-anchor="middle" font-size="8.5" font-family="Consolas" font-weight="700" fill="#9f1239">y</text>
+            <text x="161" y="99" text-anchor="middle" font-size="8.5" font-family="Consolas">z</text>
+            <path d="M 63 102 L 63 106 L 147 106 L 147 102" fill="none" stroke="#9f1239" stroke-width="1.1"/>
+            <text x="105" y="111" text-anchor="middle" font-size="7.5" font-weight="700" fill="#9f1239">|vxy| ≤ m (可滑)</text>
+
+            <line x1="210" y1="6" x2="210" y2="108" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,2"/>
+
+            <!-- Right: Linear PL II -->
+            <text x="315" y="11" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1d4ed8">Linear PL II：单链顶部重复 ⇒ |uvyz| ≤ m</text>
+            <rect x="232" y="80" width="24" height="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
+            <rect x="256" y="80" width="24" height="14" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1"/>
+            <rect x="280" y="80" width="70" height="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+            <rect x="350" y="80" width="24" height="14" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="1"/>
+            <rect x="374" y="80" width="24" height="14" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
+            <text x="244" y="90" text-anchor="middle" font-size="8.5" font-family="Consolas">u</text>
+            <text x="268" y="90" text-anchor="middle" font-size="8.5" font-family="Consolas" font-weight="700" fill="#1d4ed8">v</text>
+            <text x="315" y="90" text-anchor="middle" font-size="8.5" font-family="Consolas">x (可任意长!)</text>
+            <text x="362" y="90" text-anchor="middle" font-size="8.5" font-family="Consolas" font-weight="700" fill="#1d4ed8">y</text>
+            <text x="386" y="90" text-anchor="middle" font-size="8.5" font-family="Consolas">z</text>
+            <text x="315" y="30" text-anchor="middle" font-size="8" fill="#334155">单链每步至多1个变量：S ⇒* uAz ⇒* uvAyz</text>
+            <path d="M 233 75 L 233 69 L 279 69 L 279 75" fill="none" stroke="#1d4ed8" stroke-width="1.1"/>
+            <path d="M 351 75 L 351 69 L 397 69 L 397 75" fill="none" stroke="#1d4ed8" stroke-width="1.1"/>
+            <text x="315" y="61" text-anchor="middle" font-size="8" font-weight="700" fill="#1d4ed8">|uv| + |yz| = |uvyz| ≤ m（锁死在两端）</text>
+            <text x="315" y="109" text-anchor="middle" font-size="7.5" fill="#475569">例 w=aᵐb²ᵐaᵐ ⇒ uv在左aᵐ、yz在右aᵐ ⇒ vy无b</text>
+          </svg>
+        </div>
+      </section>
+
+      <section>
+        <h2>2 · CFL 泵引理 4 步英文满分骨架（T7 口径）</h2>
+        <div class="box">
+          1. Assume <code>L</code> is context-free. Since <code>L</code> is infinite, let <b><code>p</code></b> (⚠️ 若题面已用 <code>m</code>，务必改用 <code>p</code>！) be the pumping length.<br/>
+          2. Pick <code>w = … ∈ L</code> with <code>|w| ≥ p</code>（让各字符段长度均 <code>≥ p</code>）。<br/>
+          3. Let <code>w = uvxyz</code> with <code>|vxy| ≤ p</code> and <code>|vy| ≥ 1</code>. <b>Cover every case</b>: ① <code>v</code> or <code>y</code> mixes symbols ⇒ <code>i=2</code> breaks block order; ② <code>v,y</code> pure ⇒ enumerate all valid positions of <code>vxy</code> ⇒ pick <code>i=2</code> or <code>i=0</code> ⇒ <code>uvⁱxyⁱz ∉ L</code>.<br/>
+          4. Contradiction ⇒ <code>L</code> is not context-free. ∎
+        </div>
+      </section>
+
+      <section>
+        <h2>3 · 全部 10 道讲义 + HW5 原题击杀速查表</h2>
+        <table>
+          <thead>
+            <tr><th style="width:17%">来源</th><th style="width:20%">语言 L</th><th style="width:17%">我方选串 w</th><th style="width:46%">所有合法 Case 与击杀算式</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Ex 8.1</b></td><td><code>{aⁿbⁿcⁿ: n≥0}</code></td><td><code>aᵐbᵐcᵐ</code></td><td><code>|vxy|≤m</code> ⇒ 不可能同时含 <code>a,c</code>；混合或纯字符均取 <b><code>i=2</code></b> ⇒ 乱序或三者不等</td></tr>
+            <tr><td><b>HW5 Q1 ⭐</b></td><td><code>{aⁿbᵐcⁿdᵐ}</code><br/><code>(n,m≥0)</code></td><td><b><code>aᵖbᵖcᵖdᵖ</code></b><br/>(改叫 <code>p</code>!)</td><td><code>|vxy|≤p</code> ⇒ 7 位置（4 单段 + 3 相邻跨段），<b>绝不同时碰 <code>(a,c)</code> 或 <code>(b,d)</code></b>；混合/纯段全用 <b><code>i=2</code></b> ⇒ 乱序或 <code>#a≠#c</code> 或 <code>#b≠#d</code></td></tr>
+            <tr><td><b>Ex 8.2</b></td><td><code>{vv: v∈{a,b}*}</code></td><td><b><code>aᵐbᵐaᵐbᵐ</code></b></td><td>不可选 <code>aᵐbaᵐb</code>! <code>|vxy|≤m</code> 至多跨相邻两段 ⇒ 全用 <b><code>i=2</code></b> 破前后匹配或变 ≥6 段</td></tr>
+            <tr><td><b>Ex 8.3</b></td><td><code>{aⁿ!: n≥0}</code></td><td><code>aᵐ!</code> (<code>m≥2</code>)</td><td>设 <code>|vy|=k∈[1,m]</code>，取 <b><code>i=2</code></b>：<code>m! &lt; m!+k ≤ m!+m &lt; (m+1)!</code></td></tr>
+            <tr><td><b>Ex 8.4</b></td><td><code>{aⁿbⁿ²: n≥0}</code></td><td><code>aᵐbᵐ²</code></td><td>单段/混合用 <code>i=2</code>；跨段 <code>v=a^{k₁},y=b^{k₂}</code> 用 <b class="warn">i=0</b>：<code>(m-k₁)² ≤ m²-2m+1 &lt; m²-m &lt; m²-k₂</code></td></tr>
+            <tr><td><b>Ex 8.6</b><br/>(PL II)</td><td><code>{w: nₐ=n_b}</code></td><td><code>aᵐb²ᵐaᵐ</code></td><td><b>PL II</b> <code>|uvyz|≤m</code> ⇒ <code>uv</code> 在左 <code>aᵐ</code>，<code>yz</code> 在右 <code>aᵐ</code> ⇒ <code>vy</code> 全 <code>a</code>；取 <b><code>i=2</code></b> 得 <code>nₐ &gt; n_b</code></td></tr>
+            <tr><td><b>Quiz(a)</b><br/>P133</td><td><code>{aⁿ: n prime}</code></td><td><code>aⁿ</code> ($n\ge m$ 最小素数)</td><td>设 <code>|vy|=k+l≥1</code>，取 <b class="warn">i = n + 1</b> ⇒ <code>w_{n+1} = a^{n(1+k+l)}</code> 为合数 <i>(修补 P133 漏 +1 笔误)</i></td></tr>
+            <tr><td><b>Quiz(b)</b><br/>P134</td><td><code>{aⁿbʲ: n≤j²}</code></td><td><code>a^{m²}bᵐ</code></td><td>仅动 <code>a</code>/混序用 <code>i=2</code>；仅动 <code>b</code> 或 <code>k,l≥1</code> 用 <b class="warn">i=0</b>：<code>(m-l)²=m²-2ml+l² &lt; m²-ml+l² ≤ m²-(l+k)l+l² = m²-kl ≤ m²-k</code></td></tr>
+            <tr><td><b>Quiz(c)</b><br/>P135</td><td><code>{aⁿbʲcᵏ: k=jn}</code></td><td><code>aᵐbᵐc^{m²}</code></td><td>动 <code>ab</code> 或仅动 <code>c</code> 用 <code>i=2</code>；跨 <code>bc</code>(<code>v=bᵏ,y=cˡ</code>) 用 <b class="warn">i=0</b>：<code>m(m-k)=m²-mk ≤ m²-m &lt; m²-l</code></td></tr>
+            <tr><td><b>Quiz(d)</b><br/>P136</td><td><code>{w: nₐ&lt;n_b&lt;n_c}</code></td><td><b><code>b^{m+1}aᵐc^{m+2}</code></b><br/>(<code>aᵐ</code>放中间!)</td><td>① 无 <code>c</code> ⇒ <b><code>i=2</code></b>（或 <code>3</code>）；② 含 <code>c</code>(<code>l≥1</code>) ⇒ <b class="warn">i=0</b> 得 <code>n_c ≤ m+1 = n_b</code>；③ 跨 <code>ac</code> 且 <code>l=0</code> ⇒ <b><code>i=2/3</code></b></td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- A 面右栏 -->
+    <div>
+      <section>
+        <h2 class="g">4 · CFL 闭包性质（P140–169）</h2>
+        <table>
+          <thead><tr><th>运算</th><th>封闭</th><th>构造法 / 反例</th></tr></thead>
+          <tbody>
+            <tr><td><code>L₁ ∪ L₂</code></td><td class="ok">✓</td><td>令 <code>V₁∩V₂=∅</code>，加 <code>S → S₁ | S₂</code></td></tr>
+            <tr><td><code>L₁ L₂</code></td><td class="ok">✓</td><td>令 <code>V₁∩V₂=∅</code>，加 <code>S → S₁ S₂</code></td></tr>
+            <tr><td><code>L₁*</code></td><td class="ok">✓</td><td>加新起点 <code>S → S₁ S | λ</code></td></tr>
+            <tr><td><b><code>L₁ ∩ R</code></b></td><td class="ok">✓</td><td><b>Regular Closure</b>：NPDA × DFA</td></tr>
+            <tr><td><b><code>L₁ − R</code></b></td><td class="ok">✓</td><td><code>L₁ ∩ R̅</code>（正则对补封闭）</td></tr>
+            <tr><td><code>L₁ ∩ L₂</code></td><td class="warn">✗</td><td><code>{aⁿbⁿcᵐ} ∩ {aᵐbⁿcⁿ} = {aⁿbⁿcⁿ}</code></td></tr>
+            <tr><td><code>L̅</code> / <code>L₁−L₂</code></td><td class="warn">✗</td><td>德摩根律 <code>L₁∩L₂ = (L̅₁∪L̅₂)‾</code> 反证</td></tr>
+          </tbody>
+        </table>
+        <div class="box t">
+          <b>NPDA M₁ × DFA M₂ 乘积自动机（P155–164）</b>：<br/>
+          状态 <code>(q,p)</code>，初态 <code>(q₀,p₀)</code>，终态 <code>F₁ × F₂</code>。<br/>
+          • 读 <code>a</code>：<code>q—(a,b→c)→q'</code> 且 <code>δ₂(p,a)=p'</code> ⇒ <code>((q,p),a,b)→((q',p'),c)</code><br/>
+          • <b class="warn">λ-转移</b>：<code>q—(λ,b→c)→q'</code> ⇒ DFA 状态 <b><code>p</code> 不动</b>：<code>((q,p),λ,b)→((q',p),c)</code>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="b">5 · Regular Closure 三大原题（含 HW5 Q4）</h2>
+        <div class="box">
+          <b>① HW5 Q4 ⭐</b>：证 <code>K = {aⁿbⁿ | n≥0, n≡1 (mod 3)}</code> 是 CFL：<br/>
+          取 <code>L₁ = {aⁿbⁿ : n≥0}</code>（CFG: <code>S→aSb|λ</code>）与 <code>L₂ = L(a(aaa)*b*)</code>（DFA 如下）。<br/>
+          • <code>⊆</code>：<code>w∈L₁∩L₂ ⇒ w=aⁿbⁿ</code> 且 <code>n≡1(mod 3) ⇒ w∈K</code>。<br/>
+          • <code>⊇</code>：<code>w=aⁿbⁿ∈K ⇒ n=3t+1 ⇒ w=a(aaa)ᵗbⁿ∈L₁∩L₂</code>。
+        </div>
+        <div class="svg-card">
+          <div class="cap"><span>HW5 Q4 配套 DFA M₂：L(a(aaa)*b*)</span><span class="mini">3 态 + 陷阱 T</span></div>
+          <svg viewBox="0 0 320 92" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="ar4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+              </marker>
+            </defs>
+            <line x1="6" y1="30" x2="26" y2="30" stroke="#334155" stroke-width="1.3" marker-end="url(#ar4)"/>
+            <!-- q0 -> q1 -->
+            <line x1="46" y1="30" x2="104" y2="30" stroke="#334155" stroke-width="1.2" marker-end="url(#ar4)"/>
+            <text x="75" y="25" text-anchor="middle" font-size="8.5" font-family="Consolas">a</text>
+            <!-- q1 -> q2 -->
+            <line x1="138" y1="30" x2="196" y2="30" stroke="#334155" stroke-width="1.2" marker-end="url(#ar4)"/>
+            <text x="167" y="25" text-anchor="middle" font-size="8.5" font-family="Consolas">a</text>
+            <!-- q2 -> q3 -->
+            <line x1="230" y1="30" x2="278" y2="30" stroke="#334155" stroke-width="1.2" marker-end="url(#ar4)"/>
+            <text x="254" y="25" text-anchor="middle" font-size="8.5" font-family="Consolas">a</text>
+            <!-- q3 -> q1 curved top -->
+            <path d="M 290 15 C 260 -2, 154 -2, 127 14" fill="none" stroke="#1d4ed8" stroke-width="1.2" marker-end="url(#ar4)"/>
+            <text x="208" y="9" text-anchor="middle" font-size="8.5" font-family="Consolas" fill="#1d4ed8">a</text>
+            <!-- q1 -> qB -->
+            <line x1="121" y1="45" x2="121" y2="66" stroke="#047857" stroke-width="1.2" marker-end="url(#ar4)"/>
+            <text x="129" y="59" font-size="8.5" font-family="Consolas" fill="#047857">b</text>
+            <!-- qB loop -->
+            <path d="M 136 73 C 166 64, 166 90, 137 83" fill="none" stroke="#047857" stroke-width="1.2" marker-end="url(#ar4)"/>
+            <text x="166" y="81" font-size="8.5" font-family="Consolas" fill="#047857">b</text>
+            <!-- q0, q2, q3 -> note -->
+            <text x="255" y="79" text-anchor="middle" font-size="7.5" fill="#64748b">(其余缺边入陷阱态 T，q1 与 qB 均双圈)</text>
+
+            <circle cx="36" cy="30" r="12" fill="#fff" stroke="#334155" stroke-width="1.3"/>
+            <text x="36" y="33" text-anchor="middle" font-size="8" font-family="Consolas">q0</text>
+            <circle cx="121" cy="30" r="13" fill="#dcfce7" stroke="#047857" stroke-width="1.3"/>
+            <circle cx="121" cy="30" r="10" fill="none" stroke="#047857" stroke-width="1"/>
+            <text x="121" y="33" text-anchor="middle" font-size="8" font-family="Consolas">q1</text>
+            <circle cx="213" cy="30" r="12" fill="#fff" stroke="#334155" stroke-width="1.3"/>
+            <text x="213" y="33" text-anchor="middle" font-size="8" font-family="Consolas">q2</text>
+            <circle cx="294" cy="30" r="12" fill="#fff" stroke="#334155" stroke-width="1.3"/>
+            <text x="294" y="33" text-anchor="middle" font-size="8" font-family="Consolas">q3</text>
+            <circle cx="121" cy="78" r="12" fill="#dcfce7" stroke="#047857" stroke-width="1.3"/>
+            <circle cx="121" cy="78" r="9.2" fill="none" stroke="#047857" stroke-width="1"/>
+            <text x="121" y="81" text-anchor="middle" font-size="8" font-family="Consolas">qB</text>
+          </svg>
+        </div>
+        <div class="box t">
+          <b>② P167</b>：<code>{aⁿbⁿ: n≠100} = {aⁿbⁿ} ∩ {a¹⁰⁰b¹⁰⁰}‾</code>（有限集补正则）⇒ CFL。<br/>
+          <b>③ P171</b>：若 <code>{w: nₐ=n_b=n_c}</code> 是 CFL，交正则 <code>L(a*b*c*)</code> 得 <code>{aⁿbⁿcⁿ}</code> ⇒ 矛盾，故非 CFL！
+        </div>
+      </section>
+
+      <section>
+        <h2 class="o">6 · CFL 三大判定问题 &amp; 依赖图（P173–178）</h2>
+        <ul>
+          <li><b>Membership</b>：转 CNF + <b>CYK 算法 <code>O(|w|³)</code></b>（格子是变量集合，<code>AB≠BA</code>，查 <code>S∈V[1,n]</code>）。</li>
+          <li><b>Emptiness</b>：按 Lec 6 求生成变量集 <code>G</code>（<b>先生成、后可达</b>）；<code>S ∉ G ⇔ L(G)=∅</code>。</li>
+          <li><b>Infiniteness（4 步缺一不可）</b>：① 消无用 → ② 消单位与 <code>λ</code>-产生式 → ③ 画<b>变量依赖图</b>（有 <code>A→…B…</code> 连边 <code>A→B</code>）→ ④ <b>有向环 ⇔ 无穷语言</b>。</li>
+        </ul>
+        <div class="svg-card">
+          <div class="cap"><span>lec8 P177 原例依赖图</span><span class="mini">S→AB, A→aCb|a, B→bB|bb, C→cBS</span></div>
+          <svg viewBox="0 0 320 118" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="adb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1d4ed8"/>
+              </marker>
+              <marker id="adr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626"/>
+              </marker>
+            </defs>
+            <!-- S -> A (red cycle) -->
+            <line x1="64" y1="64" x2="132" y2="41" stroke="#dc2626" stroke-width="1.5" marker-end="url(#adr)"/>
+            <!-- S -> B -->
+            <line x1="65" y1="74" x2="134" y2="95" stroke="#1d4ed8" stroke-width="1.3" marker-end="url(#adb)"/>
+            <!-- A -> C (red cycle) -->
+            <line x1="164" y1="36" x2="236" y2="36" stroke="#dc2626" stroke-width="1.5" marker-end="url(#adr)"/>
+            <!-- C -> B -->
+            <line x1="239" y1="45" x2="165" y2="91" stroke="#1d4ed8" stroke-width="1.3" marker-end="url(#adb)"/>
+            <!-- C -> S curved top (red cycle) -->
+            <path d="M 244 23 C 215 -2, 85 -2, 55 54" fill="none" stroke="#dc2626" stroke-width="1.5" marker-end="url(#adr)"/>
+            <!-- B self loop (red) -->
+            <path d="M 142 87 C 122 60, 180 60, 160 85" fill="none" stroke="#dc2626" stroke-width="1.5" marker-end="url(#adr)"/>
+
+            <circle cx="50" cy="69" r="14" fill="#fff" stroke="#0f172a" stroke-width="1.4"/>
+            <text x="50" y="73" text-anchor="middle" font-size="11" font-family="Cambria,serif" font-style="italic" font-weight="700">S</text>
+            <circle cx="149" cy="36" r="14" fill="#fff" stroke="#0f172a" stroke-width="1.4"/>
+            <text x="149" y="40" text-anchor="middle" font-size="11" font-family="Cambria,serif" font-style="italic" font-weight="700">A</text>
+            <circle cx="253" cy="36" r="14" fill="#fff" stroke="#0f172a" stroke-width="1.4"/>
+            <text x="253" y="40" text-anchor="middle" font-size="11" font-family="Cambria,serif" font-style="italic" font-weight="700">C</text>
+            <circle cx="151" cy="99" r="14" fill="#fff" stroke="#0f172a" stroke-width="1.4"/>
+            <text x="151" y="103" text-anchor="middle" font-size="11" font-family="Cambria,serif" font-style="italic" font-weight="700">B</text>
+            <text x="242" y="95" text-anchor="middle" font-size="8" font-weight="700" fill="#dc2626">红环 S→A→C→S 与 B→B</text>
+            <text x="242" y="107" text-anchor="middle" font-size="7.5" fill="#334155">⇒ S ⇒* (acbb)ⁱ S (bbb)ⁱ 无穷！</text>
+          </svg>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="ft">
+    <span>CSCI3130 · Quiz 5 Cheat Sheet · A 面（Lecture 8 + HW5 Q1/Q4）</span>
+    <span>1 / 2 · 正面</span>
+  </div>
+</div>
+
+<!-- ================= PAGE 2: B 面 (Lecture 9 + 全部 SVG TM 图) ================= -->
+<div class="page">
+  <div class="hd">
+    <span class="t">CSCI3130 Quiz 5 — B 面：Lecture 9（标准图灵机定义 · 组合 · 7+1 台 SVG 状态转移图）</span>
+    <span class="s">来源：lec9.pdf (P13–110, 含 Short Quiz P64 &amp; P110) · hw5_2026.pdf (Q2/Q3)</span>
+  </div>
+
+  <!-- B 面顶部紧凑理论区 -->
+  <div class="cols-b-top">
+    <div>
+      <section style="margin-bottom:1.2mm;">
+        <h2>1 · 标准 TM 七元组、铁律与 ID（P13–70）</h2>
+        <div class="box" style="margin-top:0;">
+          <b><code>M = ( Q, Σ, Γ, δ, q₀, ◊, F )</code></b>：<code>◊∉Σ</code>，<code>Σ⊂Γ</code>，<code>◊∈Γ</code>；头初始指输入最左字符（空串指 <code>◊</code>）。<br/>
+          <b>转移</b>：<code>δ: Q × Γ → Q × Γ × {L, R}</code>（<b>偏函数、严格确定、无 <code>λ</code>、无 <code>S</code></b>）。<br/>
+          <b>铁律</b>：不画陷阱态，无边即 <b>HALT</b>；<b class="warn">终态 F 绝不能有出边</b>！<br/>
+          <b>结局</b>：Accept（停 <code>q∈F</code>，不限纸带剩余）｜ Reject（停 <code>q∉F</code> 或 <b>死循环</b>）。<br/>
+          <b>ID 记法</b>：<code>x₁ q x₂</code>（状态在当前格<b>左边</b>）；<code>L(M)={w∈Σ⁺: q₀w ⊢* x₁q_fx₂}</code>。<br/>
+          <b>函数可计算</b>：一元 <code>n→1ⁿ</code>，参数 <code>0</code> 隔；<b><code>q₀w ⊢* q_f f(w)</code></b>（<b class="warn">擦净杂质 + 头停最左</b>）。
+        </div>
+      </section>
+      <div class="svg-card" style="margin:0;">
+        <div class="cap"><span>lec9 P35 死循环反例 (aa*)</span><span class="mini">输入 ab 在 a/b 间无限横跳 ⇒ 拒绝</span></div>
+        <div id="svg-loop"></div>
+      </div>
+    </div>
+
+    <div>
+      <section style="margin-bottom:1.2mm;">
+        <h2 class="g">2 · 组合 TM / 论题 / HW5 Q2 / 考前 20 秒自查</h2>
+        <div class="box t" style="margin-top:0;">
+          • <b>Ex 9.12 方框图</b>：Comparer <code>C</code> 须<b>复原纸带与头位置</b>，再转 <code>q_{A,0}</code> 或 <code>q_{E,0}</code>。<br/>
+          • <b>Ex 9.13 宏指令 <code>if a then q_j else q_k</code></b>：<code>δ(qᵢ,a)=(q_{j0},a,R)</code>, <code>δ(qᵢ,b≠a)=(q_{k0},b,R)</code>, 再对 ∀c∈Γ <code>δ(q_{j0},c)=(q_j,c,L)</code>, <code>δ(q_{k0},c)=(q_k,c,L)</code>。<br/>
+          • <b>Ex 9.14 一元乘法 <code>x×y</code></b>：逐个把 <code>x</code> 的 <code>1→a</code> 并把最左 <code>0→0y</code>，最后把 <code>a→1</code>。<br/>
+          • <b>Turing's Thesis</b>：算法=TM 可算；因“算法”非形式化，故称论题而非定理。<br/>
+          • <b>HW5 Q2（双带 TM, Lec10 P42）</b>：<code>δ: Q×Γ² → Q×Γ²×{L,R,S}²</code>（允许 <code>S</code>）；6 态判 <code>wwᴿ</code>：<code>q₀→q₁↔q₂</code> 边拷 T2 边验正偶数 → <code>q₃</code> T1 回左端 → <code>q₄</code> T1 右/T2 左比对 → <code>q₅</code>。
+        </div>
+        <div class="box d" style="margin:1mm 0 0;">
+          <b>✅ 交卷 20 秒自查</b>：① 泵引理防 <code>m/p</code> 重名 + <code>aⁿbⁿ²</code>/<code>n≤j²</code>/<code>k=jn</code> 用 <b><code>i=0</code></b> + 素数 <b><code>i=n+1</code></b>；② <code>NPDA×DFA</code> 的 <code>λ</code>-边让 DFA 不动；③ 判无穷前先消无用/单位/<code>λ</code>；④ <b>单带 TM 绝无 <code>S</code>、绝无 <code>λ</code>、终态绝无出边</b>；⑤ 函数机必擦杂符且头在结果最左！
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- B 面下半部分：7 台单带 TM 完整 SVG 状态图 -->
+  <h2 class="r" style="margin-bottom:1.5mm;">3 · 7 台必考标准单带图灵机状态转移图（lec9 原图 layout 对齐 + Short Quiz + HW5 Q3）</h2>
+  <div class="tm-grid">
+    <div class="tm-card">
+      <div class="tm-card-hd"><span>① Ex 9.7 (lec9 P41)：L = { aⁿbⁿ : n ≥ 1 }</span><span class="sub">5 态 · F={q₄} · 留 xxyy 接受</span></div>
+      <div id="svg-ex97"></div>
+    </div>
+    <div class="tm-card">
+      <div class="tm-card-hd"><span>② Lec 9 Short Quiz 1a (P64)：L = { aⁿbⁿcⁿ : n ≥ 0 }</span><span class="sub">7 态 · F={q₆} · 若 n≥1 删虚线边</span></div>
+      <div id="svg-anbncn"></div>
+    </div>
+    <div class="tm-card">
+      <div class="tm-card-hd"><span>③ Lec 9 Short Quiz 1b (P64)：偶数二进制回文 { wwᴿ : w∈{0,1}* }</span><span class="sub">7 态 · F={q₆} · Γ={0,1,◊} 无辅助符</span></div>
+      <div id="svg-pal"></div>
+    </div>
+    <div class="tm-card">
+      <div class="tm-card-hd"><span>④ Ex 9.9 (lec9 P75)：一元加法 f(x,y) = x + y</span><span class="sub">5 态 · 1ˣ01ʸ → 1ˣ⁺ʸ0（头停首 1）</span></div>
+      <div id="svg-add"></div>
+    </div>
+    <div class="tm-card">
+      <div class="tm-card-hd"><span>⑤ Ex 9.10 (lec9 P93)：一元翻倍 f(x) = 2x</span><span class="sub">4 态 · 1ˣ → 1²ˣ（染 $ 逐个补 1）</span></div>
+      <div id="svg-dbl"></div>
+    </div>
+    <div class="tm-card">
+      <div class="tm-card-hd"><span>⑥ Lec 9 Short Quiz 2 (P110)：截断减法 m ∸ n</span><span class="sub">7 态 · 1ᵐ01ⁿ → 1ᵐ⁻ⁿ (m&gt;n) / 空带 0 (m≤n)</span></div>
+      <div id="svg-sub"></div>
+    </div>
+    <div class="tm-card span-2">
+      <div class="tm-card-hd"><span>⑦ HW5 Q3 ⭐：串反转 f(w) = wᴿ（w ∈ {0,1}⁺）</span><span class="sub">7 态 · F={q₆} · Γ={0,1,X,#,◊} · 末尾立墙 # → 倒找改 X → 抄至最右 → q₅ 从左擦净 X,#，头停 wᴿ 最左</span></div>
+      <div id="svg-rev"></div>
+    </div>
+  </div>
+
+  <div class="ft">
+    <span>CSCI3130 · Quiz 5 Cheat Sheet · B 面（Lecture 9 + HW5 Q2/Q3）</span>
+    <span>2 / 2 · 背面</span>
+  </div>
+</div>
+
+<script>
+const CS_TMS = [
+  {
+    id: 'svg-loop',
+    vb: [240, 88],
+    R: 15,
+    start: 'q0',
+    accept: new Set(['q1']),
+    delta: { 'q0,a':['q0','a','R'], 'q0,b':['q0','b','L'], 'q0,◊':['q1','◊','L'] },
+    nodes: [
+      { id: 'q0', x: 64, y: 60, startDir: 'left' },
+      { id: 'q1', x: 184, y: 60, accept: true }
+    ],
+    edges: [
+      { from: 'q0', to: 'q0', type: 'loop', dir: 'top', keys: ['q0,a','q0,b'], lines: ['b, b, L', 'a, a, R'] },
+      { from: 'q0', to: 'q1', type: 'line', keys: ['q0,◊'], lines: ['◊, ◊, L'], lx: 124, ly: 52 }
+    ]
+  },
+  {
+    id: 'svg-ex97',
+    vb: [450, 160],
+    R: 16,
+    start: 'q0',
+    accept: new Set(['q4']),
+    delta: {
+      'q0,a':['q1','x','R'], 'q0,y':['q3','y','R'],
+      'q1,a':['q1','a','R'], 'q1,y':['q1','y','R'], 'q1,b':['q2','y','L'],
+      'q2,a':['q2','a','L'], 'q2,y':['q2','y','L'], 'q2,x':['q0','x','R'],
+      'q3,y':['q3','y','R'], 'q3,◊':['q4','◊','L']
+    },
+    nodes: [
+      { id: 'q3', x: 56, y: 112 },
+      { id: 'q0', x: 168, y: 112, startDir: 'bottom' },
+      { id: 'q1', x: 288, y: 112 },
+      { id: 'q2', x: 404, y: 112 },
+      { id: 'q4', x: 168, y: 34, accept: true }
+    ],
+    edges: [
+      { from: 'q0', to: 'q1', type: 'line', keys: ['q0,a'], lines: ['a, x, R'], lx: 228, ly: 105 },
+      { from: 'q1', to: 'q1', type: 'loop', dir: 'top', keys: ['q1,a','q1,y'], lines: ['y, y, R', 'a, a, R'] },
+      { from: 'q1', to: 'q2', type: 'line', keys: ['q1,b'], lines: ['b, y, L'], lx: 346, ly: 105 },
+      { from: 'q2', to: 'q2', type: 'loop', dir: 'top', keys: ['q2,a','q2,y'], lines: ['y, y, L', 'a, a, L'] },
+      { from: 'q2', to: 'q0', type: 'quad', cx: 286, cy: 158, keys: ['q2,x'], lines: ['x, x, R'], lx: 286, ly: 147 },
+      { from: 'q0', to: 'q3', type: 'line', keys: ['q0,y'], lines: ['y, y, R'], lx: 112, ly: 105 },
+      { from: 'q3', to: 'q3', type: 'loop', dir: 'top', keys: ['q3,y'], lines: ['y, y, R'] },
+      { from: 'q3', to: 'q4', type: 'line', keys: ['q3,◊'], lines: ['◊, ◊, L'], lx: 126, ly: 76 }
+    ]
+  },
+  {
+    id: 'svg-anbncn',
+    vb: [470, 216],
+    R: 15,
+    start: 'q0',
+    accept: new Set(['q6']),
+    delta: {
+      'q0,◊':['q6','◊','R'], 'q0,a':['q1','x','R'], 'q0,y':['q4','y','R'],
+      'q1,a':['q1','a','R'], 'q1,y':['q1','y','R'], 'q1,b':['q2','y','R'],
+      'q2,b':['q2','b','R'], 'q2,z':['q2','z','R'], 'q2,c':['q3','z','L'],
+      'q3,a':['q3','a','L'], 'q3,b':['q3','b','L'], 'q3,y':['q3','y','L'], 'q3,z':['q3','z','L'], 'q3,x':['q0','x','R'],
+      'q4,y':['q4','y','R'], 'q4,z':['q5','z','R'],
+      'q5,z':['q5','z','R'], 'q5,◊':['q6','◊','L']
+    },
+    nodes: [
+      { id: 'q6', x: 96, y: 44, accept: true },
+      { id: 'q5', x: 96, y: 98 },
+      { id: 'q4', x: 96, y: 154 },
+      { id: 'q0', x: 204, y: 98, startDir: 'bottom' },
+      { id: 'q1', x: 304, y: 56 },
+      { id: 'q2', x: 418, y: 56 },
+      { id: 'q3', x: 418, y: 148 }
+    ],
+    edges: [
+      { from: 'q0', to: 'q6', type: 'line', dashed: true, keys: ['q0,◊'], lines: ['◊,◊,R (n=0)'], lx: 156, ly: 62 },
+      { from: 'q0', to: 'q4', type: 'line', keys: ['q0,y'], lines: ['y, y, R'], lx: 154, ly: 136 },
+      { from: 'q4', to: 'q4', type: 'loop', dir: 'left', keys: ['q4,y'], lines: ['y, y, R'] },
+      { from: 'q4', to: 'q5', type: 'line', keys: ['q4,z'], lines: ['z, z, R'], lx: 118, ly: 128 },
+      { from: 'q5', to: 'q5', type: 'loop', dir: 'left', keys: ['q5,z'], lines: ['z, z, R'] },
+      { from: 'q5', to: 'q6', type: 'line', keys: ['q5,◊'], lines: ['◊, ◊, L'], lx: 118, ly: 74 },
+      { from: 'q0', to: 'q1', type: 'line', keys: ['q0,a'], lines: ['a, x, R'], lx: 250, ly: 70 },
+      { from: 'q1', to: 'q1', type: 'loop', dir: 'top', keys: ['q1,a','q1,y'], lines: ['a,a,R | y,y,R'] },
+      { from: 'q1', to: 'q2', type: 'line', keys: ['q1,b'], lines: ['b, y, R'], lx: 361, ly: 49 },
+      { from: 'q2', to: 'q2', type: 'loop', dir: 'top', keys: ['q2,b','q2,z'], lines: ['b,b,R | z,z,R'] },
+      { from: 'q2', to: 'q3', type: 'line', keys: ['q2,c'], lines: ['c, z, L'], lx: 444, ly: 105 },
+      { from: 'q3', to: 'q3', type: 'loop', dir: 'bottom', keys: ['q3,a','q3,b','q3,y','q3,z'], lines: ['a,a,L | b,b,L', 'y,y,L | z,z,L'] },
+      { from: 'q3', to: 'q0', type: 'line', keys: ['q3,x'], lines: ['x, x, R'], lx: 312, ly: 133 }
+    ]
+  },
+  {
+    id: 'svg-pal',
+    vb: [470, 200],
+    R: 15,
+    start: 'q0',
+    accept: new Set(['q6']),
+    delta: {
+      'q0,◊':['q6','◊','R'], 'q0,0':['q1','◊','R'], 'q0,1':['q2','◊','R'],
+      'q1,0':['q1','0','R'], 'q1,1':['q1','1','R'], 'q1,◊':['q3','◊','L'],
+      'q2,0':['q2','0','R'], 'q2,1':['q2','1','R'], 'q2,◊':['q4','◊','L'],
+      'q3,0':['q5','◊','L'],
+      'q4,1':['q5','◊','L'],
+      'q5,0':['q5','0','L'], 'q5,1':['q5','1','L'], 'q5,◊':['q0','◊','R']
+    },
+    nodes: [
+      { id: 'q0', x: 64, y: 96, startDir: 'left' },
+      { id: 'q6', x: 64, y: 160, accept: true },
+      { id: 'q1', x: 184, y: 54 },
+      { id: 'q3', x: 306, y: 54 },
+      { id: 'q2', x: 184, y: 140 },
+      { id: 'q4', x: 306, y: 140 },
+      { id: 'q5', x: 404, y: 96 }
+    ],
+    edges: [
+      { from: 'q0', to: 'q6', type: 'line', keys: ['q0,◊'], lines: ['◊, ◊, R'], lx: 88, ly: 130 },
+      { from: 'q0', to: 'q1', type: 'line', keys: ['q0,0'], lines: ['0, ◊, R'], lx: 120, ly: 67 },
+      { from: 'q1', to: 'q1', type: 'loop', dir: 'top', keys: ['q1,0','q1,1'], lines: ['0,0,R | 1,1,R'] },
+      { from: 'q1', to: 'q3', type: 'line', keys: ['q1,◊'], lines: ['◊, ◊, L'], lx: 245, ly: 47 },
+      { from: 'q3', to: 'q5', type: 'line', keys: ['q3,0'], lines: ['0, ◊, L'], lx: 364, ly: 68 },
+      { from: 'q0', to: 'q2', type: 'line', keys: ['q0,1'], lines: ['1, ◊, R'], lx: 128, ly: 126 },
+      { from: 'q2', to: 'q2', type: 'loop', dir: 'bottom', keys: ['q2,0','q2,1'], lines: ['0,0,R | 1,1,R'] },
+      { from: 'q2', to: 'q4', type: 'line', keys: ['q2,◊'], lines: ['◊, ◊, L'], lx: 245, ly: 133 },
+      { from: 'q4', to: 'q5', type: 'line', keys: ['q4,1'], lines: ['1, ◊, L'], lx: 364, ly: 130 },
+      { from: 'q5', to: 'q5', type: 'loop', dir: 'right', keys: ['q5,0','q5,1'], lines: ['0,0,L', '1,1,L'] },
+      { from: 'q5', to: 'q0', type: 'line', keys: ['q5,◊'], lines: ['◊, ◊, R'], lx: 234, ly: 90 }
+    ]
+  },
+  {
+    id: 'svg-add',
+    vb: [450, 138],
+    R: 16,
+    start: 'q0',
+    accept: new Set(['q4']),
+    delta: {
+      'q0,1':['q0','1','R'], 'q0,0':['q1','1','R'],
+      'q1,1':['q1','1','R'], 'q1,◊':['q2','◊','L'],
+      'q2,1':['q3','0','L'],
+      'q3,1':['q3','1','L'], 'q3,◊':['q4','◊','R']
+    },
+    nodes: [
+      { id: 'q0', x: 58, y: 62, startDir: 'left' },
+      { id: 'q1', x: 164, y: 62 },
+      { id: 'q2', x: 270, y: 62 },
+      { id: 'q3', x: 382, y: 62 },
+      { id: 'q4', x: 320, y: 114, accept: true }
+    ],
+    edges: [
+      { from: 'q0', to: 'q0', type: 'loop', dir: 'top', keys: ['q0,1'], lines: ['1, 1, R'] },
+      { from: 'q0', to: 'q1', type: 'line', keys: ['q0,0'], lines: ['0, 1, R'], lx: 111, ly: 54 },
+      { from: 'q1', to: 'q1', type: 'loop', dir: 'top', keys: ['q1,1'], lines: ['1, 1, R'] },
+      { from: 'q1', to: 'q2', type: 'line', keys: ['q1,◊'], lines: ['◊, ◊, L'], lx: 217, ly: 54 },
+      { from: 'q2', to: 'q3', type: 'line', keys: ['q2,1'], lines: ['1, 0, L'], lx: 326, ly: 54 },
+      { from: 'q3', to: 'q3', type: 'loop', dir: 'top', keys: ['q3,1'], lines: ['1, 1, L'] },
+      { from: 'q3', to: 'q4', type: 'line', keys: ['q3,◊'], lines: ['◊, ◊, R'], lx: 376, ly: 96 }
+    ]
+  },
+  {
+    id: 'svg-dbl',
+    vb: [440, 148],
+    R: 16,
+    start: 'q0',
+    accept: new Set(['q3']),
+    delta: {
+      'q0,1':['q0','$','R'], 'q0,◊':['q1','◊','L'],
+      'q1,1':['q1','1','L'], 'q1,$':['q2','1','R'], 'q1,◊':['q3','◊','R'],
+      'q2,1':['q2','1','R'], 'q2,◊':['q1','1','L']
+    },
+    nodes: [
+      { id: 'q0', x: 70, y: 66, startDir: 'left' },
+      { id: 'q1', x: 214, y: 66 },
+      { id: 'q2', x: 356, y: 66 },
+      { id: 'q3', x: 132, y: 122, accept: true }
+    ],
+    edges: [
+      { from: 'q0', to: 'q0', type: 'loop', dir: 'top', keys: ['q0,1'], lines: ['1, $, R'] },
+      { from: 'q0', to: 'q1', type: 'line', keys: ['q0,◊'], lines: ['◊, ◊, L'], lx: 142, ly: 58 },
+      { from: 'q1', to: 'q1', type: 'loop', dir: 'top', keys: ['q1,1'], lines: ['1, 1, L'] },
+      { from: 'q1', to: 'q2', type: 'line', keys: ['q1,$'], lines: ['$, 1, R'], lx: 285, ly: 58 },
+      { from: 'q2', to: 'q2', type: 'loop', dir: 'top', keys: ['q2,1'], lines: ['1, 1, R'] },
+      { from: 'q2', to: 'q1', type: 'quad', cx: 285, cy: 130, keys: ['q2,◊'], lines: ['◊, 1, L'], lx: 285, ly: 118 },
+      { from: 'q1', to: 'q3', type: 'line', keys: ['q1,◊'], lines: ['◊, ◊, R'], lx: 158, ly: 91 }
+    ]
+  },
+  {
+    id: 'svg-sub',
+    vb: [470, 232],
+    R: 15,
+    start: 'q0',
+    accept: new Set(['q6']),
+    delta: {
+      'q0,1':['q0','1','R'], 'q0,0':['q0','0','R'], 'q0,◊':['q1','◊','L'],
+      'q1,1':['q2','◊','L'], 'q1,0':['q5','◊','L'],
+      'q2,1':['q2','1','L'], 'q2,0':['q2','0','L'], 'q2,◊':['q3','◊','R'],
+      'q3,1':['q0','◊','R'], 'q3,0':['q4','◊','R'],
+      'q4,1':['q4','◊','R'], 'q4,◊':['q6','◊','L'],
+      'q5,1':['q5','1','L'], 'q5,◊':['q6','◊','R']
+    },
+    nodes: [
+      { id: 'q0', x: 76, y: 54, startDir: 'left' },
+      { id: 'q1', x: 206, y: 54 },
+      { id: 'q2', x: 206, y: 112 },
+      { id: 'q3', x: 206, y: 170 },
+      { id: 'q5', x: 334, y: 54 },
+      { id: 'q4', x: 334, y: 170 },
+      { id: 'q6', x: 430, y: 112, accept: true }
+    ],
+    edges: [
+      { from: 'q0', to: 'q0', type: 'loop', dir: 'top', keys: ['q0,1','q0,0'], lines: ['1,1,R | 0,0,R'] },
+      { from: 'q0', to: 'q1', type: 'line', keys: ['q0,◊'], lines: ['◊, ◊, L'], lx: 141, ly: 47 },
+      { from: 'q1', to: 'q2', type: 'line', keys: ['q1,1'], lines: ['1, ◊, L'], lx: 229, ly: 84 },
+      { from: 'q2', to: 'q2', type: 'loop', dir: 'right', keys: ['q2,1','q2,0'], lines: ['1,1,L', '0,0,L'] },
+      { from: 'q2', to: 'q3', type: 'line', keys: ['q2,◊'], lines: ['◊, ◊, R'], lx: 229, ly: 144 },
+      { from: 'q3', to: 'q0', type: 'quad', cx: 76, cy: 148, keys: ['q3,1'], lines: ['1, ◊, R'], lx: 102, ly: 136 },
+      { from: 'q1', to: 'q5', type: 'line', keys: ['q1,0'], lines: ['0, ◊, L'], lx: 270, ly: 47 },
+      { from: 'q5', to: 'q5', type: 'loop', dir: 'top', keys: ['q5,1'], lines: ['1, 1, L'] },
+      { from: 'q5', to: 'q6', type: 'line', keys: ['q5,◊'], lines: ['◊, ◊, R'], lx: 392, ly: 76 },
+      { from: 'q3', to: 'q4', type: 'line', keys: ['q3,0'], lines: ['0, ◊, R'], lx: 270, ly: 163 },
+      { from: 'q4', to: 'q4', type: 'loop', dir: 'bottom', keys: ['q4,1'], lines: ['1, ◊, R'] },
+      { from: 'q4', to: 'q6', type: 'line', keys: ['q4,◊'], lines: ['◊, ◊, L'], lx: 392, ly: 150 }
+    ]
+  },
+  {
+    id: 'svg-rev',
+    vb: [760, 224],
+    R: 15,
+    start: 'q0',
+    accept: new Set(['q6']),
+    delta: {
+      'q0,0':['q0','0','R'], 'q0,1':['q0','1','R'], 'q0,◊':['q1','#','L'],
+      'q1,X':['q1','X','L'], 'q1,0':['q2','X','R'], 'q1,1':['q3','X','R'], 'q1,◊':['q5','◊','R'],
+      'q2,X':['q2','X','R'], 'q2,#':['q2','#','R'], 'q2,0':['q2','0','R'], 'q2,1':['q2','1','R'], 'q2,◊':['q4','0','L'],
+      'q3,X':['q3','X','R'], 'q3,#':['q3','#','R'], 'q3,0':['q3','0','R'], 'q3,1':['q3','1','R'], 'q3,◊':['q4','1','L'],
+      'q4,0':['q4','0','L'], 'q4,1':['q4','1','L'], 'q4,#':['q1','#','L'],
+      'q5,X':['q5','◊','R'], 'q5,#':['q6','◊','R']
+    },
+    nodes: [
+      { id: 'q0', x: 70, y: 102, startDir: 'left' },
+      { id: 'q1', x: 205, y: 102 },
+      { id: 'q2', x: 375, y: 56 },
+      { id: 'q3', x: 375, y: 148 },
+      { id: 'q4', x: 545, y: 102 },
+      { id: 'q5', x: 118, y: 184 },
+      { id: 'q6', x: 238, y: 184, accept: true }
+    ],
+    edges: [
+      { from: 'q0', to: 'q0', type: 'loop', dir: 'top', keys: ['q0,0','q0,1'], lines: ['0,0,R | 1,1,R'] },
+      { from: 'q0', to: 'q1', type: 'line', keys: ['q0,◊'], lines: ['◊, #, L'], lx: 137, ly: 94 },
+      { from: 'q1', to: 'q1', type: 'loop', dir: 'top', keys: ['q1,X'], lines: ['X, X, L'] },
+      { from: 'q1', to: 'q2', type: 'line', keys: ['q1,0'], lines: ['0, X, R'], lx: 280, ly: 68 },
+      { from: 'q1', to: 'q3', type: 'line', keys: ['q1,1'], lines: ['1, X, R'], lx: 280, ly: 136 },
+      { from: 'q2', to: 'q2', type: 'loop', dir: 'top', keys: ['q2,X','q2,#','q2,0','q2,1'], lines: ['X,X,R | #,#,R | 0,0,R | 1,1,R'] },
+      { from: 'q3', to: 'q3', type: 'loop', dir: 'bottom', keys: ['q3,X','q3,#','q3,0','q3,1'], lines: ['X,X,R | #,#,R | 0,0,R | 1,1,R'] },
+      { from: 'q2', to: 'q4', type: 'line', keys: ['q2,◊'], lines: ['◊, 0, L'], lx: 468, ly: 68 },
+      { from: 'q3', to: 'q4', type: 'line', keys: ['q3,◊'], lines: ['◊, 1, L'], lx: 468, ly: 136 },
+      { from: 'q4', to: 'q4', type: 'loop', dir: 'right', keys: ['q4,0','q4,1'], lines: ['0,0,L | 1,1,L'] },
+      { from: 'q4', to: 'q1', type: 'line', keys: ['q4,#'], lines: ['#, #, L'], lx: 375, ly: 95 },
+      { from: 'q1', to: 'q5', type: 'line', keys: ['q1,◊'], lines: ['◊, ◊, R'], lx: 145, ly: 142 },
+      { from: 'q5', to: 'q5', type: 'loop', dir: 'left', keys: ['q5,X'], lines: ['X, ◊, R'] },
+      { from: 'q5', to: 'q6', type: 'line', keys: ['q5,#'], lines: ['#, ◊, R'], lx: 178, ly: 202 }
+    ]
+  }
+];
+
+function escXml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function drawTMGraph(spec) {
+  const [vw, vh] = spec.vb;
+  const R = spec.R || 16;
+  const map = {};
+  for (const n of spec.nodes) map[n.id] = n;
+  const mid = `arr-${spec.id}`;
+  let out = `<defs><marker id="${mid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/></marker></defs>`;
+
+  for (const e of spec.edges) {
+    const n1 = map[e.from], n2 = map[e.to];
+    let d = '', lx = e.lx, ly = e.ly, anchor = 'middle';
+    if (e.type === 'loop') {
+      const x = n1.x, y = n1.y;
+      if (e.dir === 'top') {
+        d = `M ${x - 7} ${y - R + 2} C ${x - 20} ${y - R - 28}, ${x + 20} ${y - R - 28}, ${x + 7} ${y - R - 1}`;
+        lx = x;
+        ly = y - R - 24 - (e.lines.length - 1) * 10.5;
+      } else if (e.dir === 'bottom') {
+        d = `M ${x - 7} ${y + R - 2} C ${x - 20} ${y + R + 28}, ${x + 20} ${y + R + 28}, ${x + 7} ${y + R + 1}`;
+        lx = x;
+        ly = y + R + 33;
+      } else if (e.dir === 'left') {
+        d = `M ${x - R + 2} ${y - 7} C ${x - R - 30} ${y - 20}, ${x - R - 30} ${y + 20}, ${x - R - 1} ${y + 7}`;
+        lx = x - R - 26;
+        ly = y + 3 - (e.lines.length - 1) * 5;
+        anchor = 'end';
+      } else {
+        d = `M ${x + R - 2} ${y - 7} C ${x + R + 30} ${y - 20}, ${x + R + 30} ${y + 20}, ${x + R + 1} ${y + 7}`;
+        lx = x + R + 26;
+        ly = y + 3 - (e.lines.length - 1) * 5;
+        anchor = 'start';
+      }
+    } else if (e.type === 'line') {
+      const dx = n2.x - n1.x, dy = n2.y - n1.y, len = Math.hypot(dx, dy) || 1;
+      const sx = n1.x + dx / len * R, sy = n1.y + dy / len * R;
+      const ex = n2.x - dx / len * (R + 4.5), ey = n2.y - dy / len * (R + 4.5);
+      d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+    } else {
+      const d1x = e.cx - n1.x, d1y = e.cy - n1.y, l1 = Math.hypot(d1x, d1y) || 1;
+      const d2x = n2.x - e.cx, d2y = n2.y - e.cy, l2 = Math.hypot(d2x, d2y) || 1;
+      const sx = n1.x + d1x / l1 * R, sy = n1.y + d1y / l1 * R;
+      const ex = n2.x - d2x / l2 * (R + 4.5), ey = n2.y - d2y / l2 * (R + 4.5);
+      d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${e.cx} ${e.cy} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+    }
+    const dash = e.dashed ? ' stroke-dasharray="3,2"' : '';
+    out += `<path d="${d}" fill="none" stroke="#475569" stroke-width="1.25"${dash} marker-end="url(#${mid})"/>`;
+    e.lines.forEach((line, idx) => {
+      out += `<text x="${lx}" y="${ly + idx * 10.5}" text-anchor="${anchor}" font-family="Consolas, monospace" font-size="9.2" font-weight="700" fill="#1e293b" stroke="#ffffff" stroke-width="2.6" paint-order="stroke">${escXml(line)}</text>`;
+    });
+  }
+
+  for (const n of spec.nodes) {
+    if (n.startDir === 'left') {
+      out += `<line x1="${n.x - R - 20}" y1="${n.y}" x2="${n.x - R - 3}" y2="${n.y}" stroke="#1e293b" stroke-width="1.35" marker-end="url(#${mid})"/>`;
+    } else if (n.startDir === 'bottom') {
+      out += `<line x1="${n.x}" y1="${n.y + R + 20}" x2="${n.x}" y2="${n.y + R + 3}" stroke="#1e293b" stroke-width="1.35" marker-end="url(#${mid})"/>`;
+    }
+    const fill = n.accept ? '#ecfdf5' : '#ffffff';
+    const stroke = n.accept ? '#047857' : '#1e293b';
+    out += `<circle cx="${n.x}" cy="${n.y}" r="${R}" fill="${fill}" stroke="${stroke}" stroke-width="1.35"/>`;
+    if (n.accept) {
+      out += `<circle cx="${n.x}" cy="${n.y}" r="${R - 3}" fill="none" stroke="${stroke}" stroke-width="1.05"/>`;
+    }
+    out += `<text x="${n.x}" y="${n.y + 3.5}" text-anchor="middle" font-family="Consolas, monospace" font-size="10.2" font-weight="700" fill="${stroke}">${escXml(n.id)}</text>`;
+  }
+
+  return `<svg viewBox="0 0 ${vw} ${vh}" xmlns="http://www.w3.org/2000/svg">${out}</svg>`;
+}
+
+for (const tm of CS_TMS) {
+  const host = document.getElementById(tm.id);
+  if (host) host.innerHTML = drawTMGraph(tm);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>CSCI3130 Lecture 1 Cheat Sheet</title>
+<style>
+  @page { size: A4 portrait; margin: 7mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin:0; padding:0; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    font-size: 8.8pt; line-height: 1.34; color:#111827; background:#fff;
+  }
+  .page {
+    width: 196mm; height: 279mm; overflow: hidden;
+    position: relative;
+  }
+  .page.pb { page-break-after: always !important; break-after: page !important; }
+
+  .cols { column-count: 2; column-gap: 4.5mm; height: 100%; column-fill: auto; }
+  .cols > * { break-inside: avoid; }
+
+  .hd {
+    display:flex; justify-content:space-between; align-items:baseline;
+    border-bottom: 1.8pt solid #3730a3; padding-bottom: 1.2mm; margin-bottom: 2.4mm;
+  }
+  .hd .t { font-size: 11.5pt; font-weight: 700; color:#3730a3; letter-spacing:.2pt; }
+  .hd .s { font-size: 7.6pt; color:#6b7280; }
+
+  section { margin: 0 0 2.8mm 0; }
+  h2 {
+    font-size: 9.4pt; font-weight: 700; margin: 0 0 1.3mm 0;
+    color:#fff; background:#3730a3;
+    padding: 0.9mm 2mm; border-radius: 1.4mm; letter-spacing:.3pt;
+  }
+  h2.g { background:#0f766e; }
+  h2.o { background:#b45309; }
+  h2.r { background:#9f1239; }
+  h2.b { background:#1d4ed8; }
+
+  table { width:100%; border-collapse: collapse; font-size: 8.3pt; }
+  td, th { padding: 0.75mm 1.2mm; border-bottom: 0.3pt solid #e5e7eb; vertical-align: top; }
+  th { background:#eef2ff; font-weight:600; color:#312e81; text-align:left; }
+  td.k { font-weight:600; color:#1e3a8a; white-space:nowrap; }
+  .sym { font-family: "Cambria Math", "Segoe UI Symbol", "Consolas", serif; font-size: 9pt; }
+
+  .box {
+    border-left: 2pt solid #3730a3; background:#f8fafc;
+    padding: 1.3mm 2mm; margin: 1.3mm 0; border-radius: 0 1.2mm 1.2mm 0;
+  }
+  .box.w { border-left-color:#b45309; background:#fffbeb; }
+  .box.d { border-left-color:#9f1239; background:#fff1f2; }
+  .box.t { border-left-color:#0f766e; background:#f0fdfa; }
+
+  ul { margin: 0.8mm 0 0.8mm 4.2mm; padding: 0; }
+  li { margin-bottom: 0.5mm; }
+  .warn { color:#b91c1c; font-weight:600; }
+  .note { color:#6b7280; }
+  code, .mono { font-family: "Consolas", "Courier New", monospace; font-size: 8.3pt; }
+  .ft {
+    position:absolute; bottom:0; left:0; right:0;
+    display:flex; justify-content:space-between;
+    font-size: 6.8pt; color:#9ca3af; border-top: .3pt solid #e5e7eb; padding-top: .8mm;
+  }
+  .eq { display:block; text-align:center; margin: .8mm 0; font-family:"Cambria Math","Consolas",serif; font-size:7.6pt; }
+  .mini { font-size: 7.6pt; color:#4b5563; }
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 ================= -->
+<div class="page pb">
+  <div class="hd">
+    <span class="t">CSCI3130 · Formal Languages &amp; Automata — Lecture 1</span>
+    <span class="s">Cheat Sheet 1/2 · 集合 / 函数 / 渐近 / 关系 / 图</span>
+  </div>
+
+  <div class="cols">
+
+    <section>
+      <h2>1 · 集合 Sets</h2>
+      <table>
+        <tr><td class="k">并 A∪B</td><td class="sym">{x : x∈A 或 x∈B}</td></tr>
+        <tr><td class="k">交 A∩B</td><td class="sym">{x : x∈A 且 x∈B}</td></tr>
+        <tr><td class="k">差 A−B</td><td class="sym">{x : x∈A 且 x∉B} <span class="warn">⚠ 不对称</span></td></tr>
+        <tr><td class="k">补 Ā</td><td class="sym">U − A<span class="note">（相对全集 U）</span>；Ā = A</td></tr>
+        <tr><td class="k">空集 ∅</td><td class="sym">S∪∅=S ｜ S∩∅=∅ ｜ S−∅=S ｜ ∅−S=∅ ｜ ∅̄=U</td></tr>
+        <tr><td class="k">子集</td><td class="sym">A⊆B: ∀x∈A⇒x∈B；真子集 A⊂B: ⊆且B含A外元素</td></tr>
+        <tr><td class="k">不相交</td><td class="sym">A∩B = ∅（mutually disjoint）</td></tr>
+        <tr><td class="k">基数</td><td class="sym">|A|；|A×B| = |A|·|B|</td></tr>
+        <tr><td class="k">幂集 2<sup>S</sup></td><td class="sym">S 的全部子集；|2<sup>S</sup>| = 2<sup>|S|</sup></td></tr>
+        <tr><td class="k">笛卡尔积</td><td class="sym">A×B = {(a,b)} <span class="warn">⚠ 有序：A×B ≠ B×A</span></td></tr>
+        <tr><td class="k">划分</td><td>① 两两不交 ② <span class="sym">S₁∪…∪S<sub>n</sub>=S</span> ③ 每块非空</td></tr>
+      </table>
+      <div class="box">
+        <b>德摩根定律</b><br>
+        <span class="sym">(A∪B)‾ = Ā ∩ B̄ &nbsp;&nbsp;｜&nbsp;&nbsp; (A∩B)‾ = Ā ∪ B̄</span>
+        <div class="mini">口诀：断开括号，符号翻转。</div>
+      </div>
+      <div class="box t">
+        <b>常用集合恒等式</b>
+        <ul>
+          <li><b>分配</b>：<span class="sym">A∩(B∪C) = (A∩B)∪(A∩C)</span>；∪/∩ 对偶同理</li>
+          <li><b>吸收</b>：<span class="sym">A∪(A∩B) = A</span>；<span class="sym">A∩(A∪B) = A</span></li>
+          <li><b>差化交</b>：<span class="sym">A − B = A ∩ B̄</span></li>
+          <li><b>容斥</b>：<span class="sym">|A∪B| = |A| + |B| − |A∩B|</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="g">2 · 函数 Functions</h2>
+      <table>
+        <tr><td class="k">f : A → B</td><td>A = <b>domain</b>（定义域），B = <b>range</b>（值域）</td></tr>
+        <tr><td class="k">全函数</td><td>定义域 <span class="sym">= A</span>（A 中每个元素都有像）</td></tr>
+        <tr><td class="k">偏函数</td><td>定义域 <span class="sym">⊊ A</span>（存在元素无像）</td></tr>
+      </table>
+      <div class="box t">
+        每个 domain 元素<b>恰好一个</b>像 → 函数；<br>
+        允许<b>多个</b>像 → 关系。<span class="note">故：函数 ⊂ 关系</span>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="o">3 · 渐近分析 Asymptotics</h2>
+      <table>
+        <tr><td class="k">O(g)</td><td class="sym">∃c&gt;0,n₀: ∀n≥n₀, f(n) ≤ c·g(n)</td><td><b>上界</b></td></tr>
+        <tr><td class="k">Ω(g)</td><td class="sym">∃c&gt;0,n₀: ∀n≥n₀, f(n) ≥ c·g(n)</td><td><b>下界</b></td></tr>
+        <tr><td class="k">Θ(g)</td><td>同时满足 O 与 Ω</td><td><b>同阶</b></td></tr>
+      </table>
+      <div class="box w">
+        <b>例 1.3</b> <span class="sym">f=2n²+3n, g=n³, h=10n²+100</span><br>
+        <span class="sym">f = O(g) ｜ g = Ω(h) ｜ f = Θ(h)</span>
+        <div class="mini">判定法：取最高次项，丢系数与低阶项。Θ ≠ 数值相等。</div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="b">4 · 关系 Relations</h2>
+      <table>
+        <tr><td class="k">R</td><td class="sym">R = {(x₁,y₁),(x₂,y₂),…}，x<sub>i</sub> R y<sub>i</sub></td></tr>
+        <tr><td class="k">vs 函数</td><td>关系可一对多，函数必须一对一 → <b>关系更一般</b></td></tr>
+      </table>
+      <div class="box">
+        <b>等价关系 ≡ 三条件</b>
+        <ul>
+          <li><b>自反</b> reflexive: <span class="sym">x R x</span></li>
+          <li><b>对称</b> symmetric: <span class="sym">x R y ⇒ y R x</span></li>
+          <li><b>传递</b> transitive: <span class="sym">xRy ∧ yRz ⇒ xRz</span></li>
+        </ul>
+      </div>
+      <div class="box t">
+        <b>例 1.4</b> <span class="sym">x ≡ y ⟺ x mod 3 = y mod 3</span><br>
+        <span class="sym">2≡5, 12≡0, 0≡36</span> → 3 个等价类 <span class="sym">[0][1][2]</span><br>
+        <span class="mini">等价关系 ↔ 划分 一一对应（DFA 最小化的核心）</span>
+      </div>
+      <div class="box w">
+        <b>关系性质速查</b>
+        <ul>
+          <li><b>反自反</b>：<span class="sym">∀x, ¬(x R x)</span></li>
+          <li><b>反对称</b>：<span class="sym">xRy ∧ yRx ⇒ x = y</span></li>
+          <li><b>偏序</b> = 自反 + 反对称 + 传递</li>
+          <li><b>等价</b> = 自反 + 对称 + 传递</li>
+        </ul>
+        <span class="mini">偏序 → 哈斯图；等价 → 划分/等价类</span>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="r">5 · 图 Graphs（DFA 状态图的底子）</h2>
+      <table>
+        <tr><td class="k">有向图</td><td class="sym">G=(V,E)；V 节点，E={(a,b),…} 有向边</td></tr>
+        <tr><td class="k">带标签图</td><td>边带符号 → 自动机中即<b>输入符号</b></td></tr>
+        <tr><td class="k">walk</td><td>相邻边构成的序列</td></tr>
+        <tr><td class="k">path</td><td><b>边</b>不重复的 walk</td></tr>
+        <tr><td class="k">simple path</td><td><b>点</b>不重复的 walk<span class="note">（更强）</span></td></tr>
+        <tr><td class="k">cycle</td><td>从 base 出发回到 base 的 walk</td></tr>
+        <tr><td class="k">simple cycle</td><td>只有 base 重复</td></tr>
+        <tr><td class="k">loop</td><td>顶点指向自身的边</td></tr>
+        <tr><td class="k">Euler tour</td><td>含<b>每条边</b>恰一次的环<span class="note">（入度=出度）</span></td></tr>
+        <tr><td class="k">Hamilton</td><td>含<b>全部节点</b>的简单环<span class="note">（NP-完全）</span></td></tr>
+      </table>
+      <div class="box d">
+        <span class="warn">⚠ Euler 管「边」，Hamilton 管「点」</span>，别混。
+      </div>
+      <div class="box t">
+        <b>树 Tree</b>：无环连通图。<br>
+        <span class="sym">root / parent / child / leaf</span>；<br>
+        Level 0 = root … Level h = leaf；<b>Height = 最大层数</b>
+      </div>
+      <div class="box">
+        <b>树的常用性质</b>
+        <ul>
+          <li>n 个节点的树 → <b>n − 1</b> 条边</li>
+          <li>第 i 层至多 <span class="sym">2<sup>i</sup></span> 个节点</li>
+          <li>高 h 的二叉树至多 <span class="sym">2<sup>h+1</sup> − 1</span> 个节点</li>
+          <li>高 n 的二叉树叶子至多 <span class="sym">2<sup>n</sup></span>（例 1.5）</li>
+        </ul>
+      </div>
+      <div class="box">
+        <b>握手定理</b> <span class="sym">Σ deg(v) = 2|E|</span>
+        <div class="mini">度数之和恒为边数的 2 倍；奇度顶点必为偶数个。</div>
+      </div>
+    </section>
+
+  </div>
+  <div class="ft">
+    <span>CSCI3130 · Lecture 1 · Cheat Sheet · Linz Ch.1</span>
+    <span>1 / 2 · 正面</span>
+  </div>
+</div>
+
+<!-- ================= PAGE 2 ================= -->
+<div class="page">
+  <div class="hd">
+    <span class="t">CSCI3130 · Formal Languages &amp; Automata — Lecture 1</span>
+    <span class="s">Cheat Sheet 2/2 · 证明 / 字符串 / 语言 / 文法 / 谱系</span>
+  </div>
+
+  <div class="cols">
+
+    <section>
+      <h2>6 · 证明三招 Proof Techniques</h2>
+      <table>
+        <tr><td class="k">① 直接/构造</td><td>证「若 X 则 Y」：假设 X 真，直接推出 Y 真</td></tr>
+        <tr><td class="k">② 归纳</td><td>见下三步模板</td></tr>
+        <tr><td class="k">③ 反证</td><td>假设 P 假 → 推出矛盾 → 故 P 真</td></tr>
+      </table>
+      <div class="box">
+        <b>强归纳三步（必背）</b>
+        <ul>
+          <li><b>basis</b>：证 P₁…P<sub>b</sub> 为真</li>
+          <li><b>hypothesis</b>：假设 P₁…P<sub>k</sub> 全真（k ≥ b）</li>
+          <li><b>step</b>：由假设推出 P<sub>k+1</sub> 真</li>
+        </ul>
+      </div>
+      <div class="box t">
+        <b>例 1.5</b> 高 n 二叉树叶子数 ≤ 2<sup>n</sup><br>
+        <span class="sym">L(0)=1；L(k+1) ≤ 2·L(k) ≤ 2·2<sup>k</sup> = 2<sup>k+1</sup> ∎</span>
+      </div>
+      <div class="box t">
+        <b>例 1.6</b> n 条直线分割平面<br>
+        <span class="sym">A(n+1)=A(n)+n+1, A(1)=2</span><br>
+        <span class="sym">⇒ A(n) = n(n+1)/2 + 1</span>
+        <span class="mini">（2,4,7,11,…）</span>
+      </div>
+      <div class="box w">
+        <b>例 1.7</b> √2 无理（反证模板）<br>
+        <span class="sym">√2=n/m 互质 → 2m²=n² → n 偶 → m 偶 → 有公因子 2 ⇒ 矛盾 ∎</span>
+      </div>
+      <div class="box d"><span class="warn">⚠ 归纳 = 证明手段；递归 = 定义/计算手段</span>，别混。</div>
+    </section>
+
+    <section>
+      <h2 class="o">7 · 字符串 Strings</h2>
+      <table>
+        <tr><td class="k">字母表 Σ</td><td>符号有限集，如 {a, b}</td></tr>
+        <tr><td class="k">长度</td><td class="sym">|w| = n；|uv| = |u| + |v|</td></tr>
+        <tr><td class="k">连接</td><td class="sym">w·v</td><td>首尾相接，<span class="warn">不满足交换律</span></td></tr>
+        <tr><td class="k">反转</td><td class="sym">w<sup>R</sup> = a<sub>n</sub>…a₁</td></tr>
+        <tr><td class="k">空串 λ</td><td class="sym">λw = wλ = w；|λ| = 0</td></tr>
+        <tr><td class="k">幂</td><td class="sym">w<sup>n</sup> = ww…w；w<sup>0</sup> = λ</td></tr>
+        <tr><td class="k">子串</td><td><b>连续</b>的字符子序列</td></tr>
+        <tr><td class="k">前缀/后缀</td><td class="sym">w = uv</td><td>u 前缀，v 后缀</td></tr>
+      </table>
+      <div class="box d">
+        <span class="warn">⚠ ∅ ≠ {λ}</span>：|∅| = 0，|{λ}| = 1，|λ| = 0
+      </div>
+    </section>
+
+    <section>
+      <h2 class="g">8 · 语言 Languages（L ⊆ Σ*）</h2>
+      <table>
+        <tr><td class="k">Σ*</td><td>Σ 上<b>所有</b>字符串（含 λ）</td></tr>
+        <tr><td class="k">Σ⁺</td><td class="sym">Σ* − {λ}</td></tr>
+        <tr><td class="k">集合运算</td><td class="sym">∪ ∩ − ；补 L̄ = Σ* − L</td></tr>
+        <tr><td class="k">反转</td><td class="sym">L<sup>R</sup> = {w<sup>R</sup> : w∈L}</td></tr>
+        <tr><td class="k">连接</td><td class="sym">L₁L₂ = {xy : x∈L₁, y∈L₂}</td></tr>
+        <tr><td class="k">幂</td><td class="sym">L<sup>0</sup> = {λ} <span class="warn">（不是 ∅）</span>；L<sup>n</sup> = L…L</td></tr>
+        <tr><td class="k">Kleene *</td><td class="sym">L* = L⁰ ∪ L¹ ∪ L² ∪ …</td></tr>
+        <tr><td class="k">正闭包</td><td class="sym">L⁺ = L¹ ∪ L² ∪ … = L* − {λ}</td></tr>
+      </table>
+      <div class="box w">
+        <b>闭包陷阱</b>：<span class="sym">∅* = {λ}</span>，<span class="sym">∅⁺ = ∅</span>；<br>
+        若 <span class="sym">λ ∈ L</span> 则 <span class="sym">L⁺ = L*</span>
+      </div>
+      <div class="box"><b>典型语言</b> <span class="sym">L = {a<sup>n</sup>b<sup>n</sup> : n ≥ 0}</span>（λ, ab, aabb, …；abb ∉ L）</div>
+    </section>
+
+    <section>
+      <h2 class="b">9 · 文法 Grammars</h2>
+      <div class="box">
+        <b>定义 1.1</b> <span class="sym">G = (V, T, S, P)</span><br>
+        <span class="mini">V 变量(非终结符) ｜ T 终结符 ｜ S∈V 开始符 ｜ P 产生式 x→y</span><br>
+        <span class="sym">x ∈ (V∪T)⁺， y ∈ (V∪T)*</span>
+      </div>
+      <table>
+        <tr><td class="k">一步推导</td><td class="sym">A→β, α=α₁Aα₂, γ=α₁βα₂ ⇒ α ⇒ γ</td></tr>
+        <tr><td class="k">多步</td><td class="sym">α ⇒* γ</td><td>零步或多步</td></tr>
+        <tr><td class="k">L(G)</td><td class="sym">{w ∈ T* : S ⇒* w}</td></tr>
+        <tr><td class="k">推导链</td><td class="sym">S ⇒ w₁ ⇒ … ⇒ w<sub>n</sub> ⇒ w</td></tr>
+        <tr><td class="k">句型</td><td>含变量（如 <span class="sym">aaSbb</span>）</td></tr>
+        <tr><td class="k">句子</td><td>纯终结符（如 <span class="sym">aabb</span>）</td></tr>
+        <tr><td class="k">等价</td><td class="sym">G₁ ≡ G₂ ⟺ L(G₁) = L(G₂)</td></tr>
+      </table>
+      <div class="box t">
+        <b>常见文法套路</b>
+        <table>
+          <tr><td class="k">{a<sup>n</sup>b<sup>n</sup>}</td><td class="sym">S → aSb | λ</td></tr>
+          <tr><td class="k">{a<sup>n</sup>b<sup>n+1</sup>}</td><td class="sym">S → Ab, A → aAb | λ</td></tr>
+          <tr><td class="k">{a<sup>n</sup>b<sup>2n</sup>}</td><td class="sym">S → aSbb | λ</td></tr>
+          <tr><td class="k">n<sub>a</sub>=n<sub>b</sub></td><td class="sym">S → SS | λ | aSb | bSa</td></tr>
+          <tr><td class="k">|w| 为偶</td><td class="sym">S → aA | bA | λ, A → aS | bS</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="r">10 · 乔姆斯基谱系 &amp; 自动机</h2>
+      <table>
+        <tr><th>型</th><th>文法（生成）</th><th>语言类</th><th>自动机（识别）</th></tr>
+        <tr><td class="k">3</td><td>正则文法</td><td>正则</td><td>FA / DFA·NFA</td></tr>
+        <tr><td class="k">2</td><td>CFG</td><td>CFL</td><td>PDA（栈）</td></tr>
+        <tr><td class="k">1</td><td>上下文有关</td><td>CSL</td><td>LBA</td></tr>
+        <tr><td class="k">0</td><td>无限制</td><td>递归可枚举</td><td>图灵机 TM</td></tr>
+      </table>
+      <div class="box"><b>一句话</b>：文法<b>生成</b>语言，自动机<b>识别</b>语言。课程沿谱系自下而上推进。</div>
+    </section>
+
+    <section>
+      <h2 class="r">★ 易错点 TOP 10</h2>
+      <ul>
+        <li><span class="sym">∅ ≠ {λ}</span>；<span class="sym">L⁰ = {λ}</span>（非 ∅）</li>
+        <li><span class="sym">Σ⁺ = Σ* − {λ}</span>，只差一个空串</li>
+        <li>差运算不对称：<span class="sym">A−B ≠ B−A</span></li>
+        <li><span class="sym">A×B ≠ B×A</span>（有序对）</li>
+        <li>path=边不重复；simple path=点不重复（更强）</li>
+        <li>Euler 覆盖边，Hamilton 覆盖<b>点</b></li>
+        <li>O 是上界，Θ 才是同阶</li>
+        <li>归纳（证明）≠ 递归（计算）</li>
+        <li>全函数 vs 偏函数：定义域是否覆盖整个 A</li>
+        <li>子串必须<b>连续</b>；补是相对 <span class="sym">Σ*</span> 而言</li>
+      </ul>
+      <div class="box w">
+        二叉树高 n → 至多 <b>2<sup>n</sup></b> 个叶子（不是 2n）。<br>
+        文法不同 ≠ 语言不同，判等价要看 <span class="sym">L(G)</span>。
+      </div>
+    </section>
+
+  </div>
+  <div class="ft">
+    <span>CSCI3130 · Lecture 1 · Cheat Sheet · Linz Ch.1</span>
+    <span>2 / 2 · 背面</span>
+  </div>
+</div>
+
+</body>
+</html>

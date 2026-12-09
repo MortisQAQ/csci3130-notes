@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSCI3130 Tutorial 8 复习要点</title>
+<link rel="stylesheet" href="../web-assets/katex.min.css">
+<style>
+:root{--ink:#26332e;--muted:#6e7971;--paper:#fbf8ef;--paper2:#f3eee1;--teal:#1c776b;--line:#d9d0be;--accent:#b47b35}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#e7e0d1;font-family:Cambria,'Noto Serif SC','Songti SC','Microsoft YaHei',serif;line-height:1.78}
+.top{position:sticky;top:0;z-index:20;height:54px;background:rgba(251,248,239,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 24px;backdrop-filter:blur(10px)}
+.brand{font-family:Georgia,serif;font-weight:700;letter-spacing:.04em;color:var(--teal);white-space:nowrap;flex-shrink:0;text-decoration:none}
+.nav-links{display:flex;gap:4px;font:12px/1.4 system-ui,sans-serif;overflow-x:auto;scrollbar-width:none;white-space:nowrap;flex:1;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--muted);text-decoration:none;padding:3px 7px;border-radius:4px;flex-shrink:0}
+.nav-links a:hover,.nav-links a.curr{background:#e7f0e8;color:var(--teal);font-weight:600}
+.status{font:12px/1.4 system-ui,sans-serif;color:var(--muted);margin-left:auto;white-space:nowrap;flex-shrink:0}
+.progress{position:absolute;bottom:-2px;left:0;height:2px;background:var(--accent);width:0}
+.layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:270px minmax(0,880px);gap:40px;padding:40px 28px 90px}
+.toc{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 105px);overflow:auto;font:13px/1.55 system-ui,sans-serif;padding-right:6px}
+.toc h2{font-family:Cambria,serif;font-size:18px;color:var(--teal);margin:0 0 14px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 6px;border-left:2px solid transparent;border-radius:0 4px 4px 0}
+.toc a.sub{padding-left:16px;font-size:12px}
+.toc a:hover,.toc a.active{color:var(--teal);font-weight:700;border-left-color:var(--teal);background:rgba(28,119,107,.06)}
+.page{background:var(--paper);padding:52px 68px;box-shadow:0 12px 40px rgba(52,42,26,.12);min-width:0}
+.page h1{font-size:clamp(26px,3.6vw,40px);line-height:1.22;color:#1b5e56;margin:0 0 22px;letter-spacing:-.02em}
+.page h2{border-top:1px solid var(--line);padding-top:26px;margin-top:40px;color:#24695f;font-size:25px;scroll-margin-top:70px}
+.page h3{color:#8c5a27;font-size:19.5px;margin-top:26px;scroll-margin-top:70px}
+.page h4{color:#6d5a3d;font-size:16px;margin-top:20px}
+.page a{color:#187064;overflow-wrap:anywhere}
+.page img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px;margin:10px 0}
+.page hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+.page blockquote{margin:18px 0;padding:12px 20px;border-left:4px solid #9eb8a6;background:#f2f5ed;color:#415247}
+.page table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.94em;display:block;overflow-x:auto}
+.page th{background:#e7f0e8;color:#205e54;white-space:nowrap}
+.page th,.page td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+.page tbody tr:nth-child(even){background:rgba(243,238,225,.45)}
+.page code{background:#eee9dc;border-radius:3px;padding:1px 5px;font-size:.89em;font-family:Consolas,'Cascadia Mono',monospace;overflow-wrap:anywhere}
+.page pre{background:#243530;color:#eef4e8;overflow:auto;padding:16px 18px;border-radius:5px;line-height:1.5;font:13px/1.55 Consolas,'Cascadia Mono',monospace}
+.page pre code{background:none;padding:0;overflow-wrap:normal;word-break:normal}
+.page details{margin:12px 0;padding:10px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.page details summary{cursor:pointer;color:#1b5e56;font-weight:700;padding:2px 0}
+.page details[open] summary{margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.callout{margin:18px 0;padding:13px 18px;border-radius:8px;border-left:4px solid var(--teal);background:#eff7f5;color:#23352f}
+.callout.tip{border-left-color:#1c776b;background:#eff7f5}
+.callout.note{border-left-color:#2b6cb0;background:#eef5fc}
+.callout.warn,.callout.warning{border-left-color:#c97a16;background:#fdf6e7}
+.callout-title{font-weight:700;margin-bottom:5px;font-family:system-ui,-apple-system,'Microsoft YaHei',sans-serif;font-size:14.5px;color:#1b5e56}
+.callout.note .callout-title{color:#1e4e8c}
+.callout.warn .callout-title,.callout.warning .callout-title{color:#9a5808}
+.diagram-card{margin:22px 0;padding:14px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.diagram-tools{display:flex;gap:8px;justify-content:flex-end;font:12px system-ui,sans-serif;margin-bottom:4px}
+.diagram-tools button,.source-toggle{border:1px solid #b9aa91;background:#fffaf0;color:#426058;border-radius:3px;padding:4px 9px;cursor:pointer}
+.diagram-tools button:hover,.source-toggle:hover{background:#e7f0e8}
+.diagram-svg{overflow:auto;text-align:center;padding:10px}
+.diagram-svg svg{max-width:100%;height:auto;transform-origin:top center;transition:transform .12s ease}
+.inline-svg-card svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.source{display:none;margin-top:8px}
+.source pre{margin:0;background:#303a36}
+.source.open{display:block}
+.error{color:#a43d2d;background:#f9e8df;padding:10px;border-left:3px solid #a43d2d;font:13px system-ui,sans-serif}
+.runinfo{font:12px/1.6 system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);margin-top:36px;padding-top:15px}
+@media(max-width:960px){.layout{display:block;padding:18px 10px}.toc{position:relative;top:auto;max-height:220px;margin-bottom:18px;background:var(--paper);padding:16px}.page{padding:28px 20px}.top{padding:0 14px;gap:10px}.brand{font-size:13px}.status{display:none}}
+@media print{body{background:white}.top,.toc,.diagram-tools,.source-toggle,.runinfo{display:none}.layout{display:block;padding:0}.page{box-shadow:none;padding:0}.diagram-card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../课程笔记索引.html">CSCI3130 · TUTORIAL 8</a>
+  <nav class="nav-links" aria-label="课程笔记切换">
+    <a href="../课程笔记索引.html">总目录</a>
+    <a href="../lec1-学习笔记.html">Lec 1</a>
+    <a href="../lec2-学习笔记.html">Lec 2</a>
+    <a href="../lec3-学习笔记.html">Lec 3</a>
+    <a href="../lec4-自学教材.html">Lec 4</a>
+    <a href="../lec5-自学教材.html">Lec 5</a>
+    <a href="../lec6-自学教材.html">Lec 6</a>
+    <a href="../lec7-自学教材.html">Lec 7</a>
+    <a href="../lec8-自学教材.html">Lec 8</a>
+    <a href="../lec9-自学教材.html">Lec 9</a>
+    <a href="../lec10-自学教材.html">Lec 10</a>
+    <a href="../期中CheatSheet.html">期中CS</a>
+    <a href="../Quiz5-CheatSheet.html">Quiz5 CS</a>
+    <a href="../真题/真题精选-Quiz2.html">Quiz2真题</a>
+    <a href="../Homework2/题型总结.html">HW2总结</a>
+    <a href="../Homework4/HW4-Quiz4-Cheat-Sheet.html">HW4 CS</a>
+    <a href="Tutorial 8 - 复习要点.html" class="curr">Tut 8</a>
+    <a href="../PastExam/期末资料与真题清单.html">真题清单</a>
+  </nav>
+  <span class="status" id="status">正在解析正文…</span>
+  <span class="progress" id="progress"></span>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="章节目录"><h2>目录</h2><div id="toc-list">生成中…</div></nav>
+  <main class="page">
+    <article id="content"></article>
+    <div class="runinfo">离线 HTML 笔记：源文件 <code>tutorials/Tutorial 8 - 复习要点.md</code>，正文由本地 Marked 解析，流程图/状态图由本地 Mermaid / Viz.js 渲染，公式由本地 KaTeX 渲染（依赖 <code>web-assets/</code>）。双击 HTML 即可离线阅读与打印。</div>
+  </main>
+</div>
+<script id="source-md" type="application/json">"# Tutorial 8 复习要点（HW4 + Quiz 4）\n\n来源：Blackboard → Tutorials → Tutorial 8 → `Tutorial 8.pptx`（15 页，HE Danyang，2026-11-09）。\n本文件只摘录幻灯片要点；原文见同目录 `Tutorial 8 - slides.txt`。\n\n## 最关键的一页：Quiz 4 结构\n\n- **两题**：Lecture 6 一题 + Lecture 7 一题。\n- 两题都在 Tutorial 8 复习范围内（原文：\"Both questions are within the scope of today's review.\"）。\n- 结合 11/4 公告：主要范围为 Lecture 6–7 PDFs；考试 20 分钟，闭卷，一张双面 A4 手写 cheat sheet。\n\n## 第 1 题（Lecture 6）会考什么\n\n幻灯片给了三类演练，题型基本锁定在这三种：\n\n1. **化简文法**（消 λ / 单位 / 无用），并说出生成的语言。\n2. **转 CNF**，且要求写出中间步骤。\n3. **CYK 判定**：填表，看最终格是否含 S。\n\n### 幻灯片里的例题与答案\n\n**化简例**\n\n```text\nS → aA | B    A → b | λ    B → c    U → u\n```\n\n- 删 `A → λ`，补 `S → a`；\n- 把 `S → B` 换成 `S → c`；\n- 之后 B、U 不可达。\n- 结果：`S → aA | a | c`，`A → b`。\n\n**CNF 例**\n\n```text\nS → aCD    C → b    D → c\n```\n\n- 终结符 a 提出为 `T → a`，长右部拆为 `Y → CD`。\n- 结果：`S → TY`，`T → a`，`Y → CD`，`C → b`，`D → c`。\n\n**CYK 例**：文法 `S → TX`，`X → AB`，`T → c`，`A → a`，`B → b`，判 `cab`。\n\n| 长度 \\\\ 起点 | c | a | b |\n|---|---|---|---|\n| 1 | {T} | {A} | {B} |\n| 2 | ∅ | {X} | — |\n| 3 | {S} | — | — |\n\n- `c | ab` 得到 T 与 X，`S → TX` 使 S 进入最终格。\n- `ca | b` 无贡献，因为 ca 那格为空。\n- 最终格含 S ⇒ `cab` 被生成。\n\n## 第 2 题（Lecture 7）会考什么\n\n1. **判断 DPDA**，并分别说明理由（两小问并列）。\n2. **构造 NPDA** 并画状态转移图（终态接受）。\n\n### 确定性判定：两道对照题\n\n```text\n例 1  δ(p,a,X)={(r,XX)}    δ(p,b,X)={(s,X)}       → 确定\n例 2  δ(p,a,X)={(r,XX)}    δ(p,λ,X)={(s,X)}       → 非确定\n```\n\n- 例 1：下一个符号是 a 就只能走第一条，是 b 就只能走第二条。\n- 例 2：下一个符号是 a 时，两条都能走；λ 边不需要消耗那个 a。\n- 前提：**未列出的转移一律为空**。\n\n### NPDA 构造：`0ⁿ1²ⁿ, n ≥ 1`\n\n```text\n0, Z₀ → XXZ₀        每读一个 0，压两个 X\n0, X  → XXX\n1, X  → λ\n1, X  → λ\nλ, Z₀ → Z₀\n```\n\n- p₀ 数 0、压 2n 个 X；p₁ 每读一个 1 弹一个 X；λ 边进双圈 p_f。\n- `001111` 接受：四个 X 被四个 1 弹完。\n- `00111` 拒绝：还剩一个 X，进终态的 λ 边不满足。\n- **接受要求：到终态且输入读完。**\n\n## 高频丢分点（幻灯片明确点出的）\n\n- 化简：先查“哪些变量能推出纯终结符串”，再查可达性；顺序反了会误删。\n- CNF：长右部里的**终结符**要先提出来，再拆长度；题目要求写中间步骤。\n- CYK：格子里是**变量集合**，不是单个变量；`AB` 与 `BA` 不可互换。\n- DPDA：别只看“同一格有两个结果”，还要查 **λ 边与字符边是否同一 (状态, 栈顶)**。\n- NPDA：`n ≥ 1` 与 `n ≥ 0` 的差别在于是否保留“直接跳过压栈”的边。\n\n## 与现有材料的分工\n\n- 题型模板、HW4 四题完整答案 → `CSCI3130/Homework4/HW4-Quiz4-Cheat-Sheet.md`（手抄底稿）。\n- 概念与交互图 → `CSCI3130/lec6-自学教材.mdx`、`CSCI3130/lec7-自学教材.mdx`。\n"</script>
+<script src="../web-assets/marked.umd.js"></script>
+<script src="../web-assets/viz-global.js"></script>
+<script src="../web-assets/mermaid.min.js"></script>
+<script src="../web-assets/katex.min.js"></script>
+<script>
+(async()=>{
+  const raw = JSON.parse(document.getElementById('source-md').textContent);
+  const status = document.getElementById('status');
+  const sourceStore = [];
+  let n = 0;
+
+  function protect(s){
+    const fence = String.fromCharCode(96).repeat(3);
+    return s.replace(new RegExp('(^|\n)(' + fence + '[\s\S]*?\n' + fence + '|~~~[\s\S]*?\n~~~)', 'g'), (m, pre, block)=>{
+      const k = '@@FENCE'+n+'@@';
+      sourceStore.push(marked.parse(block, {gfm:true, breaks:false}));
+      n++;
+      return pre + k;
+    });
+  }
+
+  function protectSvg(s){
+    return s.replace(/<svg[\s\S]*?<\/svg>/g, (m)=>{
+      const k = '@@SVG'+n+'@@';
+      sourceStore.push('<section class="diagram-card inline-svg-card"><div class="diagram-svg">' + m + '</div></section>');
+      n++;
+      return '\n\n' + k + '\n\n';
+    });
+  }
+
+  function protectInlineCode(s){
+    return s.replace(/`[^`\n]+`/g, (m)=>{
+      const k = '@@CODE'+n+'@@';
+      sourceStore.push(m);
+      n++;
+      return k;
+    });
+  }
+
+  function mathPass(s){
+    s = protect(s);
+    s = protectSvg(s);
+    s = protectInlineCode(s);
+    s = s.replace(/\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$/g, (m, a, b)=>{
+      const k = '@@MATH'+n+'@@';
+      sourceStore.push({math: a || b, display: !!a});
+      n++;
+      return k;
+    });
+    s = s.replace(/@@CODE(\d+)@@/g, (_, i)=>sourceStore[+i]);
+    return s;
+  }
+
+  const prepared = mathPass(raw);
+  let html = marked.parse(prepared, {gfm: true, breaks: false});
+  html = html.replace(/@@MATH(\d+)@@/g, (_, i)=>{
+    const x = sourceStore[+i];
+    try{
+      return katex.renderToString(x.math, {displayMode: x.display, throwOnError: false, trust: false});
+    }catch(e){
+      return '<span class="error">公式错误：'+String(e.message)+'</span>';
+    }
+  });
+  html = html.replace(/(?:<p>)?@@FENCE(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+  html = html.replace(/(?:<p>)?@@SVG(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+
+  const content = document.getElementById('content');
+  content.innerHTML = html;
+
+  // Build TOC and scroll progress IMMEDIATELY before async diagram rendering
+  const headings = [...content.querySelectorAll('h2,h3')];
+  const slug = s => s.trim().toLowerCase().replace(/<[^>]+>/g,'').replace(/\s+/g,'-').replace(/[^\w\u4e00-\u9fff-]/g,'');
+  const seen = {};
+  headings.forEach(h=>{
+    const base = slug(h.textContent) || 'sec';
+    const id = seen[base] != null ? base + '-' + (++seen[base]) : (seen[base] = 0, base);
+    h.id = id;
+  });
+
+  const tocEl = document.getElementById('toc-list');
+  tocEl.innerHTML = headings.map(h=>'<a href="#'+h.id+'" class="'+(h.tagName==='H3'?'sub':'')+'">'+h.textContent+'</a>').join('');
+  const tocLinks = [...tocEl.querySelectorAll('a')];
+  tocLinks.forEach(a=>a.addEventListener('click', e=>{
+    e.preventDefault();
+    const target = document.getElementById(a.getAttribute('href').slice(1));
+    if(target) target.scrollIntoView({behavior:'smooth'});
+  }));
+
+  if('IntersectionObserver' in window && headings.length){
+    const map = new Map(tocLinks.map(a=>[a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver(entries=>{
+      for(const en of entries){
+        if(en.isIntersecting){
+          tocLinks.forEach(x=>x.classList.remove('active'));
+          const a = map.get(en.target.id);
+          if(a) a.classList.add('active');
+        }
+      }
+    }, {rootMargin: '-60px 0px -75% 0px'});
+    headings.forEach(h=>io.observe(h));
+  }
+
+  const prog = document.getElementById('progress');
+  const updateProg = ()=>{
+    const d = document.documentElement;
+    const max = d.scrollHeight - innerHeight;
+    prog.style.width = (max > 0 ? Math.min(100, Math.max(0, scrollY / max * 100)) : 0) + '%';
+  };
+  addEventListener('scroll', updateProg, {passive: true});
+  updateProg();
+
+  let diagrams = 0, mermaids = 0;
+  const inlineSvgs = content.querySelectorAll('.inline-svg-card svg').length;
+  let vizInstance = null;
+  const pres = [...content.querySelectorAll('pre')];
+  for(const pre of pres){
+    const code = pre.querySelector('code');
+    if(!code) continue;
+    const cls = code.className || '';
+    const txt = code.textContent.trim();
+    const isDot = /\blanguage-dot\b|\blanguage-graphviz\b/.test(cls) || (!/\blanguage-mermaid\b/.test(cls) && /^digraph\s|^strict\s+digraph\s|^graph\s+\w+\s*\{/.test(txt));
+    const isMermaid = /\blanguage-mermaid\b/.test(cls) || (!isDot && /^(flowchart|graph|sequenceDiagram|stateDiagram|stateDiagram-v2|erDiagram)\b/.test(txt));
+
+    if(isDot){
+      diagrams++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      card.innerHTML = '<div class="diagram-tools"><button type="button" class="zoom-in">放大</button><button type="button" class="zoom-out">缩小</button><button type="button" class="zoom-reset">重置</button><button type="button" class="source-toggle">查看 DOT 源</button></div><div class="diagram-svg"></div><div class="source"><pre></pre></div>';
+      pre.replaceWith(card);
+      card.querySelector('.source pre').textContent = txt;
+      try{
+        if(!vizInstance) vizInstance = await Viz.instance();
+        const svg = vizInstance.renderSVGElement(txt);
+        card.querySelector('.diagram-svg').append(svg);
+        let scale = 1;
+        const set = ()=>{ svg.style.transform = 'scale('+scale+')'; };
+        card.querySelector('.zoom-in').onclick = ()=>{ scale = Math.min(2, +(scale + .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-out').onclick = ()=>{ scale = Math.max(.5, +(scale - .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-reset').onclick = ()=>{ scale = 1; set(); };
+        card.querySelector('.source-toggle').onclick = ()=>card.querySelector('.source').classList.toggle('open');
+      }catch(e){
+        card.querySelector('.diagram-svg').innerHTML = '<div class="error">DOT 渲染失败：'+String(e.message)+'</div>';
+      }
+    } else if(isMermaid){
+      mermaids++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      const host = document.createElement('div');
+      host.className = 'mermaid diagram-svg';
+      host.textContent = txt;
+      card.append(host);
+      pre.replaceWith(card);
+    }
+  }
+
+  mermaid.initialize({startOnLoad: false, securityLevel: 'loose', theme: 'neutral'});
+  let mIdx = 0;
+  for(const host of content.querySelectorAll('.mermaid')){
+    try{
+      const id = 'mermaid-' + (++mIdx);
+      const r = await mermaid.render(id, host.textContent);
+      host.innerHTML = r.svg;
+    }catch(e){
+      host.innerHTML = '<div class="error">Mermaid 渲染失败：'+String(e.message)+'</div>';
+    }
+  }
+
+  const parts = ['Marked ✓'];
+  if(diagrams) parts.push(diagrams + ' DOT');
+  if(mermaids) parts.push(mermaids + ' Mermaid');
+  if(inlineSvgs) parts.push(inlineSvgs + ' SVG');
+  parts.push('本地离线');
+  status.textContent = parts.join(' · ');
+  updateProg();
+})();
+</script>
+</body>
+</html>

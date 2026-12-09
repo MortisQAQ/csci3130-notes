@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CSCI3130 Lecture 8 专题：从空白答题纸到满分证明，4 类题分步解题教程</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-2: #f4f3ee;
+    --ink: #1c1917;
+    --muted: #57534e;
+    --border: #e7e5e4;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --ok: #047857;
+    --ok-soft: #ecfdf5;
+    --bad: #b91c1c;
+    --bad-soft: #fef2f2;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --orange: #ea580c;
+    --orange-soft: #fff7ed;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --serif: "Cambria", "Noto Serif SC", Georgia, serif;
+    --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.75;
+    font-size: 16px;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 860px);
+    gap: 32px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 24px 80px;
+  }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; padding: 18px 16px 64px; }
+    .toc { position: static !important; max-height: none !important; margin-bottom: 12px; }
+  }
+  .toc {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 13.5px;
+  }
+  .toc-title {
+    font-weight: 700;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .toc a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 5px 8px;
+    border-radius: 6px;
+    line-height: 1.4;
+  }
+  .toc a:hover { background: var(--surface-2); color: var(--ink); }
+  .toc .nav-links {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .toc .nav-links a { color: var(--accent); font-weight: 600; }
+
+  main { min-width: 0; }
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-bottom: 24px;
+  }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  h1 { margin: 0 0 8px; font-size: 27px; line-height: 1.3; }
+  .subtitle { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
+  .meta-box {
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: #3f3f46;
+  }
+  h2 {
+    margin: 38px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+    font-size: 21px;
+    line-height: 1.35;
+  }
+  h3 { margin: 22px 0 10px; font-size: 17px; color: #1e293b; }
+  p { margin: 10px 0; }
+  ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+  li { margin: 5px 0; }
+  code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    background: var(--surface-2);
+    padding: 1px 6px;
+    border-radius: 5px;
+    color: #1e293b;
+  }
+
+  .callout {
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 16px 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .callout-title { font-weight: 700; margin-bottom: 6px; font-size: 14.5px; }
+  .callout.info { background: var(--accent-soft); border-color: #bfdbfe; }
+  .callout.info .callout-title { color: var(--accent); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    background: var(--surface);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    font-size: 14.5px;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--surface-2); font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+
+  .viz {
+    background: var(--surface);
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin: 18px 0;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .viz-head {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    padding: 11px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .viz-title { font-weight: 700; font-size: 14.5px; color: #0f172a; }
+  .viz-hint { font-size: 12.5px; color: var(--muted); }
+  .viz-body { padding: 16px; }
+  .btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all .12s;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.orange { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .card h4 { margin: 0 0 6px; font-size: 15px; }
+  .card svg, .svg-box svg { width: 100%; height: auto; display: block; }
+  .svg-box {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #fcfcfd;
+    padding: 10px 12px;
+  }
+
+  .proof-sheet {
+    margin-top: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #ffffff;
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+  .proof-line {
+    padding: 5px 8px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+    border-left: 3px solid #cbd5e1;
+    background: #f8fafc;
+  }
+  .proof-line.new {
+    border-left-color: var(--orange);
+    background: var(--orange-soft);
+  }
+  .coach-note {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-top: 10px;
+    font-size: 14px;
+    color: #78350f;
+  }
+  .tester-box {
+    margin-top: 14px;
+    border-top: 1px dashed var(--border);
+    padding-top: 12px;
+  }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .p-ok { background: var(--ok-soft); color: var(--ok); }
+  .p-bad { background: var(--bad-soft); color: var(--bad); }
+
+  .quiz-q {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .quiz-opts { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .qbtn {
+    text-align: left;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 7px;
+    padding: 7px 11px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .qbtn:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .qbtn.right { background: var(--ok-soft); border-color: #10b981; color: #065f46; font-weight: 600; }
+  .qbtn.wrong { background: var(--bad-soft); border-color: #ef4444; color: #991b1b; }
+  .qfb { margin-top: 8px; font-size: 13.5px; padding: 8px 10px; border-radius: 6px; display: none; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-title">Lec 8 答题分步教程</div>
+    <a href="#s1">第 1 步：5 步总路线与审题表</a>
+    <a href="#s2">第 2 步：选套路（4 大解题引擎）</a>
+    <a href="#s3">第 3 步：4 块防扣分“得分积木”</a>
+    <a href="#s4">第 4 步：从白纸到满分（4 题步进）</a>
+    <a href="#s5">第 5 步：捉 Bug 自测与急救表</a>
+    <div class="nav-links">
+      <a href="lec8-自学教材.html">← 回 Lec 8 自学教材</a>
+      <a href="lec9-画图灵机分步教程.html">→ 去 Lec 9 画图灵机分步教程</a>
+      <a href="Quiz5-CheatSheet.html">📄 打开 Quiz 5 双面 Cheat Sheet</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <div class="badge-row">
+        <span class="badge">CSCI3130 · Lecture 8 答题方法论</span>
+        <span class="badge warn">Quiz 5 必考题型拆解</span>
+        <span class="badge ok">泵引理 · Regular Closure · 依赖图</span>
+      </div>
+      <h1>拿到一道 Lecture 8 考题，怎么从空白答题纸写到满分？</h1>
+      <p class="subtitle">Lecture 8 在 Quiz / HW 里只考 4 类题：<strong>证明非 CFL</strong>、<strong>证明非 Linear</strong>、<strong>用 Regular Closure 证是/非 CFL</strong>、以及<strong>判定文法是否为空/无穷</strong>。只要按“看关键词 → 选串/拆集合 → 套标准英文骨架 → 检查特例”4 步走，每题都是稳拿满分的机械流程。</p>
+      <div class="meta-box">
+        核心口诀：<strong>泵引理怕“漏 Case 和符号撞车”，Closure 怕“只画图不写双向相等”，判无穷怕“没先化简就急着画依赖图”</strong>。
+      </div>
+    </div>
+
+    <!-- SECTION 1 -->
+    <section id="s1">
+      <h2>1. 第 1 步：10 秒审题总路线 &amp; 题型速判表</h2>
+      <div class="svg-box" style="margin-bottom:14px;">
+        <svg viewBox="0 0 760 88" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="p8-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+            </marker>
+          </defs>
+          <rect x="6" y="14" width="132" height="58" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/>
+          <text x="72" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">① 扫题面关键词</text>
+          <text x="72" y="51" text-anchor="middle" font-size="10.5" fill="#334155">not CFL / not Linear</text>
+          <text x="72" y="64" text-anchor="middle" font-size="10" fill="#64748b">closure / infinite</text>
+
+          <line x1="138" y1="43" x2="156" y2="43" stroke="#475569" stroke-width="1.5" marker-end="url(#p8-arr)"/>
+
+          <rect x="160" y="14" width="136" height="58" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.4"/>
+          <text x="228" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">② 4 选 1 定套路</text>
+          <text x="228" y="51" text-anchor="middle" font-size="10.5" fill="#334155">PL I / PL II</text>
+          <text x="228" y="64" text-anchor="middle" font-size="10" fill="#64748b">Closure / 依赖图</text>
+
+          <line x1="296" y1="43" x2="314" y2="43" stroke="#475569" stroke-width="1.5" marker-end="url(#p8-arr)"/>
+
+          <rect x="318" y="14" width="136" height="58" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+          <text x="386" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">③ 抄标准骨架</text>
+          <text x="386" y="51" text-anchor="middle" font-size="10.5" fill="#334155">选串 w / 拆 L₁∩R</text>
+          <text x="386" y="64" text-anchor="middle" font-size="10" fill="#64748b">先查 m 有无撞名</text>
+
+          <line x1="454" y1="43" x2="472" y2="43" stroke="#475569" stroke-width="1.5" marker-end="url(#p8-arr)"/>
+
+          <rect x="476" y="14" width="132" height="58" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.4"/>
+          <text x="542" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">④ 补算式 / 写双证</text>
+          <text x="542" y="51" text-anchor="middle" font-size="10.5" fill="#334155">i=2 / i=0 / i=n+1</text>
+          <text x="542" y="64" text-anchor="middle" font-size="10" fill="#64748b">⊆ 与 ⊇ / 先化简再画图</text>
+
+          <line x1="608" y1="43" x2="626" y2="43" stroke="#475569" stroke-width="1.5" marker-end="url(#p8-arr)"/>
+
+          <rect x="630" y="14" width="124" height="58" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.4"/>
+          <text x="692" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">⑤ 3 项考场排雷</text>
+          <text x="692" y="51" text-anchor="middle" font-size="10.5" fill="#334155">混合字符 · 空串</text>
+          <text x="692" y="64" text-anchor="middle" font-size="10" fill="#64748b">单位/λ/无用先清</text>
+        </svg>
+      </div>
+
+      <table>
+        <thead><tr><th style="width:28%">题面出现这些词</th><th style="width:24%">立刻锁定的工具</th><th style="width:48%">阅卷老师必看的得分点</th></tr></thead>
+        <tbody>
+          <tr><td><code>Prove L is NOT context-free</code>（默认直接法）</td><td><strong>套路 A · CFL PL I</strong></td><td>明确写 <code>|vxy| ≤ p</code> 和 <code>|vy| ≥ 1</code>；用先“混合字符”后“纯段”覆盖<strong>所有合法位置</strong>；对平方/阶乘/素数选对 <code>i</code>。</td></tr>
+          <tr><td><code>Prove L is NOT linear</code></td><td><strong>套路 B · Linear PL II</strong></td><td>必须写 <strong><code>|uvyz| ≤ m</code></strong>（锁在两端，别写成 <code>|vxy|</code>！）；经典三明治选串 <code>aᵐ b²ᵐ aᵐ</code>。</td></tr>
+          <tr><td><code>Use closure under intersection with regular...</code> / <code>n ≡ 1 (mod 3)</code> / <code>n ≠ 100</code></td><td><strong>套路 C · Regular Closure</strong></td><td>① 写清基础 CFL <code>L₁</code>（附 CFG）和正则 <code>R</code>（附 RE 或 DFA）；② 必须证明 <strong><code>L₁ ∩ R = K</code>（<code>⊆</code> 和 <code>⊇</code> 两方向）</strong>！</td></tr>
+          <tr><td><code>Decide if L(G) is empty / infinite</code></td><td><strong>套路 D · 化简 + 依赖图</strong></td><td>判空看<strong>生成变量集</strong> <code>S ∈ G</code>；判无穷必须先写<strong>消无用 → 消单位与 λ</strong>，再画变量依赖图找有向环。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="s2">
+      <h2>2. 第 2 步：选定 4 大解题引擎之一</h2>
+      <p>点击下面 4 个按钮，看清每一类题在草稿纸上怎么起手：</p>
+      <div class="viz">
+        <div class="viz-head">
+          <span class="viz-title">Lecture 8 四大解题引擎</span>
+          <span class="viz-hint">看清触发条件 + 选串/拆集合公式</span>
+        </div>
+        <div class="viz-body">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="pat-btns"></div>
+          <div id="pat-view" style="background:var(--surface-2);border-radius:9px;padding:13px 15px;font-size:14.5px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="s3">
+      <h2>3. 第 3 步：4 块考场防扣分“得分积木”</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h4>积木 ①：为什么每段长度都要选 <code>≥ p</code>？</h4>
+          <p style="font-size:13.5px;color:var(--muted);margin:0 0 6px;">把远端配对段用长度 <code>p</code> 的整段隔开，宽度 <code>|vxy| ≤ p</code> 的窗口就永远够不着两端。</p>
+          <svg viewBox="0 0 280 96" xmlns="http://www.w3.org/2000/svg">
+            <rect x="14" y="28" width="80" height="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.3"/>
+            <rect x="94" y="28" width="80" height="26" fill="#ecfdf5" stroke="#047857" stroke-width="1.3"/>
+            <rect x="174" y="28" width="80" height="26" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+            <text x="54" y="45" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="700" fill="#1e3a8a">aᵖ (长 p)</text>
+            <text x="134" y="45" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="700" fill="#065f46">bᵖ (长 p)</text>
+            <text x="214" y="45" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="700" fill="#92400e">cᵖ (长 p)</text>
+            <rect x="64" y="22" width="74" height="38" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="4,2" rx="4"/>
+            <text x="101" y="75" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">红框 |vxy| ≤ p 至多跨两段</text>
+            <text x="140" y="90" text-anchor="middle" font-size="10.5" fill="#475569">绝不可能同时碰到 a 与 c（或 vv 里的两段 a）！</text>
+          </svg>
+        </div>
+
+        <div class="card">
+          <h4>积木 ②：击杀指数 <code>i</code> 怎么秒选？</h4>
+          <p style="font-size:13.5px;color:var(--muted);margin:0 0 6px;">90% 的情况用 <code>i=2</code>；一碰到不等式边界或乘积，立刻切换 <code>i=0</code> 或 <code>i=n+1</code>。</p>
+          <svg viewBox="0 0 280 96" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="8" width="264" height="24" rx="5" fill="#eff6ff" stroke="#bfdbfe"/>
+            <text x="16" y="24" font-size="11.5" font-weight="700" fill="#1e3a8a">i = 2 ：等量 / 阶乘 / 乱序（最通用）</text>
+            <rect x="8" y="37" width="264" height="24" rx="5" fill="#fff7ed" stroke="#fed7aa"/>
+            <text x="16" y="53" font-size="11.5" font-weight="700" fill="#c2410c">i = 0 ：aⁿbⁿ²、n≤j²、k=jn 跨段，Quiz(d) 仅 c</text>
+            <rect x="8" y="66" width="264" height="24" rx="5" fill="#fef2f2" stroke="#fecaca"/>
+            <text x="16" y="82" font-size="11.5" font-weight="700" fill="#b91c1c">i = n+1 ：素数 {aⁿ} ⇒ 指数变 n(1+k+l) 合数</text>
+          </svg>
+        </div>
+
+        <div class="card">
+          <h4>积木 ③：<code>NPDA × DFA</code> 乘积自动机边怎么写？</h4>
+          <p style="font-size:13.5px;color:var(--muted);margin:0 0 6px;">若考题要你写 Regular Closure 证明原理，记住 <strong>λ-边让 DFA 原地不动</strong>！</p>
+          <svg viewBox="0 0 280 96" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="m8p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#334155"/></marker></defs>
+            <line x1="68" y1="26" x2="188" y2="26" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#m8p)"/>
+            <text x="128" y="19" text-anchor="middle" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="#1d4ed8">a, b → c (同步走)</text>
+            <line x1="68" y1="68" x2="188" y2="68" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#m8p)"/>
+            <text x="128" y="61" text-anchor="middle" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="#b91c1c">λ, b → c (p 不动!)</text>
+            <rect x="14" y="12" width="54" height="26" rx="13" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/>
+            <text x="41" y="29" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="700">(q, p)</text>
+            <rect x="194" y="12" width="66" height="26" rx="13" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/>
+            <text x="227" y="29" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="700">(q', p')</text>
+            <rect x="14" y="54" width="54" height="26" rx="13" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.4"/>
+            <text x="41" y="71" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="700">(q, p)</text>
+            <rect x="194" y="54" width="66" height="26" rx="13" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.4"/>
+            <text x="227" y="71" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="700">(q', p)</text>
+          </svg>
+        </div>
+
+        <div class="card">
+          <h4>积木 ④：判无穷 4 步过滤链（顺序不可乱）</h4>
+          <p style="font-size:13.5px;color:var(--muted);margin:0 0 6px;">直接对原产生式画依赖图是常见大坑！必须先过滤掉假环：</p>
+          <svg viewBox="0 0 280 96" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="m8f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#334155"/></marker></defs>
+            <rect x="6" y="20" width="62" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.3"/>
+            <text x="37" y="39" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e3a8a">① 消无用</text>
+            <text x="37" y="55" text-anchor="middle" font-size="9" fill="#475569">先生成→后可达</text>
+            <line x1="68" y1="43" x2="78" y2="43" stroke="#334155" stroke-width="1.3" marker-end="url(#m8f)"/>
+
+            <rect x="81" y="20" width="62" height="46" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.3"/>
+            <text x="112" y="39" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400e">② 消单位/λ</text>
+            <text x="112" y="55" text-anchor="middle" font-size="9" fill="#475569">防 A→B→A 空转</text>
+            <line x1="143" y1="43" x2="153" y2="43" stroke="#334155" stroke-width="1.3" marker-end="url(#m8f)"/>
+
+            <rect x="156" y="20" width="56" height="46" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="1.3"/>
+            <text x="184" y="39" text-anchor="middle" font-size="10.5" font-weight="700" fill="#065f46">③ 依赖图</text>
+            <text x="184" y="55" text-anchor="middle" font-size="9" fill="#475569">A→…B… 连边</text>
+            <line x1="212" y1="43" x2="222" y2="43" stroke="#334155" stroke-width="1.3" marker-end="url(#m8f)"/>
+
+            <rect x="225" y="20" width="50" height="46" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.3"/>
+            <text x="250" y="39" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">④ 找环</text>
+            <text x="250" y="55" text-anchor="middle" font-size="9" fill="#475569">有环⇔无穷</text>
+            <text x="140" y="84" text-anchor="middle" font-size="10" fill="#b91c1c">化简后绕环 1 圈串长必严格变长，不会假无穷</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="s4">
+      <h2>4. 第 4 步：从空白答题纸到满分答案（4 题逐笔步进工坊）</h2>
+      <p>挑下面 4 道核心大题（覆盖 <strong>HW5 Q1 泵引理 · Ex 8.4 的 <code>i=0</code> 难题 · HW5 Q4 Regular Closure · P177 依赖图判无穷</strong>）。点<strong>“下一写题步”</strong>看答案是怎么一行行长出来的，再用下方专属的<strong>互动排雷检验台</strong>逐一验算！</p>
+
+      <div class="viz" id="w-builder">
+        <div class="viz-head">
+          <span class="viz-title">交互工坊：Lecture 8 满分答题步进器（4 大经典考题）</span>
+          <span class="viz-hint">🟠 橙框 = 本步新增内容与图形 · 下面含独立排雷检验台</span>
+        </div>
+        <div class="viz-body">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;" id="pr-tabs"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;">
+            <span style="font-size:13px;font-weight:700;color:var(--muted);">写题进度：</span>
+            <span id="pr-stage-btns" style="display:flex;flex-wrap:wrap;gap:5px;"></span>
+          </div>
+          <div class="svg-box" id="pr-svg"></div>
+          <div class="proof-sheet" id="pr-proof"></div>
+          <div class="coach-note" id="pr-coach"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:8px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;">
+            <button class="btn" id="pr-prev" onclick="movePrStage(-1)">← 上一写题步</button>
+            <button class="btn orange" id="pr-next" onclick="movePrStage(1)">下一写题步 →</button>
+            <span style="font-size:12.5px;color:var(--muted);margin-left:auto;" id="pr-step-lbl"></span>
+          </div>
+
+          <div class="tester-box">
+            <div id="pr-verify-ui"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="s5">
+      <h2>5. 第 5 步：考场捉 Bug 自测 &amp; 6 大高频丢分急救表</h2>
+      <div id="quiz-host"></div>
+
+      <h3>🚨 Lecture 8 考场 6 大高频扣分雷区急救表</h3>
+      <table>
+        <thead><tr><th style="width:32%">容易写错的地方</th><th style="width:34%">为什么会被扣分</th><th style="width:34%">满分改法</th></tr></thead>
+        <tbody>
+          <tr><td>HW5 Q1 直接写 <code>w = aᵐbᵐcᵐdᵐ</code></td><td>题面已经用 <code>m</code> 表示 <code>b, d</code> 的指数，变量撞车！</td><td>明确写“Let <code>p</code> be the pumping length”并取 <code>w = aᵖbᵖcᵖdᵖ</code></td></tr>
+          <tr><td>证 <code>L={vv}</code> 选串 <code>aᵐbaᵐb</code></td><td>中间的 <code>b</code> 只有 1 个，对手把 <code>vxy</code> 放中间可绕开</td><td>四段长度都必须 <code>≥ m</code>：选 <strong><code>w = aᵐbᵐaᵐbᵐ</code></strong></td></tr>
+          <tr><td>泵引理只写了一个特例分解</td><td>题面要求覆盖所有合法分解，漏了混合字符或单侧泵</td><td>先用 <code>i=2</code> 统杀“<code>v/y</code> 含混合字符”，再穷举所有纯段位置</td></tr>
+          <tr><td>素数 <code>{aⁿ}</code> 照抄 P133 写成 <code>n(k+l)</code></td><td>若 <code>k+l=1</code> 时 <code>n·1=n</code> 仍是素数，漏洞！</td><td>务必写取 <strong><code>i = n + 1</code> ⇒ <code>w_{n+1} = a^{n(1+k+l)}</code></strong>（必合数）</td></tr>
+          <tr><td>HW5 Q4 只写出 <code>L₁</code> 和 <code>R</code> 就收笔</td><td>题面明确要求“justify why their intersection is exactly K”</td><td>补两行双向集合证明：<code>L₁∩R ⊆ K</code> 且 <code>K ⊆ L₁∩R</code></td></tr>
+          <tr><td>判无穷没写化简就直接画图</td><td>单位环 <code>A→B, B→A</code> 或不可达环会错判成无穷</td><td>先列<strong>生成集/可达集</strong>，再声明<strong>无单位与 λ-产生式</strong>后画图</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<script>
+// ==================== SECTION 2: 4 PATTERNS ====================
+const PATTERNS = [
+  {
+    name: '套路 A · CFL 泵引理（PL I）',
+    cue: 'Prove L is NOT context-free（未提 Closure 时默认首选）',
+    formula: 'w = uvxyz，满足 |vxy| ≤ p 且 |vy| ≥ 1，∀i ≥ 0: uvⁱxyⁱz ∈ L',
+    steps: [
+      '1. 查符号冲突：若题面用了 m（如 HW5 Q1），立刻把泵常数改叫 p！',
+      '2. 选“刁钻串”w：多段匹配让每段 ≥ p（aᵖbᵖcᵖdᵖ / aᵐbᵐaᵐbᵐ）；平方类塞进 w（aᵐbᵐ² / aᵐbᵐc^{m²}）；nₐ<n_b<n_c 把 aᵐ 夹在 b^{m+1} 和 c^{m+2} 中间！',
+      '3. 两刀覆全 Case：第一刀“v 或 y 含 ≥2 种字符”⇒ i=2 乱序秒杀；第二刀“v, y 各至多含 1 种字符”⇒ 按 |vxy| ≤ p 穷举窗口所在位置。',
+      '4. 选对 i：常规选 i=2；aⁿbⁿ² / n≤j² / k=jn 跨段最难情况用 i=0；素数用 i=n+1。'
+    ]
+  },
+  {
+    name: '套路 B · 线性泵引理（PL II）',
+    cue: 'Prove L is NOT a linear language（或既要证是 CFL 又要证非 Linear）',
+    formula: 'w = uvxyz，核心区别：|uvyz| ≤ m（锁在串最左与最右两端！）',
+    steps: [
+      '1. 提醒：看到文法含 S → SS 只能说“该文法不是线性文法”，绝不能说语言非 Linear，必须用 PL II！',
+      '2. 经典“三明治”选串：把干扰段放中间、目标段放两端（如 Ex 8.6 {nₐ=n_b} 选 w = aᵐ b²ᵐ aᵐ）。',
+      '3. 由 |uvyz| ≤ m 直接锁死：uv 只能落在左 aᵐ 内，yz 只能落在右 aᵐ 内 ⇒ vy 绝不含任何 b！',
+      '4. 取 i = 2：a 数量严格增加而 b 不变 ⇒ 矛盾！'
+    ]
+  },
+  {
+    name: '套路 C · Regular Closure（CFL ∩ Reg）',
+    cue: '① 带模数/排除有限个串要证“是 CFL” ② 乱序语言要证“非 CFL”',
+    formula: '若 L₁ 是 CFL 且 R 是正则语言 ⇒ L₁ ∩ R 必为 CFL（NPDA × DFA）',
+    steps: [
+      '• 正向证是 CFL（HW5 Q4 / P167）：拆成 L₁（如 {aⁿbⁿ}，写 CFG）∩ R（如 L(a(aaa)*b*)，画 DFA），再双向证明 L₁∩R ⊆ K 且 K ⊆ L₁∩R！',
+      '• 反向秒杀非 CFL（P171 {nₐ=n_b=n_c}）：反设 L 是 CFL ⇒ 它与正则 R=L(a*b*c*) 的交 {aⁿbⁿcⁿ} 也必是 CFL ⇒ 与 Ex 8.1 矛盾！',
+      '• 若考“怎么构造乘积自动机”：状态 (q,p)，初态 (q₀,p₀)，终态 F₁×F₂，重点写清 λ-边让 DFA 状态 p 保持不动！'
+    ]
+  },
+  {
+    name: '套路 D · 判定算法 & 变量依赖图',
+    cue: 'Decide Membership / Emptiness / Infiniteness of CFG G',
+    formula: 'Membership: CYK O(|w|³) ｜ Emptiness: S∈G? ｜ Infiniteness: 化简→依赖图找环',
+    steps: [
+      '• 判空 L(G)=∅：按 Lec 6 求能导出纯终结符串的生成集 G；S ∉ G ⇔ 空。',
+      '• 判无穷 |L(G)|=∞ 四步缺一不可：① 先生成、后可达消去无用符号；② 消除单位产生式与 λ-产生式；③ 若 A→…B… 则画边 A→B；④ 图中有环 ⇔ 无穷！'
+    ]
+  }
+];
+let curPat = 0;
+function renderPat(i) {
+  curPat = i;
+  document.getElementById('pat-btns').innerHTML = PATTERNS.map((p, idx) =>
+    `<button class="btn ${idx===curPat?'on':''}" onclick="renderPat(${idx})">${p.name}</button>`
+  ).join('');
+  const p = PATTERNS[curPat];
+  document.getElementById('pat-view').innerHTML = `
+    <div style="margin-bottom:6px;"><strong>何时使用：</strong>${p.cue}</div>
+    <div style="margin-bottom:8px;color:#1d4ed8;"><strong>核心公式：</strong><code>${p.formula}</code></div>
+    <div><strong>考场 4 步推演：</strong><ol style="margin:4px 0 0;padding-left:20px;">${p.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
+  `;
+}
+
+// ==================== SECTION 4: 4 STEP-BY-STEP PROBLEMS ====================
+let curProb = 0, curStage = 0;
+// Verifier sub-states
+let vWinIdx = 1, vQuadIdx = 3, vStrIdx = 0, vTrapIdx = 0;
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+const PROBLEMS = [
+  {
+    name: '实战 1（套路 A · HW5 Q1）：aⁿbᵐcⁿdᵐ 非 CFL',
+    lines: [
+      '① Assume for contradiction that <code>L = {aⁿbᵐcⁿdᵐ | n, m ≥ 0}</code> is context-free. Since <code>L</code> is infinite, by the Pumping Lemma there exists a pumping length <b><code>p ≥ 1</code></b>.（⚠️ 改叫 <code>p</code> 防与题面 <code>m</code> 撞车）',
+      '② Choose <b><code>w = aᵖbᵖcᵖdᵖ ∈ L</code></b> (<code>|w| = 4p ≥ p</code>). Write <code>w = uvxyz</code> with <code>|vxy| ≤ p</code> and <code>|vy| ≥ 1</code>. Since <code>|vxy| ≤ p</code> and each block has length <code>p</code>, <code>vxy</code> can cover at most two adjacent blocks (7 locations total; it can never touch both <code>a</code> and <code>c</code>, nor both <code>b</code> and <code>d</code>).',
+      '③ <b>Case 1 (<code>vxy</code> lies within a single block):</b> Suppose <code>vxy</code> is wholly within <code>aᵖ</code>. Then <code>vy = aᵏ</code> with <code>1 ≤ k ≤ p</code>. Taking <code>i = 2</code> gives <code>uv²xy²z = a^{p+k}bᵖcᵖdᵖ</code>. Since <code>k ≥ 1</code>, <code>p + k &gt; p</code>, so <code>#a ≠ #c ⇒ uv²xy²z ∉ L</code>. Symmetrically, if <code>vxy</code> lies wholly within <code>bᵖ</code>, <code>cᵖ</code>, or <code>dᵖ</code>, we obtain <code>aᵖb^{p+k}cᵖdᵖ</code>, <code>aᵖbᵖc^{p+k}dᵖ</code>, or <code>aᵖbᵖcᵖd^{p+k}</code> with <code>p + k &gt; p ⇒ ∉ L</code>.',
+      '④ <b>Case 2a (<code>vxy</code> overlaps two adjacent blocks, e.g. <code>aᵖbᵖ</code>, and each of <code>v, y</code> has at most 1 symbol type):</b> Then <code>v = a^{k₁}</code> and <code>y = b^{k₂}</code> with <code>k₁, k₂ ≥ 0</code> and <code>1 ≤ k₁ + k₂ ≤ p</code>. Taking <code>i = 2</code> yields <code>uv²xy²z = a^{p+k₁}b^{p+k₂}cᵖdᵖ</code>. Since <code>k₁ + k₂ ≥ 1</code>, either <code>k₁ ≥ 1</code> (so <code>p + k₁ &gt; p</code>, <code>#a ≠ #c</code>) or <code>k₂ ≥ 1</code> (so <code>p + k₂ &gt; p</code>, <code>#b ≠ #d</code>) ⇒ <code>∉ L</code>.',
+      '⑤ <b>Case 2b (<code>vxy</code> overlaps <code>aᵖbᵖ</code> and <code>v</code> or <code>y</code> mixes <code>a</code> and <code>b</code>):</b> Without loss of generality let <code>v = aʳbˢ</code> with <code>r, s ≥ 1</code>. Taking <code>i = 2</code> gives <code>v² = aʳbˢaʳbˢ</code>, which places <code>b</code> before <code>a</code> (violating <code>a*b*c*d*</code>) ⇒ <code>uv²xy²z ∉ L</code>.',
+      '⑥ <b>Symmetry &amp; Conclusion:</b> If <code>vxy</code> overlaps <code>bᵖcᵖ</code> (giving <code>aᵖb^{p+k₁}c^{p+k₂}dᵖ</code> or mixed <code>cb</code>) or <code>cᵖdᵖ</code> (giving <code>aᵖbᵖc^{p+k₁}d^{p+k₂}</code> or mixed <code>dc</code>), the exact same inequality (<code>k₁+k₂ ≥ 1 ⇒ p+k₁ &gt; p</code> or <code>p+k₂ &gt; p</code>) or out-of-order contradiction holds. All 7 locations fail ⇒ <code>L</code> is not context-free. ∎'
+    ],
+    stages: [
+      { title: '① 防重名改 p', show: 1, coach: '<strong>第 1 步：</strong>先写反证假设。扫一眼题面发现字母 <code>m</code> 已经被用来表示 <code>bᵐdᵐ</code> 的指数，立刻把泵常数改叫 <strong><code>p ≥ 1</code></strong>。' },
+      { title: '② 造串 & 划 7 位', show: 2, coach: '<strong>第 2 步：</strong>选串 <code>w = aᵖbᵖcᵖdᵖ</code> 并写分解条件 <code>|vxy| ≤ p, |vy| ≥ 1</code>。立刻说明几何结论：因为每段长 <code>p</code>，红框至多跨相邻两段，绝不同时碰到 <code>(a,c)</code> 或 <code>(b,d)</code>。' },
+      { title: '③ 单段代数式 vy=aᵏ', show: 3, coach: '<strong>第 3 步（对标讲义 P52–60 写法）：</strong>不要只用文字说“数量变了”，要设 <strong><code>vy = aᵏ (1 ≤ k ≤ p)</code></strong>，写出 <code>uv²xy²z = a^{p+k}bᵖcᵖdᵖ</code>，由 <code>k ≥ 1 ⇒ p+k &gt; p</code> 得 <code>#a ≠ #c</code>，再一句 <em>By symmetry</em> 扫完另外 3 个单段！' },
+      { title: '④ 跨段纯字符 k₁, k₂', show: 4, coach: '<strong>第 4 步（对标讲义 P62–63 写法）：</strong>以跨 <code>aᵖbᵖ</code> 为代表，设 <strong><code>v = a^{k₁}, y = b^{k₂}</code></strong>，用 <code>k₁, k₂ ≥ 0</code> 且 <code>1 ≤ k₁ + k₂ ≤ p</code>（天然包含某一边为空串的情况！），写出 <code>a^{p+k₁}b^{p+k₂}cᵖdᵖ</code> 再用不等式击杀！' },
+      { title: '⑤ 跨段混合设 aʳbˢ', show: 5, coach: '<strong>第 5 步：</strong>补齐跨段混杂字母的子情况：设 <code>v = aʳbˢ (r, s ≥ 1)</code>，写出 <code>v² = aʳbˢaʳbˢ</code> 直接破坏 <code>a*b*c*d*</code> 顺序！' },
+      { title: '⑥ 对称收尾与总结', show: 6, coach: '<strong>第 6 步：</strong>用对称性把跨 <code>bᵖcᵖ</code> 和跨 <code>cᵖdᵖ</code>（写明具体抽泵串形式）一口气收掉。点下面 7 个位置按钮对照看每一个具体代数式！' }
+    ],
+    renderSvg(stageIdx) {
+      const wins = [
+        { x: 54, w: 92, lbl: '全在 aᵖ: vy=aᵏ' },
+        { x: 146, w: 96, lbl: '跨 aᵖbᵖ: v=a^{k₁},y=b^{k₂}' },
+        { x: 204, w: 92, lbl: '全在 bᵖ: vy=bᵏ' },
+        { x: 296, w: 96, lbl: '跨 bᵖcᵖ: v=b^{k₁},y=c^{k₂}' },
+        { x: 354, w: 92, lbl: '全在 cᵖ: vy=cᵏ' },
+        { x: 446, w: 96, lbl: '跨 cᵖdᵖ: v=c^{k₁},y=d^{k₂}' },
+        { x: 504, w: 92, lbl: '全在 dᵖ: vy=dᵏ' }
+      ];
+      const curW = wins[vWinIdx];
+      const blocks = [
+        { x: 40,  c: '#eff6ff', s: '#1d4ed8', t: 'aᵖ (长 p)' },
+        { x: 190, c: '#ecfdf5', s: '#047857', t: 'bᵖ (长 p)' },
+        { x: 340, c: '#fffbeb', s: '#b45309', t: 'cᵖ (长 p)' },
+        { x: 490, c: '#faf5ff', s: '#7e22ce', t: 'dᵖ (长 p)' }
+      ];
+      let out = '';
+      for (const bl of blocks) {
+        out += `<rect x="${bl.x}" y="30" width="150" height="36" fill="${bl.c}" stroke="${bl.s}" stroke-width="1.5"/>`;
+        out += `<text x="${bl.x + 75}" y="53" text-anchor="middle" font-family="var(--mono)" font-size="14" font-weight="700" fill="${bl.s}">${bl.t}</text>`;
+      }
+      if (stageIdx >= 1) {
+        const hl = stageIdx >= 2 && stageIdx <= 4 ? '#ea580c' : '#b91c1c';
+        out += `<rect x="${curW.x}" y="22" width="${curW.w}" height="52" fill="none" stroke="${hl}" stroke-width="2.4" stroke-dasharray="5,3" rx="6"/>`;
+        out += `<text x="340" y="94" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="700" fill="${hl}">红框 |vxy| ≤ p (${curW.lbl})</text>`;
+      } else {
+        out += `<text x="340" y="94" text-anchor="middle" font-size="12" fill="#64748b">提示：构造 w = aᵖbᵖcᵖdᵖ，用代数参数 k / k₁, k₂ / r, s 写透不等式</text>`;
+      }
+      return `<svg viewBox="0 0 680 112" xmlns="http://www.w3.org/2000/svg">${out}</svg>`;
+    },
+    renderVerify() {
+      const cases = [
+        { lbl: '① 全在 aᵖ', msg: '设 <code>vy = aᵏ (1 ≤ k ≤ p)</code> ⇒ <code>i=2</code> 得 <code>a^{p+k}bᵖcᵖdᵖ</code>。由 <code>p + k &gt; p</code> 得 <code>#a ≠ #c</code> ⇒ ∉ L！' },
+        { lbl: '② 跨 aᵖbᵖ', msg: '• 纯段：设 <code>v=a^{k₁}, y=b^{k₂} (k₁+k₂ ≥ 1)</code> ⇒ <code>a^{p+k₁}b^{p+k₂}cᵖdᵖ</code>，必有 <code>p+k₁ &gt; p</code> 或 <code>p+k₂ &gt; p</code>（对不上窗口外的 <code>cᵖ, dᵖ</code>）。<br/>• 混合：设 <code>v=aʳbˢ (r,s≥1)</code> ⇒ <code>v²=aʳbˢaʳbˢ</code> 破坏 <code>a*b*c*d*</code> 顺序！' },
+        { lbl: '③ 全在 bᵖ', msg: '设 <code>vy = bᵏ (1 ≤ k ≤ p)</code> ⇒ <code>i=2</code> 得 <code>aᵖb^{p+k}cᵖdᵖ</code>。由 <code>p + k &gt; p</code> 得 <code>#b ≠ #d</code> ⇒ ∉ L！' },
+        { lbl: '④ 跨 bᵖcᵖ', msg: '• 纯段：设 <code>v=b^{k₁}, y=c^{k₂} (k₁+k₂ ≥ 1)</code> ⇒ <code>aᵖb^{p+k₁}c^{p+k₂}dᵖ</code>，窗口外的 <code>aᵖ, dᵖ</code> 不变 ⇒ <code>p+k₁ &gt; p</code> 或 <code>p+k₂ &gt; p</code>。<br/>• 混合：设 <code>v=bʳcˢ (r,s≥1)</code> ⇒ <code>v²</code> 含 <code>cb</code> 乱序！' },
+        { lbl: '⑤ 全在 cᵖ', msg: '设 <code>vy = cᵏ (1 ≤ k ≤ p)</code> ⇒ <code>i=2</code> 得 <code>aᵖbᵖc^{p+k}dᵖ</code>。由 <code>p + k &gt; p</code> 得 <code>#c ≠ #a</code> ⇒ ∉ L！' },
+        { lbl: '⑥ 跨 cᵖdᵖ', msg: '• 纯段：设 <code>v=c^{k₁}, y=d^{k₂} (k₁+k₂ ≥ 1)</code> ⇒ <code>aᵖbᵖc^{p+k₁}d^{p+k₂}</code>，窗口外的 <code>aᵖ, bᵖ</code> 不变 ⇒ <code>p+k₁ &gt; p</code> 或 <code>p+k₂ &gt; p</code>。<br/>• 混合：设 <code>v=cʳdˢ (r,s≥1)</code> ⇒ <code>v²</code> 含 <code>dc</code> 乱序！' },
+        { lbl: '⑦ 全在 dᵖ', msg: '设 <code>vy = dᵏ (1 ≤ k ≤ p)</code> ⇒ <code>i=2</code> 得 <code>aᵖbᵖcᵖd^{p+k}</code>。由 <code>p + k &gt; p</code> 得 <code>#d ≠ #b</code> ⇒ ∉ L！' }
+      ];
+      return `
+        <div style="margin-bottom:6px;"><strong style="font-size:13.5px;">🧪 第 5 步代数排雷台 · 点选 7 个位置看具体公式与不等式（联动上方红框！）：</strong></div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+          ${cases.map((c,i)=>`<button class="btn ${i===vWinIdx?'on':''}" onclick="vWinIdx=${i};renderProb()">${c.lbl}</button>`).join('')}
+        </div>
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13.5px;">
+          <strong>代数击杀式：</strong>${cases[vWinIdx].msg}
+        </div>
+      `;
+    }
+  },
+  {
+    name: '实战 2（套路 A · Ex 8.4）：aⁿbⁿ² (必须用 i=0)',
+    lines: [
+      '① Assume for contradiction that <code>L = {aⁿbⁿ² | n ≥ 0}</code> is context-free, with pumping length <code>m ≥ 1</code>.',
+      '② Choose <code>w = aᵐ b^{m²} ∈ L</code> (<code>|w| = m + m² ≥ m</code>). Write <code>w = uvxyz</code> with <code>|vxy| ≤ m</code> and <code>|vy| ≥ 1</code>.',
+      '③ <b>Case 1 &amp; Case 2 (<code>vxy</code> within a single block):</b> If <code>vxy</code> is within <code>aᵐ</code>, let <code>vy = aᵏ (k ≥ 1)</code>; taking <code>i = 2</code> gives <code>a^{m+k}b^{m²}</code> with <code>(m+k)² &gt; m² ⇒ ∉ L</code>. If <code>vxy</code> is within <code>b^{m²}</code>, let <code>vy = bᵏ (k ≥ 1)</code>; taking <code>i = 2</code> gives <code>aᵐb^{m²+k}</code> with <code>m²+k &gt; m² ⇒ ∉ L</code>.',
+      '④ <b>Case 3 (<code>vxy</code> overlaps <code>aᵐb^{m²}</code> and <code>v</code> or <code>y</code> mixes symbols):</b> Say <code>v = aʳbˢ (r, s ≥ 1)</code>. Taking <code>i = 2</code> produces <code>v² = aʳbˢaʳbˢ</code>, violating <code>a*b*</code> order ⇒ <code>∉ L</code>.',
+      '⑤ <b>Case 4 (<code>vxy</code> overlaps <code>aᵐb^{m²}</code> with <code>v = a^{k₁}, y = b^{k₂}</code>):</b> Since Cases 1–2 cover <code>k₁ = 0</code> or <code>k₂ = 0</code>, assume <code>k₁ ≥ 1, k₂ ≥ 1</code> and <code>k₁ + k₂ ≤ m</code> (which forces <code>m ≥ 2</code> and <code>k₂ ≤ m − 1 &lt; m</code>). Pick <b style="color:#b91c1c"><code>i = 0</code></b> ⇒ <code>w₀ = uv⁰xy⁰z = a^{m−k₁} b^{m²−k₂}</code>.',
+      '⑥ <b>Check square inequality for <code>w₀</code>:</b> Since <code>k₁ ≥ 1</code>, <code>m ≥ 2</code>, and <code>k₂ &lt; m</code>, we have <code>(m − k₁)² ≤ (m − 1)² = m² − 2m + 1 &lt; m² − m &lt; m² − k₂</code>. Thus <code>(m − k₁)² ≠ m² − k₂ ⇒ w₀ ∉ L</code>. Contradiction in all cases ⇒ <code>L</code> is not context-free. ∎'
+    ],
+    stages: [
+      { title: '① 设反证', show: 1, coach: '<strong>第 1 步：</strong>题面没有用字母 <code>m</code>，可以直接按讲义把泵常数写成 <code>m ≥ 1</code>。' },
+      { title: '② 平方塞进串', show: 2, coach: '<strong>第 2 步：</strong>取 <code>n = m</code> 构造 <code>w = aᵐ b^{m²}</code> 并写出分解条件 <code>|vxy| ≤ m, |vy| ≥ 1</code>。' },
+      { title: '③ 单段设 vy=aᵏ/bᵏ', show: 3, coach: '<strong>第 3 步：</strong>同样用代数写法：单段内设 <code>vy = aᵏ</code> 或 <code>vy = bᵏ (k ≥ 1)</code>，取 <code>i=2</code> 直接不等！' },
+      { title: '④ 跨界混合设 aʳbˢ', show: 4, coach: '<strong>第 4 步：</strong>跨界混序设 <code>v = aʳbˢ (r,s≥1)</code>，<code>i=2</code> 得 <code>v²</code> 破坏 <code>a*b*</code>。' },
+      { title: '⑤ 跨界纯段切 i=0', show: 5, coach: '<strong>第 5 步（对标讲义 P121–122）：</strong>排除前 3 种后，必有 <code>k₁ ≥ 1, k₂ ≥ 1</code> 且 <code>k₁ + k₂ ≤ m</code>（自动隐含 <code>m ≥ 2</code> 且 <code>k₂ &lt; m</code>）。取 <strong><code>i = 0</code></strong> 得 <code>w₀ = a^{m-k₁} b^{m²-k₂}</code>！' },
+      { title: '⑥ 严格平方不等式', show: 6, coach: '<strong>第 6 步：</strong>写出完整放缩链：<code>(m-k₁)² ≤ (m-1)² = m²-2m+1 &lt; m²-m &lt; m²-k₂</code>（每一步都有理有据，<code>m≥2 ⇒ 2m-1 &gt; m</code> 且 <code>k₂ &lt; m ⇒ -m &lt; -k₂</code>）。' }
+    ],
+    renderSvg(stageIdx) {
+      const cuts = [
+        { x: 46,  w: 110, txt: '全在 aᵐ 内：只变 a，用 i=2' },
+        { x: 320, w: 140, txt: '全在 bᵐ² 内：只变 b，用 i=2' },
+        { x: 120, w: 130, txt: '跨界混合：v 或 y 含 ab，i=2 乱序' },
+        { x: 112, w: 138, txt: '跨界纯段 v=a^{k₁}, y=b^{k₂}：切 i=0！' }
+      ];
+      const cur = cuts[vQuadIdx];
+      let out = `
+        <rect x="40" y="24" width="140" height="36" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+        <text x="110" y="47" text-anchor="middle" font-family="var(--mono)" font-size="14" font-weight="700" fill="#1e3a8a">aᵐ (长 m)</text>
+        <rect x="180" y="24" width="460" height="36" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
+        <text x="410" y="47" text-anchor="middle" font-family="var(--mono)" font-size="14" font-weight="700" fill="#065f46">bᵐ² (长 m²)</text>
+      `;
+      if (stageIdx >= 4) {
+        out += `<rect x="${cur.x}" y="17" width="${cur.w}" height="50" fill="none" stroke="#ea580c" stroke-width="2.4" stroke-dasharray="5,3" rx="6"/>`;
+        out += `<text x="340" y="88" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="700" fill="#c2410c">${cur.txt}</text>`;
+        out += `<text x="340" y="106" text-anchor="middle" font-size="11.5" fill="#475569">i=0 直觉：a 少 1 个，平方少 2m-1；而 b 最多只能少 m-1 个 ⇒ 永远追不上暴跌！</text>`;
+      } else {
+        out += `<text x="340" y="90" text-anchor="middle" font-size="12" fill="#64748b">选串 w = aᵐ bᵐ²，重点盯住跨在 a 与 b 交界处的窗口</text>`;
+      }
+      return `<svg viewBox="0 0 680 116" xmlns="http://www.w3.org/2000/svg">${out}</svg>`;
+    },
+    renderVerify() {
+      const demos = [
+        { lbl: '① 全在 aᵐ', body: '以 m=4 (<code>a⁴b¹⁶</code>) 为例：删/增 a 后 <code>b</code> 仍 16 个，<code>i=2</code> 得 <code>a^{4+k}b¹⁶</code>，<code>(4+k)² &gt; 16</code> 必错！' },
+        { lbl: '② 全在 bᵐ²', body: '<code>a</code> 仍是 4 个，<code>i=2</code> 得 <code>a⁴b^{16+l}</code>，<code>16+l &gt; 16 = 4²</code> 必错！' },
+        { lbl: '③ 跨界混合', body: '如 <code>v=ab</code>，<code>i=2</code> 直接变成 <code>...abab...</code>，破坏所有 a 在所有 b 前面的顺序！' },
+        { lbl: '④ 跨界纯段 (v=a^{k₁}, y=b^{k₂}) ⭐', body: '以 m=4 (<code>a⁴b¹⁶</code>) 为例，哪怕对手拿最优的 <code>k₁=1, k₂=3</code>：用 <code>i=0</code> 得 <code>a³b¹³</code>——期望 <code>3² = 9</code>，但实际有 <code>13</code> 个 b（<code>9 ≤ 9 &lt; 12 &lt; 13</code>），差得十万八千里！' }
+      ];
+      return `
+        <div style="margin-bottom:6px;"><strong style="font-size:13.5px;">🧪 第 5 步数值验算台（以 <code>m = 4, w = a⁴b¹⁶</code> 实测，联动上方框）：</strong></div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+          ${demos.map((d,i)=>`<button class="btn ${i===vQuadIdx?'on':''}" onclick="vQuadIdx=${i};renderProb()">${d.lbl}</button>`).join('')}
+        </div>
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13.5px;">${demos[vQuadIdx].body}</div>
+      `;
+    }
+  },
+  {
+    name: '实战 3（套路 C · HW5 Q4）：Regular Closure 证模 3',
+    lines: [
+      '① Choose context-free language <b><code>L₁ = {aⁿbⁿ | n ≥ 0}</code></b>, generated by CFG <code>S → aSb | λ</code>.',
+      '② Choose regular language <b><code>R = L(a(aaa)*b*)</code></b> = <code>{aᵏbʲ | k ≥ 0, k ≡ 1 (mod 3), j ≥ 0}</code>（见上方 5 态 DFA <code>M₂</code>）。',
+      '③ (Graph step) Draw DFA <code>M₂</code> accepting <code>R</code> to verify regularity explicitly.',
+      '④ <b>Justify <code>L₁ ∩ R ⊆ K</code>:</b> Let <code>w ∈ L₁ ∩ R</code>. Since <code>w ∈ L₁</code>, <code>w = aⁿbⁿ</code> for some <code>n ≥ 0</code>. Since <code>w ∈ R</code>, the number of leading <code>a</code>s is <code>n ≡ 1 (mod 3)</code>. Hence <code>w ∈ K</code>.',
+      '⑤ <b>Justify <code>K ⊆ L₁ ∩ R</code>:</b> Let <code>w ∈ K</code>. Then <code>w = aⁿbⁿ</code> with <code>n = 3t + 1</code> (<code>t ≥ 0</code>). Clearly <code>w ∈ L₁</code>, and <code>w = a(aaa)ᵗbⁿ ∈ L(a(aaa)*b*) = R</code>. Hence <code>w ∈ L₁ ∩ R</code>.',
+      '⑥ Therefore <code>K = L₁ ∩ R</code>. Since CFLs are closed under intersection with regular languages, <b><code>K</code> is context-free</b>. ∎'
+    ],
+    stages: [
+      { title: '① 找基础 CFL', show: 1, coach: '<strong>第 1 步（拆掉模数限制，取出纯 CFL 骨架）：</strong>把题面里的 <code>n ≡ 1 (mod 3)</code> 先盖住，剩下的就是最熟悉的 <code>L₁ = {aⁿbⁿ | n ≥ 0}</code>，顺手写出 1 行 CFG <code>S → aSb | λ</code>。' },
+      { title: '② 造正则滤镜 R', show: 2, coach: '<strong>第 2 步（把被盖住的条件写成正则语言 <code>R</code>）：</strong>让 <code>R</code> 负责卡死“<code>a</code> 的个数 ≡ 1 (mod 3) 且后面只跟 <code>b*</code>”，写出正则式 <code>a(aaa)*b*</code>。' },
+      { title: '③ 画 DFA 稳拿分', show: 3, coach: '<strong>第 3 步：</strong>只写正则式也行，顺手画出上方这个极简 <code>mod 3</code> DFA（不含陷阱态 5 个圆圈，见 <code>a</code> 在 <code>q1→q2→q3→q1</code> 转圈，见 <code>b</code> 停 <code>qB</code>）绝对让阅卷人挑不出任何毛病！' },
+      { title: '④ 证交集 ⊆ K', show: 4, coach: '<strong>第 4 步（双向论证之一）：</strong>题面专门写了 <em>justify why their intersection is exactly K</em>，绝不能省略！先证“只要同时满足两边就在 <code>K</code> 里”。' },
+      { title: '⑤ 证 K ⊆ 交集', show: 5, coach: '<strong>第 5 步（双向论证之二）：</strong>再写 <code>n = 3t + 1</code>，把 <code>aⁿbⁿ</code> 拆成 <code>a(aaa)ᵗbⁿ</code> 证明它确实落在 <code>L₁</code> 和 <code>R</code> 里。' },
+      { title: '⑥ 引定理收尾', show: 6, coach: '<strong>第 6 步：</strong>点明 <code>K = L₁ ∩ R</code> 并引用“CFL 与 Regular 交封闭”定理完稿！' }
+    ],
+    renderSvg(stageIdx) {
+      const showDfa = stageIdx >= 1;
+      const hlDfa = stageIdx === 2;
+      if (!showDfa) {
+        return `<svg viewBox="0 0 600 130" xmlns="http://www.w3.org/2000/svg">
+          <rect x="40" y="34" width="180" height="58" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+          <text x="130" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#c2410c">L₁ = { aⁿbⁿ : n ≥ 0 }</text>
+          <text x="130" y="78" text-anchor="middle" font-family="var(--mono)" font-size="12" fill="#334155">CFG: S → aSb | λ</text>
+          <text x="255" y="68" text-anchor="middle" font-size="18" font-weight="700" fill="#475569">∩</text>
+          <rect x="290" y="34" width="180" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="5,3"/>
+          <text x="380" y="67" text-anchor="middle" font-size="12.5" fill="#64748b">下一步：构造正则语言 R</text>
+        </svg>`;
+      }
+      const sc = hlDfa ? '#ea580c' : '#334155';
+      return `<svg viewBox="0 0 600 175" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="dfa-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1.5 L9 5 L0 8.5 z" fill="${sc}"/></marker></defs>
+        <line x1="22" y1="54" x2="54" y2="54" stroke="${sc}" stroke-width="1.6" marker-end="url(#dfa-m)"/>
+        <line x1="94" y1="54" x2="180" y2="54" stroke="${sc}" stroke-width="1.6" marker-end="url(#dfa-m)"/>
+        <text x="137" y="46" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="700">a</text>
+        <line x1="224" y1="54" x2="312" y2="54" stroke="${sc}" stroke-width="1.6" marker-end="url(#dfa-m)"/>
+        <text x="268" y="46" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="700">a</text>
+        <line x1="354" y1="54" x2="442" y2="54" stroke="${sc}" stroke-width="1.6" marker-end="url(#dfa-m)"/>
+        <text x="398" y="46" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="700">a</text>
+        <path d="M 454 36 C 410 4, 250 4, 212 34" fill="none" stroke="${hlDfa?'#ea580c':'#1d4ed8'}" stroke-width="1.7" marker-end="url(#dfa-m)"/>
+        <text x="333" y="18" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="700" fill="${hlDfa?'#c2410c':'#1d4ed8'}">a (回到 mod 3 ≡ 1!)</text>
+        <line x1="203" y1="74" x2="203" y2="114" stroke="#047857" stroke-width="1.6" marker-end="url(#dfa-m)"/>
+        <text x="215" y="99" font-family="var(--mono)" font-size="12" font-weight="700" fill="#047857">b</text>
+        <path d="M 222 128 C 266 112, 266 154, 224 142" fill="none" stroke="#047857" stroke-width="1.6" marker-end="url(#dfa-m)"/>
+        <text x="268" y="138" font-family="var(--mono)" font-size="12" font-weight="700" fill="#047857">b</text>
+
+        <circle cx="76" cy="54" r="18" fill="#fff" stroke="${sc}" stroke-width="1.6"/><text x="76" y="59" text-anchor="middle" font-family="var(--mono)" font-size="12.5" font-weight="700">q0</text>
+        <circle cx="203" cy="54" r="19" fill="#dcfce7" stroke="#047857" stroke-width="1.8"/><circle cx="203" cy="54" r="15" fill="none" stroke="#047857" stroke-width="1.2"/><text x="203" y="59" text-anchor="middle" font-family="var(--mono)" font-size="12.5" font-weight="700" fill="#047857">q1</text>
+        <circle cx="333" cy="54" r="18" fill="#fff" stroke="${sc}" stroke-width="1.6"/><text x="333" y="59" text-anchor="middle" font-family="var(--mono)" font-size="12.5" font-weight="700">q2</text>
+        <circle cx="463" cy="54" r="18" fill="#fff" stroke="${sc}" stroke-width="1.6"/><text x="463" y="59" text-anchor="middle" font-family="var(--mono)" font-size="12.5" font-weight="700">q3</text>
+        <circle cx="203" cy="136" r="18" fill="#dcfce7" stroke="#047857" stroke-width="1.8"/><circle cx="203" cy="136" r="14" fill="none" stroke="#047857" stroke-width="1.2"/><text x="203" y="141" text-anchor="middle" font-family="var(--mono)" font-size="12.5" font-weight="700" fill="#047857">qB</text>
+        <text x="425" y="140" text-anchor="middle" font-size="11.5" fill="#475569">注：缺边（如 qB 再读 a、q0/q2/q3 读 b）全入陷阱态拒绝</text>
+      </svg>`;
+    },
+    renderVerify() {
+      const tests = [
+        { w: 'ab', l1: true, r: true, why: 'n=1 ≡ 1 (mod 3) 且 a,b 相等 ⇒ ∈ K' },
+        { w: 'aaaabbbb', l1: true, r: true, why: 'n=4 ≡ 1 (mod 3) 且 a,b 相等 ⇒ ∈ K' },
+        { w: 'aabb', l1: true, r: false, why: '在 L₁ 里，但 a 有 2 个（q2 停机）被 R 滤掉！' },
+        { w: 'aaabbb', l1: true, r: false, why: '在 L₁ 里，但 a 有 3 个（q3 停机）被 R 滤掉！' },
+        { w: 'aaaab', l1: false, r: true, why: '过了模 3 滤镜 R（停 qB），但 a≠b 被 L₁ 拦下！' }
+      ];
+      const cur = tests[vStrIdx];
+      return `
+        <div style="margin-bottom:6px;"><strong style="font-size:13.5px;">🧪 第 5 步双滤镜验算台（验证交集不多不少恰好是 K）：</strong></div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+          ${tests.map((t,i)=>`<button class="btn ${i===vStrIdx?'on':''}" onclick="vStrIdx=${i};renderProb()">${t.w} ${t.l1&&t.r?'✓':'✗'}</button>`).join('')}
+        </div>
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13.5px;">
+          测试串 <code>${cur.w}</code>：
+          <span>是否 ∈ L₁ (aⁿbⁿ)? ${cur.l1?'<span class="pill p-ok">✓ 是</span>':'<span class="pill p-bad">✗ 否</span>'}</span> ·
+          <span>是否 ∈ R (mod 3)? ${cur.r?'<span class="pill p-ok">✓ 是</span>':'<span class="pill p-bad">✗ 否</span>'}</span> ·
+          <span>最终 ∈ K? ${cur.l1&&cur.r?'<span class="pill p-ok">✓ 接受</span>':'<span class="pill p-bad">✗ 拒绝</span>'}</span>
+          <div style="margin-top:5px;color:var(--muted);">说明：${cur.why}</div>
+        </div>
+      `;
+    }
+  },
+  {
+    name: '实战 4（套路 D · Lec8 P177）：依赖图判无穷',
+    lines: [
+      '① <b>Check useless symbols:</b> Generating set <code>G = {S, A, B, C}</code> (<code>A→a, B→bb</code> first, then <code>S, C</code>). Reachable from <code>S</code>: <code>R = {S, A, B, C}</code>. Every variable is useful (and <code>S ∈ G ⇒ L(G) ≠ ∅</code>).',
+      '② <b>Check unit &amp; λ-productions:</b> None of the rules have the form <code>X → Y</code> or <code>X → λ</code>. So the grammar is already simplified.',
+      '③ Draw the 4 variable nodes: <code>S, A, B, C</code>.',
+      '④ Add directed edges <code>X → Y</code> whenever <code>X → …Y…</code>: <code>S→A, S→B</code> (from <code>S→AB</code>); <code>A→C</code> (from <code>A→aCb</code>); <code>B→B</code> (from <code>B→bB</code>); <code>C→B, C→S</code> (from <code>C→cBS</code>).',
+      '⑤ Spot directed cycles: <b><code>S → A → C → S</code></b> and self-loop <b><code>B → B</code></b>.',
+      '⑥ Since the dependency graph of the simplified CFG has a directed cycle (giving <code>S ⇒* (acbb)ⁱ S (bbb)ⁱ</code>), <b><code>L(G)</code> is infinite</b>. ∎'
+    ],
+    stages: [
+      { title: '① 先生成后可达', show: 1, coach: '<strong>第 1 步（绝不能跳步！）：</strong>先确认 <code>A, B, C, S</code> 都能推出纯终结符串，且都能从 <code>S</code> 到达。顺手也答了“非空”。' },
+      { title: '② 验无单位与 λ', show: 2, coach: '<strong>第 2 步：</strong>看一眼产生式右部没有单个大写字母、也没有 <code>λ</code>，说明已经满足画图前置条件！' },
+      { title: '③ 摆出 4 个变量点', show: 3, coach: '<strong>第 3 步：</strong>先画出 <code>S, A, B, C</code> 4 个圆圈。' },
+      { title: '④ 逐条规则连边', show: 4, coach: '<strong>第 4 步：</strong>扫一遍 5 条规则，把右部出现的每个变量都连过去（橙色是本步刚画的 6 条有向边）。' },
+      { title: '⑤ 红笔标出有向环', show: 5, coach: '<strong>第 5 步：</strong>找到两条红环：<code>S → A → C → S</code> 和自环 <code>B → B</code>。' },
+      { title: '⑥ 写出推导收尾', show: 6, coach: '<strong>第 6 步：</strong>点明“已化简文法的依赖图存在有向环 ⇒ <code>L(G)</code> 是无穷语言”，最好顺手写一句绕环推导 <code>S ⇒* (acbb)ⁱS(bbb)ⁱ</code>！' }
+    ],
+    renderSvg(stageIdx) {
+      if (stageIdx < 2) {
+        return `<svg viewBox="0 0 560 110" xmlns="http://www.w3.org/2000/svg">
+          <rect x="30" y="22" width="500" height="66" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+          <text x="280" y="48" text-anchor="middle" font-family="var(--mono)" font-size="13" font-weight="700" fill="#c2410c">G: S → AB | A → aCb | a | B → bB | bb | C → cBS</text>
+          <text x="280" y="72" text-anchor="middle" font-size="12.5" fill="#334155">① Generating: A,B ⇒ S ⇒ C (全存活) · Reachable: 全可达 · 无单位/λ规则 ✅</text>
+        </svg>`;
+      }
+      const showEdges = stageIdx >= 3;
+      const showCycle = stageIdx >= 4;
+      const ec = showCycle ? '#dc2626' : '#ea580c';
+      const oc = stageIdx === 3 ? '#ea580c' : '#1d4ed8';
+      let out = `<defs>
+        <marker id="dg-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1.5 L9 5 L0 8.5 z" fill="${oc}"/></marker>
+        <marker id="dg-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1.5 L9 5 L0 8.5 z" fill="${ec}"/></marker>
+      </defs>`;
+      if (showEdges) {
+        out += `
+          <line x1="120" y1="96" x2="218" y2="62" stroke="${ec}" stroke-width="${showCycle?2.4:1.8}" marker-end="url(#dg-r)"/>
+          <line x1="122" y1="108" x2="220" y2="142" stroke="${oc}" stroke-width="1.6" marker-end="url(#dg-b)"/>
+          <line x1="264" y1="56" x2="368" y2="56" stroke="${ec}" stroke-width="${showCycle?2.4:1.8}" marker-end="url(#dg-r)"/>
+          <line x1="372" y1="70" x2="262" y2="138" stroke="${oc}" stroke-width="1.6" marker-end="url(#dg-b)"/>
+          <path d="M 378 36 C 330 2, 145 2, 106 80" fill="none" stroke="${ec}" stroke-width="${showCycle?2.4:1.8}" marker-end="url(#dg-r)"/>
+          <path d="M 230 132 C 204 94, 278 94, 252 130" fill="none" stroke="${ec}" stroke-width="${showCycle?2.4:1.8}" marker-end="url(#dg-r)"/>
+        `;
+      }
+      const nodes = [{id:'S',x:100,y:102},{id:'A',x:242,y:56},{id:'C',x:390,y:56},{id:'B',x:242,y:148}];
+      for (const n of nodes) {
+        const stroke = stageIdx === 2 ? '#ea580c' : '#0f172a';
+        const fill = stageIdx === 2 ? '#fff7ed' : '#fff';
+        out += `<circle cx="${n.x}" cy="${n.y}" r="20" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>`;
+        out += `<text x="${n.x}" y="${n.y + 6}" text-anchor="middle" font-family="Cambria,serif" font-style="italic" font-size="16" font-weight="700">${n.id}</text>`;
+      }
+      if (showCycle) {
+        out += `<text x="445" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">发现环：S→A→C→S 与 B→B</text>`;
+        out += `<text x="445" y="156" text-anchor="middle" font-size="11.5" fill="#334155">⇒ L(G) 是无穷语言！</text>`;
+      }
+      return `<svg viewBox="0 0 560 185" xmlns="http://www.w3.org/2000/svg">${out}</svg>`;
+    },
+    renderVerify() {
+      const traps = [
+        { lbl: '① P177 原题（真无穷）', desc: '<code>S→AB, A→aCb|a, B→bB|bb, C→cBS</code>', verdict: '无穷语言', ok: true, why: '无无用/单位/λ产生式，依赖图有环 S→A→C→S 与 B→B，每次绕环严格增字。' },
+        { lbl: '② 单位环陷阱（假无穷！）', desc: '<code>S→a | A, A→B, B→A</code>', verdict: '有限语言 {a}（切勿误判！）', ok: false, why: '原图里 A→B→A 是个环，但先消单位规则后变成 S→a（A,B 无用全删），其实依赖图零环！' },
+        { lbl: '③ 不可达环陷阱（假无穷！）', desc: '<code>S→a, U→aU | a</code>', verdict: '有限语言 {a}（切勿误判！）', ok: false, why: 'U 自己有自环 U→U，但 S 根本到不了 U；消去无用符号 U 后只剩 S→a，有限！' }
+      ];
+      const t = traps[vTrapIdx];
+      return `
+        <div style="margin-bottom:6px;"><strong style="font-size:13.5px;">🧪 第 5 步陷阱对照台（点看为什么不先化简就会踩坑）：</strong></div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+          ${traps.map((x,i)=>`<button class="btn ${i===vTrapIdx?'on':''}" onclick="vTrapIdx=${i};renderProb()">${x.lbl}</button>`).join('')}
+        </div>
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13.5px;">
+          <div>文法：${t.desc} · 真实结果：<span class="pill ${t.ok?'p-ok':'p-bad'}">${t.verdict}</span></div>
+          <div style="margin-top:4px;color:var(--muted);">原因：${t.why}</div>
+        </div>
+      `;
+    }
+  }
+];
+
+function loadProb(idx, stage = 0) {
+  curProb = idx;
+  curStage = stage;
+  renderProb();
+}
+function movePrStage(d) {
+  const p = PROBLEMS[curProb];
+  const nx = curStage + d;
+  if (nx >= 0 && nx < p.stages.length) {
+    curStage = nx;
+    renderProb();
+  }
+}
+function renderProb() {
+  const p = PROBLEMS[curProb];
+  document.getElementById('pr-tabs').innerHTML = PROBLEMS.map((x, i) =>
+    `<button class="btn ${i===curProb?'on':''}" onclick="loadProb(${i}, 0)">${x.name}</button>`
+  ).join('');
+  document.getElementById('pr-stage-btns').innerHTML = p.stages.map((s, i) =>
+    `<button class="btn ${i===curStage?'orange':''}" onclick="curStage=${i};renderProb()">${s.title}</button>`
+  ).join('');
+  document.getElementById('pr-svg').innerHTML = p.renderSvg(curStage);
+  const shown = p.stages[curStage].show;
+  document.getElementById('pr-proof').innerHTML = p.lines.slice(0, shown).map((ln, idx) =>
+    `<div class="proof-line ${idx === shown - 1 ? 'new' : ''}">${ln}</div>`
+  ).join('');
+  document.getElementById('pr-coach').innerHTML = p.stages[curStage].coach;
+  document.getElementById('pr-prev').disabled = (curStage === 0);
+  document.getElementById('pr-next').disabled = (curStage === p.stages.length - 1);
+  document.getElementById('pr-step-lbl').textContent = `写题进度：第 ${curStage + 1} / ${p.stages.length} 步`;
+  document.getElementById('pr-verify-ui').innerHTML = p.renderVerify();
+}
+
+// ==================== SECTION 5: TRAP QUIZZES ====================
+const QUIZZES = [
+  {
+    q: 'Q1. 做 HW5 Q1 (L = {aⁿbᵐcⁿdᵐ}) 时，为什么不应该选 w = aᵐbᵐcᵐdᵐ？',
+    opts: [
+      '因为字母 m 已经在题面里当自由变量用过了，直接写成 aᵐ 会与题目符号冲突，应把泵常数改叫 p 取 w = aᵖbᵖcᵖdᵖ',
+      '因为 aᵐbᵐcᵐdᵐ 不在语言 L 里面'
+    ],
+    ans: 0,
+    exp: 'aᵐbᵐcᵐdᵐ 本身在 L 里，但题面已占用了 m，证明里重新定义泵常数 p 并写 w = aᵖbᵖcᵖdᵖ 最规范、最不会让阅卷人误会。'
+  },
+  {
+    q: 'Q2. 证 L = {vv : v ∈ {a,b}*} 非 CFL 时，如果我方偷懒选 w = aᵐ b aᵐ b 会怎样？',
+    opts: [
+      '同样可以，选啥都行',
+      '会失败！对手只需把 vxy 放在正中间 b 上使 v=λ, y=b，然后对所有 i≥0 都有 aᵐ bⁱ aᵐ b ∈ L 吗？不对，但对手若取 v=a, y=a 跨第二个 b 则可同时在两边对称加 a，破不了！必须四段都 ≥ m（选 aᵐbᵐaᵐbᵐ）'
+    ],
+    ans: 1,
+    exp: '因为中间的 b 只有长度 1，宽度 ≤ m 的窗口能从左边 aᵐ 穿过 b 够到右边的 aᵐ！选 aᵐbᵐaᵐbᵐ 才能彻底隔开前后两个 v 的相同片段。'
+  },
+  {
+    q: 'Q3. 证素数语言 {aⁿ : n is prime} 时，为什么应该取 i = n + 1（得 a^{n(1+k+l)}），而不是取 i = n？',
+    opts: [
+      '取 i = n+1 得 n + n(k+l) = n(1+k+l)，两因子都 ≥ 2 绝对是合数；若错写成 n(k+l)，当 k+l=1 时还是素数 n',
+      'i = n 和 i = n+1 完全等价，随便写哪个都行'
+    ],
+    ans: 0,
+    exp: '讲义 P133 幻灯片本身把指数写成了 n(k+l) 有小笔误；考场严格写出 w_{n+1} = a^{n + n(k+l)} = a^{n(1+k+l)} 滴水不漏！'
+  },
+  {
+    q: 'Q4. 给定文法 S → a | A, A → B, B → A，它的语言是无穷的吗？',
+    opts: [
+      '是，因为变量依赖图里有环 A → B → A',
+      '不是！消去单位产生式 A→B, B→A 并删去无用符号后只剩 S → a，语言是有限集 {a}'
+    ],
+    ans: 1,
+    exp: '判无穷前必须先消无用符号、单位产生式和 λ-产生式！单位环绕一圈不会让串长变长，不产生任何新串。'
+  }
+];
+
+function renderQuizzes() {
+  document.getElementById('quiz-host').innerHTML = QUIZZES.map((item, qi) => `
+    <div class="quiz-q" id="qq-${qi}">
+      <div><strong>${item.q}</strong></div>
+      <div class="quiz-opts">
+        ${item.opts.map((op, oi) => `<button class="qbtn" onclick="pickQuiz(${qi}, ${oi})">${String.fromCharCode(65+oi)}. ${op}</button>`).join('')}
+      </div>
+      <div class="qfb" id="qfb-${qi}"></div>
+    </div>
+  `).join('');
+}
+
+function pickQuiz(qi, oi) {
+  const item = QUIZZES[qi];
+  const btns = document.querySelectorAll(`#qq-${qi} .qbtn`);
+  btns.forEach((b, idx) => {
+    b.className = 'qbtn' + (idx === item.ans ? ' right' : (idx === oi ? ' wrong' : ''));
+  });
+  const fb = document.getElementById(`qfb-${qi}`);
+  fb.style.display = 'block';
+  fb.style.background = oi === item.ans ? 'var(--ok-soft)' : 'var(--bad-soft)';
+  fb.style.color = oi === item.ans ? '#065f46' : '#991b1b';
+  fb.textContent = (oi === item.ans ? '✓ 正确！' : '✗ 再想一下：') + item.exp;
+}
+
+renderPat(0);
+loadProb(0, 0);
+renderQuizzes();
+</script>
+</body>
+</html>

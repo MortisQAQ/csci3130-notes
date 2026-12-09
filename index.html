@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSCI3130 课程笔记与复习资料总目录（离线 HTML 版）</title>
+<style>
+:root{--ink:#26332e;--muted:#6e7971;--paper:#fbf8ef;--paper2:#f3eee1;--teal:#1c776b;--line:#d9d0be;--accent:#b47b35}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#e7e0d1;font-family:Cambria,'Noto Serif SC','Songti SC','Microsoft YaHei',serif;line-height:1.78}
+.top{position:sticky;top:0;z-index:20;height:54px;background:rgba(251,248,239,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 24px;backdrop-filter:blur(10px)}
+.brand{font-family:Georgia,serif;font-weight:700;letter-spacing:.04em;color:var(--teal);white-space:nowrap;flex-shrink:0;text-decoration:none}
+.nav-links{display:flex;gap:4px;font:12px/1.4 system-ui,sans-serif;overflow-x:auto;scrollbar-width:none;white-space:nowrap;flex:1;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--muted);text-decoration:none;padding:3px 7px;border-radius:4px;flex-shrink:0}
+.nav-links a:hover,.nav-links a.curr{background:#e7f0e8;color:var(--teal);font-weight:600}
+.status{font:12px/1.4 system-ui,sans-serif;color:var(--muted);margin-left:auto;white-space:nowrap;flex-shrink:0}
+.progress{position:absolute;bottom:-2px;left:0;height:2px;background:var(--accent);width:0}
+.layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:270px minmax(0,880px);gap:40px;padding:40px 28px 90px}
+.toc{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 105px);overflow:auto;font:13px/1.55 system-ui,sans-serif;padding-right:6px}
+.toc h2{font-family:Cambria,serif;font-size:18px;color:var(--teal);margin:0 0 14px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 6px;border-left:2px solid transparent;border-radius:0 4px 4px 0}
+.toc a.sub{padding-left:16px;font-size:12px}
+.toc a:hover,.toc a.active{color:var(--teal);font-weight:700;border-left-color:var(--teal);background:rgba(28,119,107,.06)}
+.page{background:var(--paper);padding:52px 68px;box-shadow:0 12px 40px rgba(52,42,26,.12);min-width:0}
+.page h1{font-size:clamp(26px,3.6vw,40px);line-height:1.22;color:#1b5e56;margin:0 0 22px;letter-spacing:-.02em}
+.page h2{border-top:1px solid var(--line);padding-top:26px;margin-top:40px;color:#24695f;font-size:25px;scroll-margin-top:70px}
+.page h3{color:#8c5a27;font-size:19.5px;margin-top:26px;scroll-margin-top:70px}
+.page h4{color:#6d5a3d;font-size:16px;margin-top:20px}
+.page a{color:#187064;overflow-wrap:anywhere}
+.page img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px;margin:10px 0}
+.page hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+.page blockquote{margin:18px 0;padding:12px 20px;border-left:4px solid #9eb8a6;background:#f2f5ed;color:#415247}
+.page table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.94em;display:block;overflow-x:auto}
+.page th{background:#e7f0e8;color:#205e54;white-space:nowrap}
+.page th,.page td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+.page tbody tr:nth-child(even){background:rgba(243,238,225,.45)}
+.page code{background:#eee9dc;border-radius:3px;padding:1px 5px;font-size:.89em;font-family:Consolas,'Cascadia Mono',monospace;overflow-wrap:anywhere}
+.page pre{background:#243530;color:#eef4e8;overflow:auto;padding:16px 18px;border-radius:5px;line-height:1.5;font:13px/1.55 Consolas,'Cascadia Mono',monospace}
+.page pre code{background:none;padding:0;overflow-wrap:normal;word-break:normal}
+.page details{margin:12px 0;padding:10px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.page details summary{cursor:pointer;color:#1b5e56;font-weight:700;padding:2px 0}
+.page details[open] summary{margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.callout{margin:18px 0;padding:13px 18px;border-radius:8px;border-left:4px solid var(--teal);background:#eff7f5;color:#23352f}
+.callout.tip{border-left-color:#1c776b;background:#eff7f5}
+.callout.note{border-left-color:#2b6cb0;background:#eef5fc}
+.callout.warn,.callout.warning{border-left-color:#c97a16;background:#fdf6e7}
+.callout-title{font-weight:700;margin-bottom:5px;font-family:system-ui,-apple-system,'Microsoft YaHei',sans-serif;font-size:14.5px;color:#1b5e56}
+.callout.note .callout-title{color:#1e4e8c}
+.callout.warn .callout-title,.callout.warning .callout-title{color:#9a5808}
+.diagram-card{margin:22px 0;padding:14px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.diagram-tools{display:flex;gap:8px;justify-content:flex-end;font:12px system-ui,sans-serif;margin-bottom:4px}
+.diagram-tools button,.source-toggle{border:1px solid #b9aa91;background:#fffaf0;color:#426058;border-radius:3px;padding:4px 9px;cursor:pointer}
+.diagram-tools button:hover,.source-toggle:hover{background:#e7f0e8}
+.diagram-svg{overflow:auto;text-align:center;padding:10px}
+.diagram-svg svg{max-width:100%;height:auto;transform-origin:top center;transition:transform .12s ease}
+.inline-svg-card svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.source{display:none;margin-top:8px}
+.source pre{margin:0;background:#303a36}
+.source.open{display:block}
+.error{color:#a43d2d;background:#f9e8df;padding:10px;border-left:3px solid #a43d2d;font:13px system-ui,sans-serif}
+.runinfo{font:12px/1.6 system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);margin-top:36px;padding-top:15px}
+@media(max-width:960px){.layout{display:block;padding:18px 10px}.toc{position:relative;top:auto;max-height:220px;margin-bottom:18px;background:var(--paper);padding:16px}.page{padding:28px 20px}.top{padding:0 14px;gap:10px}.brand{font-size:13px}.status{display:none}}
+@media print{body{background:white}.top,.toc,.diagram-tools,.source-toggle,.runinfo{display:none}.layout{display:block;padding:0}.page{box-shadow:none;padding:0}.diagram-card{break-inside:avoid}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:16px;margin:18px 0 28px}
+.card{display:block;text-decoration:none;background:#fffdf8;border:1px solid var(--line);border-radius:10px;padding:16px 18px;transition:border-color .15s,transform .15s,box-shadow .15s}
+.card:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 6px 18px rgba(28,119,107,.1)}
+.card-tag{display:inline-block;font:700 11px/1.4 system-ui,sans-serif;padding:2px 8px;border-radius:99px;background:#e7f0e8;color:var(--teal);margin-bottom:6px}
+.card-tag.viz{background:#efe8fb;color:#5b21b6}
+.card-tag.cs{background:#fdf0d8;color:#9a5808}
+.card-title{font-weight:700;font-size:16px;color:var(--ink);margin-bottom:4px}
+.card-desc{font:13px/1.55 system-ui,sans-serif;color:var(--muted)}
+.layout{grid-template-columns:minmax(0,1040px);justify-content:center}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="课程笔记索引.html">CSCI3130 · NOTES INDEX</a>
+  <nav class="nav-links" aria-label="课程笔记切换">
+    <a href="课程笔记索引.html" class="curr">总目录</a>
+    <a href="lec1-学习笔记.html">Lec 1</a>
+    <a href="lec2-学习笔记.html">Lec 2</a>
+    <a href="lec3-学习笔记.html">Lec 3</a>
+    <a href="lec4-自学教材.html">Lec 4</a>
+    <a href="lec5-自学教材.html">Lec 5</a>
+    <a href="lec6-自学教材.html">Lec 6</a>
+    <a href="lec7-自学教材.html">Lec 7</a>
+    <a href="lec8-自学教材.html">Lec 8</a>
+    <a href="lec9-自学教材.html">Lec 9</a>
+    <a href="lec10-自学教材.html">Lec 10</a>
+    <a href="期中CheatSheet.html">期中CS</a>
+    <a href="Quiz5-CheatSheet.html">Quiz5 CS</a>
+    <a href="真题/真题精选-Quiz2.html">Quiz2真题</a>
+    <a href="Homework2/题型总结.html">HW2总结</a>
+    <a href="Homework4/HW4-Quiz4-Cheat-Sheet.html">HW4 CS</a>
+    <a href="tutorials/Tutorial 8 - 复习要点.html">Tut 8</a>
+    <a href="PastExam/期末资料与真题清单.html">真题清单</a>
+  </nav>
+  <span class="status">全课程离线 HTML 索引</span>
+</header>
+<div class="layout">
+  <main class="page">
+    <h1>CSCI3130 形式语言与自动机理论 · 课程笔记总目录</h1>
+    <p>授课：何宗易（Tsung-Yi Ho）· 教材：Peter Linz 7th Ed.。本目录汇总全学期已转换为离线 HTML 的讲义笔记、交互自学教材、Cheat Sheet、作业题型总结与 Tutorial 要点，双击即可离线阅读。</p>
+
+    <h2>一、Lecture 1 – 10 课程笔记与自学教材</h2>
+    <div class="grid">
+      <a class="card" href="lec1-学习笔记.html"><span class="card-tag">LEC 1 · 期中前</span><div class="card-title">Lecture 1 学习笔记</div><div class="card-desc">数学预备、集合/关系/图、语言 Σ*、文法四元组</div></a>
+      <a class="card" href="lec2-学习笔记.html"><span class="card-tag">LEC 2 · 期中前</span><div class="card-title">Lecture 2 学习笔记</div><div class="card-desc">DFA、NFA、λ-NFA、子集构造法与等价性</div></a>
+      <a class="card" href="lec3-学习笔记.html"><span class="card-tag">LEC 3 · 期中前</span><div class="card-title">Lecture 3 学习笔记</div><div class="card-desc">正则表达式、RE↔NFA、正则文法</div></a>
+      <a class="card" href="lec4-自学教材.html"><span class="card-tag">LEC 4 · 教材</span><div class="card-title">Lecture 4 自学教材</div><div class="card-desc">正则语言闭包性质、判定问题、泵引理对抗游戏</div></a>
+      <a class="card" href="lec4-学习笔记.html"><span class="card-tag">LEC 4 · 笔记</span><div class="card-title">Lecture 4 学习笔记</div><div class="card-desc">对应原讲义 P1–P103 配图精读版</div></a>
+      <a class="card" href="lec5-自学教材.html"><span class="card-tag">LEC 5 · 教材</span><div class="card-title">Lecture 5 自学教材</div><div class="card-desc">CFG、最左/最右推导、推导树、二义性、s-grammar</div></a>
+      <a class="card" href="lec5-学习笔记.html"><span class="card-tag">LEC 5 · 笔记</span><div class="card-title">Lecture 5 学习笔记</div><div class="card-desc">对应原讲义配图精读版与 BNF/编译器关联</div></a>
+      <a class="card" href="lec6-自学教材.html"><span class="card-tag viz">LEC 6 · 交互版</span><div class="card-title">Lecture 6 自学教材（可点击）</div><div class="card-desc">λ/单位/无用消除顺序、CNF/GNF 转换与 CYK 动态填表</div></a>
+      <a class="card" href="lec7-自学教材.html"><span class="card-tag viz">LEC 7 · 交互版</span><div class="card-title">Lecture 7 自学教材（可点击）</div><div class="card-desc">下推自动机 PDA、DPDA 判定、NPDA 猜中点、CFG→NPDA</div></a>
+      <a class="card" href="lec8-自学教材.html"><span class="card-tag viz">LEC 8 · 期末重点</span><div class="card-title">Lecture 8 自学教材</div><div class="card-desc">CFL 泵引理、闭包性质与判定问题</div></a>
+      <a class="card" href="lec8-答题分步教程.html"><span class="card-tag viz">LEC 8 · 实战</span><div class="card-title">Lecture 8 答题分步教程</div><div class="card-desc">CFL 泵引理与闭包题手把手分步写法</div></a>
+      <a class="card" href="lec9-自学教材.html"><span class="card-tag viz">LEC 9 · 期末重点</span><div class="card-title">Lecture 9 自学教材</div><div class="card-desc">图灵机 TM 定义、计算模型与标准构造</div></a>
+      <a class="card" href="lec9-画图灵机分步教程.html"><span class="card-tag viz">LEC 9 · 实战</span><div class="card-title">Lecture 9 画图灵机分步教程</div><div class="card-desc">考试画图灵机转移图的套路与检查清单</div></a>
+      <a class="card" href="lec10-自学教材.html"><span class="card-tag viz">LEC 10 · 期末重点</span><div class="card-title">Lecture 10 自学教材</div><div class="card-desc">图灵机变体、通用图灵机、可数性与 LBA</div></a>
+    </div>
+
+    <h2>二、Cheat Sheets、作业总结与 Tutorial 要点</h2>
+    <div class="grid">
+      <a class="card" href="lec1-cheatsheet.html"><span class="card-tag cs">CHEAT SHEET</span><div class="card-title">Lec 1 Cheat Sheet</div><div class="card-desc">第 1 讲定义、符号与集合/语言速查</div></a>
+      <a class="card" href="期中CheatSheet.html"><span class="card-tag cs">CHEAT SHEET</span><div class="card-title">期中 Cheat Sheet（Lec 1–6）</div><div class="card-desc">正则语言、泵引理、CFG、CNF/CYK 考场速查</div></a>
+      <a class="card" href="Homework4/HW4-Quiz4-Cheat-Sheet.html"><span class="card-tag cs">CHEAT SHEET</span><div class="card-title">HW4 & Quiz 4 Cheat Sheet</div><div class="card-desc">CFG 化简、CNF/GNF/CYK 与 PDA 速查</div></a>
+      <a class="card" href="Quiz5-CheatSheet.html"><span class="card-tag cs">CHEAT SHEET</span><div class="card-title">Quiz 5 Cheat Sheet</div><div class="card-desc">CFL 泵引理、闭包与图灵机速查</div></a>
+      <a class="card" href="真题/真题精选-Quiz2.html"><span class="card-tag">真题精选</span><div class="card-title">Quiz 2 真题精选</div><div class="card-desc">DFA/NFA/RE/正则文法历年精选与解析</div></a>
+      <a class="card" href="Homework1/hw1_solution_解析.html"><span class="card-tag">HOMEWORK 1</span><div class="card-title">HW1 解析</div><div class="card-desc">第 1 次作业思路拆解与答案核对</div></a>
+      <a class="card" href="Homework2/题型总结.html"><span class="card-tag">HOMEWORK 2</span><div class="card-title">HW2 题型总结</div><div class="card-desc">有限自动机构造与子集构造通用解法</div></a>
+      <a class="card" href="tutorials/Tutorial 8 - 复习要点.html"><span class="card-tag">TUTORIAL 8</span><div class="card-title">Tutorial 8 复习要点</div><div class="card-desc">CFL 泵引理与习题核心整理</div></a>
+      <a class="card" href="期中复习计划.html"><span class="card-tag">ARCHIVE</span><div class="card-title">期中复习计划（存档）</div><div class="card-desc">Lec 1–6 考纲与复习记录</div></a>
+      <a class="card" href="PastExam/期末资料与真题清单.html"><span class="card-tag viz">PAST EXAM · 近三年</span><div class="card-title">期末资料与真题清单</div><div class="card-desc">近三年期末卷（2023–25 馆藏）、本学期 HW1–5 与 Blackboard 缺口索引</div></a>
+    </div>
+    <div class="runinfo">CSCI3130 课程笔记 HTML 离线合集 · 全部静态资源位于 <code>web-assets/</code>，无需联网即可浏览。</div>
+  </main>
+</div>
+</body>
+</html>

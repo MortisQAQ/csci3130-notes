@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSCI3130 Lecture 1 完整学习笔记</title>
+<link rel="stylesheet" href="web-assets/katex.min.css">
+<style>
+:root{--ink:#26332e;--muted:#6e7971;--paper:#fbf8ef;--paper2:#f3eee1;--teal:#1c776b;--line:#d9d0be;--accent:#b47b35}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#e7e0d1;font-family:Cambria,'Noto Serif SC','Songti SC','Microsoft YaHei',serif;line-height:1.78}
+.top{position:sticky;top:0;z-index:20;height:54px;background:rgba(251,248,239,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 24px;backdrop-filter:blur(10px)}
+.brand{font-family:Georgia,serif;font-weight:700;letter-spacing:.04em;color:var(--teal);white-space:nowrap;flex-shrink:0;text-decoration:none}
+.nav-links{display:flex;gap:4px;font:12px/1.4 system-ui,sans-serif;overflow-x:auto;scrollbar-width:none;white-space:nowrap;flex:1;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--muted);text-decoration:none;padding:3px 7px;border-radius:4px;flex-shrink:0}
+.nav-links a:hover,.nav-links a.curr{background:#e7f0e8;color:var(--teal);font-weight:600}
+.status{font:12px/1.4 system-ui,sans-serif;color:var(--muted);margin-left:auto;white-space:nowrap;flex-shrink:0}
+.progress{position:absolute;bottom:-2px;left:0;height:2px;background:var(--accent);width:0}
+.layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:270px minmax(0,880px);gap:40px;padding:40px 28px 90px}
+.toc{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 105px);overflow:auto;font:13px/1.55 system-ui,sans-serif;padding-right:6px}
+.toc h2{font-family:Cambria,serif;font-size:18px;color:var(--teal);margin:0 0 14px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 6px;border-left:2px solid transparent;border-radius:0 4px 4px 0}
+.toc a.sub{padding-left:16px;font-size:12px}
+.toc a:hover,.toc a.active{color:var(--teal);font-weight:700;border-left-color:var(--teal);background:rgba(28,119,107,.06)}
+.page{background:var(--paper);padding:52px 68px;box-shadow:0 12px 40px rgba(52,42,26,.12);min-width:0}
+.page h1{font-size:clamp(26px,3.6vw,40px);line-height:1.22;color:#1b5e56;margin:0 0 22px;letter-spacing:-.02em}
+.page h2{border-top:1px solid var(--line);padding-top:26px;margin-top:40px;color:#24695f;font-size:25px;scroll-margin-top:70px}
+.page h3{color:#8c5a27;font-size:19.5px;margin-top:26px;scroll-margin-top:70px}
+.page h4{color:#6d5a3d;font-size:16px;margin-top:20px}
+.page a{color:#187064;overflow-wrap:anywhere}
+.page img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px;margin:10px 0}
+.page hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+.page blockquote{margin:18px 0;padding:12px 20px;border-left:4px solid #9eb8a6;background:#f2f5ed;color:#415247}
+.page table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.94em;display:block;overflow-x:auto}
+.page th{background:#e7f0e8;color:#205e54;white-space:nowrap}
+.page th,.page td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+.page tbody tr:nth-child(even){background:rgba(243,238,225,.45)}
+.page code{background:#eee9dc;border-radius:3px;padding:1px 5px;font-size:.89em;font-family:Consolas,'Cascadia Mono',monospace;overflow-wrap:anywhere}
+.page pre{background:#243530;color:#eef4e8;overflow:auto;padding:16px 18px;border-radius:5px;line-height:1.5;font:13px/1.55 Consolas,'Cascadia Mono',monospace}
+.page pre code{background:none;padding:0;overflow-wrap:normal;word-break:normal}
+.page details{margin:12px 0;padding:10px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.page details summary{cursor:pointer;color:#1b5e56;font-weight:700;padding:2px 0}
+.page details[open] summary{margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.callout{margin:18px 0;padding:13px 18px;border-radius:8px;border-left:4px solid var(--teal);background:#eff7f5;color:#23352f}
+.callout.tip{border-left-color:#1c776b;background:#eff7f5}
+.callout.note{border-left-color:#2b6cb0;background:#eef5fc}
+.callout.warn,.callout.warning{border-left-color:#c97a16;background:#fdf6e7}
+.callout-title{font-weight:700;margin-bottom:5px;font-family:system-ui,-apple-system,'Microsoft YaHei',sans-serif;font-size:14.5px;color:#1b5e56}
+.callout.note .callout-title{color:#1e4e8c}
+.callout.warn .callout-title,.callout.warning .callout-title{color:#9a5808}
+.diagram-card{margin:22px 0;padding:14px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.diagram-tools{display:flex;gap:8px;justify-content:flex-end;font:12px system-ui,sans-serif;margin-bottom:4px}
+.diagram-tools button,.source-toggle{border:1px solid #b9aa91;background:#fffaf0;color:#426058;border-radius:3px;padding:4px 9px;cursor:pointer}
+.diagram-tools button:hover,.source-toggle:hover{background:#e7f0e8}
+.diagram-svg{overflow:auto;text-align:center;padding:10px}
+.diagram-svg svg{max-width:100%;height:auto;transform-origin:top center;transition:transform .12s ease}
+.inline-svg-card svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.source{display:none;margin-top:8px}
+.source pre{margin:0;background:#303a36}
+.source.open{display:block}
+.error{color:#a43d2d;background:#f9e8df;padding:10px;border-left:3px solid #a43d2d;font:13px system-ui,sans-serif}
+.runinfo{font:12px/1.6 system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);margin-top:36px;padding-top:15px}
+@media(max-width:960px){.layout{display:block;padding:18px 10px}.toc{position:relative;top:auto;max-height:220px;margin-bottom:18px;background:var(--paper);padding:16px}.page{padding:28px 20px}.top{padding:0 14px;gap:10px}.brand{font-size:13px}.status{display:none}}
+@media print{body{background:white}.top,.toc,.diagram-tools,.source-toggle,.runinfo{display:none}.layout{display:block;padding:0}.page{box-shadow:none;padding:0}.diagram-card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="课程笔记索引.html">CSCI3130 · LECTURE 1</a>
+  <nav class="nav-links" aria-label="课程笔记切换">
+    <a href="课程笔记索引.html">总目录</a>
+    <a href="lec1-学习笔记.html" class="curr">Lec 1</a>
+    <a href="lec2-学习笔记.html">Lec 2</a>
+    <a href="lec3-学习笔记.html">Lec 3</a>
+    <a href="lec4-自学教材.html">Lec 4</a>
+    <a href="lec5-自学教材.html">Lec 5</a>
+    <a href="lec6-自学教材.html">Lec 6</a>
+    <a href="lec7-自学教材.html">Lec 7</a>
+    <a href="lec8-自学教材.html">Lec 8</a>
+    <a href="lec9-自学教材.html">Lec 9</a>
+    <a href="lec10-自学教材.html">Lec 10</a>
+    <a href="期中CheatSheet.html">期中CS</a>
+    <a href="Quiz5-CheatSheet.html">Quiz5 CS</a>
+    <a href="真题/真题精选-Quiz2.html">Quiz2真题</a>
+    <a href="Homework2/题型总结.html">HW2总结</a>
+    <a href="Homework4/HW4-Quiz4-Cheat-Sheet.html">HW4 CS</a>
+    <a href="tutorials/Tutorial 8 - 复习要点.html">Tut 8</a>
+    <a href="PastExam/期末资料与真题清单.html">真题清单</a>
+  </nav>
+  <span class="status" id="status">正在解析正文…</span>
+  <span class="progress" id="progress"></span>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="章节目录"><h2>目录</h2><div id="toc-list">生成中…</div></nav>
+  <main class="page">
+    <article id="content"></article>
+    <div class="runinfo">离线 HTML 笔记：源文件 <code>lec1-学习笔记.mdx</code>，正文由本地 Marked 解析，流程图/状态图由本地 Mermaid / Viz.js 渲染，公式由本地 KaTeX 渲染（依赖 <code>web-assets/</code>）。双击 HTML 即可离线阅读与打印。</div>
+  </main>
+</div>
+<script id="source-md" type="application/json">"# CSCI3130 形式语言与自动机理论 · Lecture 1 完整学习笔记\n\n> **课程**：Formal Languages and Automata Theory\n> **授课**：何宗易 Tsung-Yi Ho（tyho@cse.cuhk.edu.hk），CUHK CSE\n> **讲义来源**：`lec1.pdf`（共 90 页，对应教材第 1 章 Ch 1）\n> **教材对应**：本章内容与 Peter Linz《An Introduction to Formal Languages and Automata》第 1 章高度一致（例 1.1–1.14、Definition 1.1/1.2 的编号方式即出自该书）\n>\n> **阅读约定**\n> - 文中 `(P12)` 之类的标注表示对应 PDF 页码，方便回看原始幻灯片。\n> - 标有 🔧 的段落是**讲义缺失部分的补充**（原 PDF 第 19–20、42 页是矢量图，没有文字层，无法直接抽取，已按课程标准内容补全）。\n> - 空串符号：本讲义用 **λ**，国内教材（如 Hopcroft）多用 **ε**，二者等价。\n\n---\n\n## 目录\n\n1. [数学预备知识与记号](#一数学预备知识与记号)\n   - 1.1 [集合 Sets](#11-集合-sets)\n   - 1.2 [函数 Functions](#12-函数-functions)\n   - 1.3 [渐近分析 Asymptotic Analysis](#13-渐近分析-asymptotic-analysis)\n   - 1.4 [关系 Relations](#14-关系-relations)\n   - 1.5 [图 Graphs](#15-图-graphs)\n   - 1.6 [证明技巧 Proof Techniques](#16-证明技巧-proof-techniques)\n2. [三个基本概念](#二三个基本概念-three-basic-concepts)\n3. [语言 Languages](#三语言-languages)\n   - 3.1 字母表与字符串\n   - 3.2 字符串运算\n   - 3.3 Σ* 与 Σ+\n   - 3.4 语言的定义与运算\n4. [文法 Grammars](#四文法-grammars)\n5. [自动机 Automata（承上启下）](#五自动机-automata承上启下)\n6. [易错点清单](#六易错点清单)\n7. [自测题](#七自测题带思路提示)\n8. [外部学习资源总表](#八外部学习资源总表)\n\n---\n\n## 一、数学预备知识与记号\n\n讲义 Outline（P2）：**Mathematical Preliminaries and Notation → Three Basic Concepts → Some Applications（略）**\n\n---\n\n### 1.1 集合 Sets\n\n#### 1.1.1 基本概念（P4）\n\n集合（set）是**元素的汇集**，元素之间无序、不重复。\n\n```\nA = {1, 2, 3}                      数值集合\nB = {train, bus, bicycle, airplane} 任意对象的集合\n1 ∈ A     → 1 是 A 的元素（membership）\nship ∉ B  → ship 不是 B 的元素\n```\n\n#### 1.1.2 集合的表示法（P5）\n\n| 类型 | 写法 | 示例 |\n|---|---|---|\n| 穷举法（显式） | 逐个列出 | `C = {a, b, c, d, e, f, g, h, i, j, k}` |\n| 省略法 | 用 `…` 省略 | `C = {a, b, …, k}` |\n| 无穷集省略 | 尾部 `…` | `S = {2, 4, 6, …}`（偶数集，**无限集**） |\n| 谓词描述法 | `{x : 条件}` | `S = {j : j > 0, 且存在 k>0 使 j = 2k}` |\n| 自然语言描述 | | `S = {j : j 是非负偶数}` |\n\n> **finite set（有限集）** vs **infinite set（无限集）**。本课程绝大多数语言是无限集，所以谓词描述法最重要。\n\n#### 1.1.3 全集与文氏图（P6）\n\n**全集 U（Universal Set）**：讨论范围内所有可能的元素。\n\n```\nU = {1, 2, …, 10} ， A = {1, 2, 3, 4, 5}\n```\n\n#### 1.1.4 集合运算（P7–P9）\n\n设 `A = {1, 2, 3}`，`B = {2, 3, 4, 5}`：\n\n| 运算 | 记号 | 结果 | 含义 |\n|---|---|---|---|\n| 并 Union | `A ∪ B` | `{1, 2, 3, 4, 5}` | 属于 A **或** 属于 B |\n| 交 Intersection | `A ∩ B` | `{2, 3}` | 同时属于 A 和 B |\n| 差 Difference | `A − B` | `{1}` | 属于 A 但不属于 B |\n| 差（反向） | `B − A` | `{4, 5}` | 注意**差不对称** |\n| 补 Complement | `Ā`（或 `A'`） | `U − A` | 全集中不属于 A 的部分 |\n\n补集示例（P8）：`U = {1,…,7}`，`A = {1,2,3}` → `Ā = {4,5,6,7}`，且 **`Ā = A`（双重补等于自身）**。\n\n补集的直观例子（P9）：整数集里「偶数集的补 = 奇数集」。\n\n#### 1.1.5 德摩根定律 DeMorgan's Laws（P10）\n\n(A ∪ B)ᶜ = A̅ ∩ B̅\n(A ∩ B)ᶜ = A̅ ∪ B̅\n\n> 口诀：**并的补 = 补的交；交的补 = 补的并**（\"断开后符号翻转\"）。在后面证明正则语言的闭包性质时会反复用到。\n\n#### 1.1.6 空集 ∅（P11）\n\n空集（Empty / Null Set）`∅ = { }`，不含任何元素。性质：\n\n```\nS ∪ ∅ = S          S ∩ ∅ = ∅\nS − ∅ = S          ∅ − S = ∅\n∅ = U（空集的补是全集）      U = ∅\n```\n\n#### 1.1.7 子集与真子集（P12）\n\n- **子集 `A ⊆ B`**：A 的每个元素都属于 B。\n- **真子集 `A ⊂ B`**：`A ⊆ B` 且 B 中存在不在 A 里的元素。\n\n```\nA = {1,2,3} , B = {1,2,3,4,5}   →  A ⊆ B 且 A ⊂ B\n```\n\n#### 1.1.8 不相交集合 Disjoint Sets（P13）\n\n`A ∩ B = ∅` 时称 A、B **互不相交（mutually disjoint）**。\n\n```\nA = {1,2,3} , B = {5,6}  →  不相交\n```\n\n#### 1.1.9 集合的基数 Cardinality（P14）\n\n有限集的元素个数：`A = {2, 5, 7}` → `|A| = 3`。\n\n#### 1.1.10 幂集 Powerset（P15）\n\n**幂集**是\"集合的集合\"：S 的所有子集构成的集合，记作 `2^S`。\n\n```\nS = {a, b, c}\n2^S = { ∅, {a}, {b}, {c}, {a,b}, {a,c}, {b,c}, {a,b,c} }\n```\n\n**关键结论**：若 S 有限，则 `|2^S| = 2^|S|`。（例中 `8 = 2³`）\n\n> **这就是 `2^S` 记号的由来**——也是后面\"子集构造法（subset construction）把 NFA 转成 DFA 时状态数爆炸到 2^n\"的根源。\n\n#### 1.1.11 笛卡尔积 Cartesian Product（P16）\n\n```\nA = {2, 4} ,  B = {2, 3, 5, 6}\nA × B = { (2,2), (2,3), (2,5), (2,6),\n          (4,2), (4,3), (4,5), (4,6) }\n|A × B| = |A| · |B| = 2 × 4 = 8\n```\n\n**顺序重要**：`(4,2) ∈ A × B`，但 `(2,4) ∉ A × B`。即 `A × B ≠ B × A`。\n\n#### 1.1.12 划分 Partition（P17）\n\n若 `S₁, S₂, …, Sₙ` 是 S 的子集，且满足：\n\n1. **两两互不相交**（mutually disjoint）；\n2. **并集等于 S**：`S₁ ∪ S₂ ∪ … ∪ Sₙ = S`；\n3. **每个 Sᵢ 非空**（none of the Sᵢ is empty）。\n\n则称 `S₁, S₂, …, Sₙ` 是 S 的一个**划分（partition）**。\n\n> 与等价关系的关系：等价关系 ↔ 划分一一对应（等价类构成划分）。这在 DFA 最小化（Myhill-Nerode）里是核心思想。\n\n##### 📚 集合论扩展阅读\n\n| 主题 | 链接 |\n|---|---|\n| 集合（数学）· 中文维基 | https://zh.wikipedia.org/wiki/集合_(数学) |\n| Set (mathematics) · 英文维基 | https://en.wikipedia.org/wiki/Set_(mathematics) |\n| 德摩根定律 | https://zh.wikipedia.org/wiki/德摩根定律 |\n| 幂集 | https://zh.wikipedia.org/wiki/幂集 |\n| 笛卡儿积 | https://zh.wikipedia.org/wiki/笛卡儿积 |\n| 集合划分 | https://zh.wikipedia.org/wiki/集合划分 |\n| 文氏图 | https://zh.wikipedia.org/wiki/文氏图 |\n| 空集 | https://zh.wikipedia.org/wiki/空集 |\n| 子集 | https://zh.wikipedia.org/wiki/子集 |\n| 基数 / Cardinality | https://en.wikipedia.org/wiki/Cardinality |\n| 集合代数（系统教程） | https://en.wikipedia.org/wiki/Algebra_of_sets |\n\n---\n\n### 1.2 函数 Functions\n\n#### 定义（P18）\n\n> **函数是把一个集合的元素，唯一地指派（assign）到另一个集合元素的规则。**\n\n记作 `f : A → B`\n\n- **domain（定义域）** A\n- **range（值域）** B\n\n```\nA = {1, 2, 3, 4, 5}  →  B = {a, b, c}\nf(1) = a\n```\n\n- **全函数（total function）**：若定义域等于 A（A 中每个元素都有像）→ f 是 total function\n- **偏函数（partial function）**：否则 → f 是 partial function\n\n> 图中 `4、5` 在 A 里但没被映射过去，所以这是一个 **partial function**。\n>\n> **为什么重要**：自动机的转移函数 δ 通常是**全函数**（DFA，每个状态对每个符号都有转移），而 NFA 的 δ 映射到**幂集**（`δ: Q × Σ → 2^Q`），\"一输入多输出\"——这正是函数与关系的分界线。\n\n##### 📚 函数扩展阅读\n\n| 主题 | 链接 |\n|---|---|\n| 函数（数学） | https://zh.wikipedia.org/wiki/函数 |\n| Partial function（偏函数） | https://en.wikipedia.org/wiki/Partial_function |\n| 单射、满射与双射 | https://zh.wikipedia.org/wiki/单射、双射与满射 |\n\n---\n\n### 1.3 渐近分析 Asymptotic Analysis\n\n> 🔧 **补充章节**：原 PDF 第 19–20 页的渐近分析定义是矢量图形，无文字层，以下按课程 Example 1.3 反推补齐标准定义。\n\n#### 三种记号\n\n| 记号 | 读作 | 直观含义 | 形式化定义 |\n|---|---|---|---|\n| `f(n) = O(g(n))` | 大 O | f 的增长**不超过** g（上界） | 存在 c>0, n₀，使 ∀n≥n₀：`f(n) ≤ c·g(n)` |\n| `f(n) = Ω(g(n))` | 大 Omega | f 的增长**不少于** g（下界） | 存在 c>0, n₀，使 ∀n≥n₀：`f(n) ≥ c·g(n)` |\n| `f(n) = Θ(g(n))` | 大 Theta | f 与 g **同阶**（紧确界） | 同时满足 O 和 Ω |\n\n> 严格写法：三种记号都要求 g(n) **最终为正**。常用判定法：**看最高次项，丢掉系数和低阶项**。\n\n#### Example 1.3（P21）\n\n```\nf(n) = 2n² + 3n\ng(n) = n³\nh(n) = 10n² + 100\n```\n\n判定：\n\n- `f(n) = O(g(n))` ✔ —— `2n² + 3n` 被 `n³` 控制（当 n 足够大，`2n²+3n ≤ n³`）\n- `g(n) = Ω(h(n))` ✔ —— `n³` 增长快于 `10n² + 100`\n- `f(n) = Θ(h(n))` ✔ —— 两者都是 **n² 阶**，同阶\n\n> **易错**：`Θ` 不是\"相等\"，而是\"同阶\"。`2n²+3n` 与 `10n²+100` 数值不等，但都是 Θ(n²)。\n\n##### 📚 渐近分析扩展阅读\n\n| 主题 | 链接 |\n|---|---|\n| 大 O 符号（中文） | https://zh.wikipedia.org/wiki/大O符号 |\n| Big O notation（英文，定义严谨） | https://en.wikipedia.org/wiki/Big_O_notation |\n| 时间复杂度 | https://en.wikipedia.org/wiki/Time_complexity |\n| 计算复杂性理论 | https://zh.wikipedia.org/wiki/計算複雜性理論 |\n\n---\n\n### 1.4 关系 Relations\n\n#### 定义（P22）\n\n关系是**二元组的集合**：\n\n```\nR = { (x₁,y₁), (x₂,y₂), (x₃,y₃), … }\n记作 xi R yi\n例：R = '>' 时， 2 > 1,  3 > 2,  3 > 1\n```\n\n**关系比函数更一般（more general than functions）**：\n\n| | 函数的约束 | 关系的约束 |\n|---|---|---|\n| 定义域元素 | 值域中**恰好一个**关联元素 | 值域中**可以有多个**关联元素 |\n\n> 也就是说：**每个函数都是一个关系，但关系不一定是函数**。\n> 例：`R = '>'` 中，3 关联 2 又关联 1（多个像）→ 是关系不是函数。\n\n#### 1.4.1 等价关系 Equivalence Relations（P23）\n\n关系 `≡` 是**等价关系**，当且仅当同时满足三条：\n\n1. **自反性 Reflexive**：`x R x`\n2. **对称性 Symmetric**：`x R y ⟹ y R x`\n3. **传递性 Transitive**：`x R y 且 y R z ⟹ x R z`\n\n**最典型的例子：`R = '='`**\n\n```\nx = x                       （自反）\nx = y ⟹ y = x              （对称）\nx = y 且 y = z ⟹ x = z     （传递）\n```\n\n#### Example 1.4（P24）：模 3 同余\n\n在**非负整数集**上定义关系：\n\n```\nx ≡ y  当且仅当  x mod 3 = y mod 3\n```\n\n则 `2 ≡ 5`、`12 ≡ 0`、`0 ≡ 36`。\n\n它是一个等价关系，因为：\n\n- 自反：`x mod 3 = x mod 3` ✔\n- 对称：`x mod 3 = y mod 3 ⟹ y mod 3 = x mod 3` ✔\n- 传递：`x≡y, y≡z ⟹ x mod 3 = z mod 3` ✔\n\n> **它把整数划分成 3 个等价类**：`[0]={0,3,6,…}`、`[1]={1,4,7,…}`、`[2]={2,5,8,…}`。\n> 这正是**模 3 计数 DFA** 的数学依据——用状态记录当前余数是 0/1/2。\n\n##### 📚 关系扩展阅读\n\n| 主题 | 链接 |\n|---|---|\n| 二元关系 | https://zh.wikipedia.org/wiki/二元关系 |\n| 等价关系 | https://zh.wikipedia.org/wiki/等价关系 |\n| 同余（模运算） | https://zh.wikipedia.org/wiki/同余 |\n| 等价类 | https://zh.wikipedia.org/wiki/等价类 |\n| 偏序关系 | https://zh.wikipedia.org/wiki/偏序关系 |\n\n---\n\n### 1.5 图 Graphs\n\n> 图论是自动机的基础：**DFA 的状态转移图就是有向带标签图**。\n\n#### 1.5.1 有向图 Digraph（P25）\n\n```\n节点（Vertices / Nodes）： V = {a, b, c, d, e}\n边（Edges）：             E = {(a,b), (b,c), (b,e), (c,a), (c,e),\n                              (d,c), (e,b), (e,d)}\n```\n\n- **有向边**：`(a,b)` 表示从 a 指向 b（有序对）\n- 本课程的图基本都是**有向图**\n\n#### 1.5.2 带标签图 Labeled Graph（P26）\n\n边上带权值/标签（1、2、3、5、6…）。\n\n> 自动机中，边上的标签就是**输入符号**（a、b、0、1…）。\n\n#### 1.5.3 通路 Walk（P27）\n\n> **Walk 是相邻边构成的序列。**\n\n例如：`(e,d), (d,c), (c,a)` 是一条 walk。\n\n#### 1.5.4 路径 Path（P28）\n\n- **Path（路径 / 迹）**：**边不重复**的 walk\n- **Simple path（简单路径）**：**节点不重复**的 walk（当然边也不重复）\n\n```\n边不重复  ⊃  点不重复\nPath      ⊃  Simple Path\n```\n\n#### 1.5.5 环 Cycle（P29）\n\n- **Cycle（环）**：从某个节点（**base 基点**）出发又回到自身的 walk\n- **Simple cycle（简单环）**：只有 base 节点重复，其余节点不重复\n\n#### 1.5.6 自环 Loop（P30）\n\n**从顶点指向自身的边**。\n\n```\n(v1,v3), (v3,v2)                → 从 v1 到 v2 的 simple path\n(v1,v3), (v3,v3), (v3,v1)       → 是 cycle，但不是 simple cycle\n                                  （v3 重复了两次）\n顶点 v3 上有一个 loop\n```\n\n#### 1.5.7 欧拉回路 Euler Tour（P31）\n\n> **包含每条边恰好一次的环。**（俗称\"一笔画\"）\n\n判定条件（有向图）：每个顶点的**入度 = 出度**，且所有有边顶点在同一连通分量。\n\n#### 1.5.8 哈密顿环 Hamiltonian Cycle（P32）\n\n> **包含所有节点的简单环。**\n\n|  | 欧拉回路 | 哈密顿环 |\n|---|---|---|\n| 覆盖对象 | **每条边**恰好一次 | **每个节点**恰好一次 |\n| 复杂度 | 多项式时间可判定 | **NP-完全**（很难） |\n\n#### 1.5.9 枚举所有简单路径 Finding All Simple Paths（P33–P37）\n\n以 **c 为起点（origin）**，逐步扩展（本质 = **DFS / BFS 遍历**）：\n\n```\nStep 1:  (c,a)\n         (c,e)\n\nStep 2:  (c,a), (a,b)\n         (c,e), (e,b)\n         (c,e), (e,d)\n\nStep 3:  (c,a), (a,b), (b,e)\n         （其余分支无法继续扩展，或会重复访问节点）\n\nStep 4:  (c,a), (a,b), (b,e), (e,d)\n```\n\n**从 c 出发的全部简单路径**：\n\n```\n(c,a)\n(c,a),(a,b)\n(c,a),(a,b),(b,e)\n(c,a),(a,b),(b,e),(e,d)\n(c,e)\n(c,e),(e,b)\n(c,e),(e,d)\n```\n\n> 为什么 `(c,e),(e,b)` 之后停了？因为 b 的出边是 `(b,c)` 和 `(b,e)`，c 和 e 都已在路径上 → 违反\"节点不重复\"。\n>\n> **算法意义**：这正是后面\"判断某个字符串能否被自动机接受\"、\"枚举文法推导\"的图搜索原型。\n\n#### 1.5.10 树 Trees（P38–P39）\n\n- **树是无环的连通图**（Trees have no cycles）\n\n术语（P38）：\n\n```\nroot（根）\n ├── parent（父节点）/ child（子节点）\n └── leaf（叶子，无子节点）\n```\n\n层次与高度（P39）：\n\n```\nLevel 0   ← root\nLevel 1\nLevel 2\nLevel 3   ← leaf\n\nHeight = 3   （最大层数）\n```\n\n##### 📚 图论扩展阅读\n\n| 主题 | 链接 |\n|---|---|\n| 图论 | https://zh.wikipedia.org/wiki/图论 |\n| 有向图 | https://zh.wikipedia.org/wiki/有向图 |\n| 路径（图论） | https://zh.wikipedia.org/wiki/路径_(图论) |\n| 欧拉回路 / 一笔画 | https://zh.wikipedia.org/wiki/欧拉回路 |\n| 哈密顿图 | https://zh.wikipedia.org/wiki/哈密顿图 |\n| 树（图论） | https://zh.wikipedia.org/wiki/树_(图论) |\n| Handshaking lemma（度和公式） | https://en.wikipedia.org/wiki/Handshaking_lemma |\n| 深度优先搜索 DFS | https://zh.wikipedia.org/wiki/深度优先搜索 |\n| 广度优先搜索 BFS | https://zh.wikipedia.org/wiki/广度优先搜索 |\n\n---\n\n### 1.6 证明技巧 Proof Techniques\n\n三种基本方法（P40）：\n\n1. **Direct / Constructive Proof（直接 / 构造性证明）**\n2. **Proof by Induction（归纳证明）**\n3. **Proof by Contradiction（反证法）**\n\n---\n\n#### 1.6.1 直接证明 / 构造性证明（P41–P42）\n\n> 若要证「**若 X 则 Y**」：假设 X 为真，直接推出 Y 为真。\n\n例：X = 下雨，Y = 人行道会湿。\n\n> 🔧 第 42 页的具体例题是图片，无文字层。\n\n---\n\n#### 1.6.2 归纳证明 Proof by Induction（P43–P48）\n\n##### 一般形式（P43）\n\n有命题序列 `P₁, P₂, P₃, …`，若知道：\n\n1. 存在某个 b，使 `P₁, P₂, …, P_b` 为真；\n2. 对任意 `k ≥ b`，`P₁, …, P_k` 蕴含 `P_{k+1}`；\n\n则**每个 Pᵢ 都为真**。\n\n##### 三步模板（P44）—— 考试必背\n\n| 步骤 | 名称 | 要做什么 |\n|---|---|---|\n| 1 | **Inductive basis（归纳基础）** | 找出 `P₁ … P_b` 并证明它们为真（通常是最小规模的情形） |\n| 2 | **Inductive hypothesis（归纳假设）** | 假设对任意 `k ≥ b`，`P₁ … P_k` 都为真 |\n| 3 | **Inductive step（归纳步）** | 由假设推出 `P_{k+1}` 为真 |\n\n> **注意这里用的是\"强归纳\"（strong induction）**：假设的是 `P₁…P_k` 全部为真，而不只是 `P_k`。\n\n##### Example 1.5（P45–P48）：二叉树叶子数上界\n\n**定理**：高度为 n 的二叉树**至多有 2ⁿ 个叶子**。\n\n令 `L(i)` = 高度为 i 的任意子树的最大叶子数。要证：`L(i) ≤ 2ⁱ`。\n\n**① 归纳基础**：\n```\nL(0) = 1   （只有根节点，根本身就是叶子）\n2⁰ = 1     ✔\n```\n\n**② 归纳假设**：\n```\n假设对所有 i = 0, 1, …, k，都有 L(i) ≤ 2ⁱ\n```\n\n**③ 归纳步**：需证 `L(k+1) ≤ 2^(k+1)`\n\n关键观察：**从高度 k 长到 k+1 时，第 k 层的每个叶子最多长出 2 个新节点**。\n\n```\n       高度 k    ───────────  L(k) ≤ 2ᵏ\n       高度 k+1  ───────────  L(k+1) ≤ 2 · L(k) ≤ 2 · 2ᵏ = 2ᵏ⁺¹  ∎\n```\n\n> 讲义里 `2n`（PDF 上标丢失）实际是 **2ⁿ**。\n\n##### Remark：递归 Recursion（P49）\n\n> **归纳法 ≠ 递归**（Recursion is another thing）。归纳是**证明**技术，递归是**定义/计算**方法。\n\n递归函数示例（Fibonacci）：\n```\nf(n) = f(n-1) + f(n-2)\nf(0) = 1,  f(1) = 1\n```\n\n##### Example 1.6（P50–P51）：直线分割平面\n\n**问题**：n 条**两两相交**的直线把平面分成多少个区域？\n\n```\n1 条线 → 2 个区域\n2 条线 → 4 个区域\n3 条线 → 7 个区域\n```\n\n**用递推求解！** 关键洞察：加入第 n+1 条线时，它被前 n 条线切成 n+1 段，**每段把一个旧区域一分为二**，因此新增 n+1 个区域。\n\n```\nA(n+1) = A(n) + n + 1,   n = 1, 2, …\nA(1) = 2,  A(2) = 4,  A(3) = 7,  A(4) = 11\n```\n\n**闭式解**（把递推式展开求和）：\n\nA(n) = A(1) + ∑ᵢ₌₁ⁿ⁻¹(i+1) = 2 + (n-1)(n+2)/2 = n(n+1)/2 + 1\n\n验证：`A(1)=2`、`A(2)=4`、`A(3)=7`、`A(4)=11` ✔\n\n---\n\n#### 1.6.3 反证法 Proof by Contradiction（P52）\n\n> 要证命题 P 为真：\n> 1. **假设 P 为假**；\n> 2. 由此推出一个**矛盾/错误的结论**；\n> 3. 因此 **P 必然为真**。\n\n##### Example 1.7（P53–P54）：√2 是无理数\n\n**定理**：√2 不是有理数（is not rational）。\n\n**证明**：\n\n反设 √2 是有理数，则\n√2 = n/m\n其中 n、m 为**互质**（no common factors）的整数。\n\n两边平方：\n2 = n²/m²   ⟹   2m² = n²\n\n因此 `n²` 是偶数 ⟹ **n 是偶数**，设 `n = 2k`：\n\n2m² = (2k)² = 4k²   ⟹   m² = 2k²\n\n因此 `m²` 是偶数 ⟹ **m 也是偶数**，设 `m = 2p`。\n\n于是 m 和 n **都有公因子 2**，与\"互质\"假设**矛盾**！\n\n∴ √2 ∉ ℚ    ■\n\n> **这是本课程证明模板的范本**：后面证明「某语言不是正则语言」用的泵引理，本质也是反证法。\n\n##### 📚 证明技巧扩展阅读\n\n| 主题 | 链接 |\n|---|---|\n| 数学归纳法 | https://zh.wikipedia.org/wiki/数学归纳法 |\n| 反证法 | https://zh.wikipedia.org/wiki/反证法 |\n| 直接证明 | https://zh.wikipedia.org/wiki/直接证明 |\n| 无理数（含 √2 经典证明） | https://zh.wikipedia.org/wiki/无理数 |\n| 递归 | https://zh.wikipedia.org/wiki/递归 |\n| 数学证明（总览） | https://zh.wikipedia.org/wiki/數學證明 |\n\n---\n\n## 二、三个基本概念 Three Basic Concepts\n\n（P56）\n\n| 概念 | 角色 | 本章 |\n|---|---|---|\n| **Languages 语言** | 被描述的对象（字符串的集合） | ✔ 详述 |\n| **Grammars 文法** | **生成**语言的装置（生成器 generator） | ✔ 详述 |\n| **Automata 自动机** | **识别**语言的装置（识别器 recognizer） | 第 2 章讨论 |\n\n> 一句话关系：**文法生成语言，自动机识别语言**。本课程的主线就是研究\"文法 ↔ 自动机\"的对应关系（乔姆斯基谱系）。\n\n##### 📚 概念总览\n\n| 主题 | 链接 |\n|---|---|\n| 形式语言 | https://zh.wikipedia.org/wiki/形式语言 |\n| 形式文法 | https://zh.wikipedia.org/wiki/形式文法 |\n| 自动机 | https://zh.wikipedia.org/wiki/自动机 |\n| 乔姆斯基谱系 | https://zh.wikipedia.org/wiki/乔姆斯基谱系 |\n| Chomsky hierarchy（英文） | https://en.wikipedia.org/wiki/Chomsky_hierarchy |\n| 自动机理论 | https://en.wikipedia.org/wiki/Automata_theory |\n\n---\n\n## 三、语言 Languages\n\n### 3.1 字母表与字符串（P57–P58）\n\n- **语言是字符串的集合**（A language is a set of strings）\n- **字符串 String**：字母表中符号构成的序列。例：`\"cat\"`、`\"dog\"`、`\"house\"`\n- **字母表 Alphabet**：符号的有限集合，记作 **Σ**\n\n```\nΣ = {a, b, c, …, z}     英文字母表\nΣ = {a, b}              本课程最常用的二元字母表\n```\n\n在 `Σ = {a, b}` 上的字符串举例：\n\n```\nw = abba\nv = aaabbb\nu = ab\naabbaaba, baba, abba, ab, a, …\n```\n\n##### 📚 链接\n- 字母表（计算机科学）：https://zh.wikipedia.org/wiki/字母表\n- String (computer science)：https://en.wikipedia.org/wiki/String_(computer_science)\n\n---\n\n### 3.2 字符串运算\n\n#### 3.2.1 连接 Concatenation（P59）\n\n```\nw = a₁a₂…aₙ ,  v = b₁b₂…bₘ\nwv = a₁a₂…aₙb₁b₂…bₘ      （首尾相接）\n```\n\n例：`w = aaa`，`v = bbb` → `wv = aaabbb`\n\n> **连接不满足交换律**：`wv ≠ vw`（一般情况）。\n\n#### 3.2.2 反转 Reverse（P60）\n\n```\nw = a₁a₂…aₙ\nwᴿ = aₙ…a₂a₁\n```\n\n例：`w = ababaaabbb` → `wᴿ = bbbaaababa`\n\n#### 3.2.3 长度 Length（P61）\n\n```\nw = a₁a₂…aₙ   →   |w| = n\n```\n\n```\n|a| = 1 ,  |aa| = 2 ,  |abba| = 4 ,  |λ| = 0\n```\n\n#### 3.2.4 连接后的长度（P62）\n\n\\|uv\\| = \\|u\\| + \\|v\\|\n\n例：`|u| = 3`、`|v| = 5` → `|uv| = 8`\n\n#### 3.2.5 空串 Empty String λ（P63）\n\n不含任何符号的字符串，记作 **λ**（也常写作 ε）。\n\n```\nλw = wλ = w           （λ 是连接的单位元）\n|λ| = 0\nabba = λabba = abbaλ = abbaλλ\n```\n\n#### 3.2.6 子串 Substring（P64）\n\n> **子串 = 连续的字符子序列**（a subsequence of **consecutive** characters）\n\n| 字符串 | 子串示例 |\n|---|---|\n| `abbab` | `ab`, `bba`, `b`, `abbab` |\n| `abbab` | `abba` |\n\n> ⚠️ **子串必须连续**。这与后面\"子序列 subsequence\"不同。\n\n#### 3.2.7 前缀与后缀 Prefix / Suffix（P65）\n\n若 `w = uv`：\n\n- **u 是 w 的前缀（prefix）**\n- **v 是 w 的后缀（suffix）**\n\n```\nw = abbab\n\n前缀： λ, a, ab, abb, abba, abbab\n后缀： λ, b, ab, bab, bbab, abbab\n```\n\n> 空串 λ 和自身 w 都既是前缀也是后缀。\n\n#### 3.2.8 幂运算 wⁿ（P66）\n\n```\nwⁿ = ww…w  （n 个 w 连接）\nw⁰ = λ\n```\n\n例：`(abba)² = abbaabba`，`(abba)⁰ = λ`\n\n---\n\n### 3.3 Σ* 与 Σ+（P67–P68）\n\n#### Kleene 星号 Σ*\n\n> **Σ\\* = 字母表 Σ 上所有可能字符串的集合**（含空串）\n\n```\nΣ = {a, b}\nΣ* = { λ, a, b, aa, ab, ba, bb, aaa, aab, … }\n```\n\n#### 正闭包 Σ+\n\n> **Σ⁺ = Σ\\* 去掉空串**\n\nΣ⁺ = Σ\\* - \\{λ\\}\n\n```\nΣ⁺ = { a, b, aa, ab, ba, bb, aaa, aab, … }\n```\n\n---\n\n### 3.4 语言的定义与运算（P69–P78）\n\n#### 3.4.1 语言的定义（P69）\n\n> **语言是 Σ\\* 的任意子集**（A language is any subset of Σ\\*）\n\n有限语言示例：\n\n```\nL = { λ, a, baa, ab, baba, aabaaa, … }   （有限个字符串）\n```\n\n#### 3.4.2 ⚠️ 关键区分：∅ vs \\{λ\\}（P70）\n\n| 对象 | 含义 | 集合大小 | 字符串长度 |\n|---|---|---|---|\n| `∅` (= `{}`) | **空语言**，不含任何字符串 | `\\|∅\\| = 0` | — |\n| `{λ}` | **只含空串的语言** | `\\|{λ}\\| = 1` | `\\|λ\\| = 0` |\n\n∅ ≠ \\{λ\\}\n\n> **这是本章最高频的考点/陷阱。** Σ⁰ = \\{λ\\}，L⁰ = \\{λ\\}，但 ∅ 的闭包是 \\{λ\\} 而不是 ∅。\n\n#### 3.4.3 无限语言示例（P71）\n\nL = \\{aⁿ bⁿ : n ≥ 0\\}\n\n```\nλ, ab, aabb, aaabbb, aaaaabbbbb ∈ L\nabb ∉ L        （a 的个数 ≠ b 的个数）\n```\n\n#### 3.4.4 语言上的集合运算（P72）\n\n语言是集合，所以**并、交、差、补**都适用：\n\n```\nL₁ ∪ L₂ = {…}      并\nL₁ ∩ L₂ = {…}      交\nL₁ − L₂ = {…}      差\nL̄ = Σ* − L         补（相对于 Σ*）\n```\n\n> **补的定义域是 Σ\\***：语言的补 = Σ\\* 中不属于 L 的所有字符串。\n\n#### 3.4.5 语言的反转 Reverse（P73）\n\nLᴿ = \\{ wᴿ : w ∈ L \\}\n\n例：\n```\nL = { aⁿbⁿ : n ≥ 0 }   →   Lᴿ = { bⁿaⁿ : n ≥ 0 }\n```\n\n#### 3.4.6 语言的连接 Concatenation（P74）\n\nL₁ L₂ = \\{ xy : x ∈ L₁, y ∈ L₂ \\}\n\n例：`{a, ab} · {ba, aab} = {aba, aaab, abba, abaab}`\n\n#### 3.4.7 语言的幂 Lⁿ（P75）\n\n```\nLⁿ = LL…L （n 个 L 连接）\nL⁰ = {λ}          ← 特别注意，不是 ∅！\n```\n\n例：`L = {a, b}` → `L² = {aa, ab, ba, bb}`，`L³ = {aaa, aab, aba, abb, baa, bab, bba, bbb}`\n\n#### 3.4.8 更多示例（P76）\n\n```\nL₁ = { aⁿbⁿ : n ≥ 0 }\nL₂ = { aⁿbᵐaⁿbᵐ : n ≥ 0, m ≥ 0 }     注意 n 与 m 相互独立（unrelated）\n```\n\n> 例：`aabbaaabbb ∈ L₂`？—— 需要写成 `a²b²a³b³` 形式，n=2、m=3 ✔\n\n#### 3.4.9 Kleene 星闭包 Star-Closure（P77）\n\nL\\* = L⁰ ∪ L¹ ∪ L² ∪ ⋯\n\n例：`L = {a, bb}`：\n\n```\nL⁰ = {λ}\nL¹ = {a, bb}\nL² = {aa, abb, bba, bbbb}\nL³ = {aaa, aabb, abba, …}\nL* = { λ, a, bb, aa, abb, bba, bbbb, aaa, … }\n```\n\n#### 3.4.10 正闭包 Positive Closure（P78）\n\nL⁺ = L¹ ∪ L² ∪ L³ ∪ ⋯ = L\\* - \\{λ\\}\n\n```\nL = {a, bb}  →  L⁺ = { a, bb, aa, abb, bba, bbbb, aaa, … }\n```\n\n> ⚠️ **特殊情况**：若 `λ ∈ L`，则 `L⁺ = L*`（因为 L* 里的东西已经都能由 L¹… 生成）。\n> 而 `∅* = {λ}`（因为 ∅⁰ = \\{λ\\}），`∅⁺ = ∅`。\n\n##### 📚 语言与字符串扩展阅读\n\n| 主题 | 链接 |\n|---|---|\n| 形式语言 | https://zh.wikipedia.org/wiki/形式语言 |\n| Kleene 星号 | https://zh.wikipedia.org/wiki/Kleene星号 |\n| Formal language（英文，含闭包运算严格定义） | https://en.wikipedia.org/wiki/Formal_language |\n| Kleene star（英文） | https://en.wikipedia.org/wiki/Kleene_star |\n| 字符串 | https://zh.wikipedia.org/wiki/字符串 |\n| 正则表达式 | https://en.wikipedia.org/wiki/Regular_expression |\n\n---\n\n## 四、文法 Grammars\n\n### 4.1 什么是文法（P79–P81）\n\n> Wikipedia 说：语言可以被描述为**符号系统**以及**操纵这些符号的文法（规则）**；文法是对语言使用规则的研究。\n\n**英语造句的类比**（P80）：\n\n```\nSentence（句子）      = Noun Phrase（名词短语） + Verb Phrase（动词短语）\nNoun Phrase          = Name（如 Joe）  或  Article + Noun（如 the car）\nVerb Phrase          = Verb（如 runs）  或  Verb + Prepositional Phrase\nPrepositional Phrase = Preposition + Noun Phrase（如 from the car）\n```\n\n**派生过程**（P81）：判断 \"Joe runs from the car.\" 是否合法\n\n```\nSentence\n = noun phrase + verb phrase\n = noun + verb phrase\n = Name + verb phrase\n = Joe + verb phrase\n = Joe + verb + prepositional phrase\n = Joe + verb + preposition + noun phrase\n = Joe + verb + from + noun phrase\n = Joe + verb + from + article + noun\n = Joe + verb + from + the + car\n = Joe + runs + from + the + car\n```\n\n→ **Valid sentence! ✔**\n\n> 这个过程就是**推导（derivation）**：从抽象符号 `Sentence` 一步步替换，最终得到只含具体单词的句子。形式文法做的完全一样，只是把\"单词\"换成\"终结符\"。\n\n---\n\n### 4.2 Definition 1.1：文法的形式定义（P82）\n\n> **文法 G 是一个四元组：`G = (V, T, S, P)`**\n\n| 分量 | 名称 | 含义 |\n|---|---|---|\n| **V** | variables（变量 / 非终结符） | 有限集合，可被继续替换的符号 |\n| **T** | terminals（终结符） | 有限集合，最终字符，不可再替换 |\n| **S** | start variable（开始符号） | `S ∈ V`，推导的起点 |\n| **P** | productions（产生式 / 规则） | 有限集合，形如 `x → y` |\n\n约束：`x ∈ (V ∪ T)⁺`（左侧至少一个符号），`y ∈ (V ∪ T)*`（右侧可为空）\n\n**示例**：\n\n```\nG = ( {S}, {a, b}, S, P )\nP:  S → aSb\n    S → λ\n```\n\n---\n\n### 4.3 推导 Derivation（P83）\n\n产生式 `x → y` 规定文法如何把一个串**变换**成另一个串。\n\n**一步推导（⇒）**：若 `A → β` 是产生式，且\n\n```\nα = α₁ A α₂\nγ = α₁ β α₂\n```\n\n则称 **γ 可由 α 一步推导得到**，记作 `α ⇒ γ`。\n\n**多步推导（⇒\\*）**：`α ⇒* γ` 表示 γ 可由 α 经**零步或多步**推导得到。\n\n---\n\n### 4.4 Definition 1.2：文法生成的语言（P84）\n\n> 设 `G = (V, T, S, P)`，则\n> L(G) = \\{ w ∈ T\\* : S ⇒\\* w \\}\n> 称为 **G 生成的语言**。\n\n- 若 `w ∈ L(G)`，则序列 `S ⇒ w₁ ⇒ w₂ ⇒ … ⇒ wₙ ⇒ w` 称为句子 w 的一个**推导（derivation）**\n- `S, w₁, w₂, …, wₙ` 称为**句型（sentential forms）**\n\n> **句型**可以含变量（如 `aaSbb`）；**句子（sentence）**只含终结符（如 `aabb`）。\n\n---\n\n### 4.5 Example 1.11（P85）\n\n```\nG = ( {S}, {a, b}, S, P )\nP:  S → aSb\n    S → λ\n```\n\n推导：\nS ⇒ aSb ⇒ aaSbb ⇒ aabb\n\n即 `S ⇒* aabb`。\n\n- `aabb` 是 L(G) 中的一个**句子**（只含终结符）\n- `aaSbb` 是**句型**（含变量 S）\n- **生成的语言**：`L(G) = { aⁿbⁿ : n ≥ 0 }`\n\n---\n\n### 4.6 Example 1.12（P86）：构造文法\n\n**任务**：构造生成 `L = { aⁿbⁿ⁺¹ : n ≥ 0 }` 的文法。\n\n思路：沿用上例（`S → aSb, S → λ`）生成 `aⁿbⁿ`，只需**多生成一个 b**。\n\n```\nG = ( {S, A}, {a, b}, S, P )\nP:  S → Ab\n    A → aAb\n    A → λ\n```\n\n推导：`S ⇒ Ab ⇒ aAbb ⇒ aaAbbb ⇒ aabbb` ✔（`a²b³`，n=2）\n\n> **技巧**：引入辅助变量 A 负责\"配对部分\"，S 负责\"补齐多余的 b\"。\n\n---\n\n### 4.7 Example 1.13（P87–P88）：含相等个数的语言\n\n```\nG = ( {S}, {a, b}, S, P )\nP:  S → SS\n    S → λ\n    S → aSb\n    S → bSa\n```\n\n设 `n_a(w)`、`n_b(w)` 分别表示串 w 中 a、b 的个数。\n\n**问题**：这个文法生成的语言是否为 `L = { w : n_a(w) = n_b(w) }`？（a、b 个数相等的所有串）\n\n**用归纳法证明**（证明\"L 中每个串都能被 G 推导出来\"，即 `L ⊆ L(G)`）：\n\n- **归纳基础**：n = 1 时（长度 ≤ 2 的串：`λ`、`ab`、`ba`）显然可由 G 推出。\n- **归纳假设**：假设 L 中所有长度 `≤ 2n` 的串都能由 G 推导。\n- **归纳步**：取 L 中任意长度为 `2n+2` 的串 w：\n  - **情况 1**：`w = a w₁ b`（或 `w = b w₁ a`）\n    则 `w₁ ∈ L` 且 `|w₁| = 2n`，由假设 `S ⇒* w₁`。\n    于是 `S ⇒ aSb ⇒* a w₁ b = w` ✔（对 `bSa` 同理）\n  - **情况 2**：否则\n    w 可拆分为 `w = w₁ w₂`，其中 `w₁, w₂ ∈ L` 且长度都 ≤ 2n。\n    由假设 `S ⇒* w₁`、`S ⇒* w₂`。\n    于是 `S ⇒ SS ⇒* w₁ S ⇒* w₁ w₂ = w` ✔\n\n> 这个例子展示了**归纳法在文法正确性证明中的标准用法**：按字符串长度做归纳。\n\n---\n\n### 4.8 文法的等价（P89）\n\n> 两个文法 G₁、G₂ **等价**，当且仅当它们生成相同的语言：`L(G₁) = L(G₂)`。\n\n**Example 1.14**：\n\n```\nG₁ = ( {S}, {a, b}, S, P₁ )\nP₁: S → aSb | λ\n\nG₂ = ( {S, A}, {a, b}, S, P₂ )\nP₂: S → aAb | λ\n    A → aAb | λ\n```\n\n两者都生成 `{ aⁿbⁿ : n ≥ 0 }`，因此 **G₁ ≡ G₂**。\n\n> **考点**：判断两文法是否等价 → 分别求 L(G)，看是否相等。注意\"文法不同 ≠ 语言不同\"。\n\n##### 📚 文法扩展阅读\n\n| 主题 | 链接 |\n|---|---|\n| 形式文法 | https://zh.wikipedia.org/wiki/形式文法 |\n| Formal grammar（英文） | https://en.wikipedia.org/wiki/Formal_grammar |\n| 上下文无关文法 | https://en.wikipedia.org/wiki/Context-free_grammar |\n| 正则文法 / Regular grammar | https://en.wikipedia.org/wiki/Regular_grammar |\n| 巴科斯-诺尔范式 BNF | https://zh.wikipedia.org/wiki/巴科斯-诺尔范式 |\n| 短语结构文法 | https://en.wikipedia.org/wiki/Phrase_structure_grammar |\n| 推导与语法树（解析） | https://en.wikipedia.org/wiki/Parse_tree |\n| 生成文法 | https://en.wikipedia.org/wiki/Generative_grammar |\n\n---\n\n## 五、自动机 Automata（承上启下）\n\n讲义明确标注「will discuss in Chap. 2」（P56），此处给出**预告性质的知识地图**，便于建立整体框架。\n\n### 5.1 乔姆斯基谱系 Chomsky Hierarchy\n\n| 类型 | 文法（生成器） | 语言类 | 自动机（识别器） |\n|---|---|---|---|\n| **Type-3** | 正则文法（右线性 / 左线性） | 正则语言 | 有限自动机 FA（DFA / NFA） |\n| **Type-2** | 上下文无关文法 CFG | 上下文无关语言 | 下推自动机 PDA（带栈） |\n| **Type-1** | 上下文有关文法 | 上下文有关语言 | 线性有界自动机 LBA |\n| **Type-0** | 无限制文法 | 递归可枚举语言 | 图灵机 TM |\n\n> **课程主线**：沿谱系自下而上推进——正则语言 → 上下文无关语言 → 图灵机。\n\n### 5.2 本章与后续的联系\n\n| 本章知识点 | 后续用途 |\n|---|---|\n| 幂集 `2^S` | NFA → DFA 的子集构造法 |\n| 等价关系 / 划分 | DFA 最小化（Myhill-Nerode） |\n| 笛卡尔积 `Q × Σ` | 转移函数 δ 的定义域 |\n| 有向带标签图 | 状态转移图 |\n| 归纳法 | 证明文法生成的语言、证明泵引理 |\n| 反证法 | 泵引理证\"非正则\" |\n| Kleene 闭包 `L*` | 正则表达式、正则语言的闭包性质 |\n| 字符串长度归纳 | 语法分析、推导正确性证明 |\n\n##### 📚 自动机扩展阅读\n\n| 主题 | 链接 |\n|---|---|\n| 有限状态机 | https://zh.wikipedia.org/wiki/有限状态机 |\n| 确定有限状态自动机 DFA | https://en.wikipedia.org/wiki/Deterministic_finite_automaton |\n| 非确定有限状态自动机 NFA | https://en.wikipedia.org/wiki/Nondeterministic_finite_automaton |\n| 正则语言 | https://en.wikipedia.org/wiki/Regular_language |\n| 正则表达式 | https://en.wikipedia.org/wiki/Regular_expression |\n| 正则语言的泵引理 | https://en.wikipedia.org/wiki/Pumping_lemma_for_regular_languages |\n| Myhill–Nerode 定理 | https://en.wikipedia.org/wiki/Myhill%E2%80%93Nerode_theorem |\n| 下推自动机 | https://en.wikipedia.org/wiki/Pushdown_automaton |\n| 上下文无关语言 | https://en.wikipedia.org/wiki/Context-free_language |\n| 图灵机 | https://en.wikipedia.org/wiki/Turing_machine |\n\n---\n\n## 六、易错点清单\n\n| # | 易错点 | 正确理解 |\n|---|---|---|\n| 1 | `∅` 与 `{λ}` 混淆 | `∅` 是空语言（大小 0）；`{λ}` 是含空串的语言（大小 1）。**`∅ ≠ {λ}`** |\n| 2 | `L⁰` 是什么 | `L⁰ = {λ}`（**不是 ∅**）。所以 `∅* = {λ}`，但 `∅⁺ = ∅` |\n| 3 | `Σ*` 与 `Σ⁺` | `Σ⁺ = Σ* − {λ}`，只差一个空串 |\n| 4 | 差运算不对称 | `A − B ≠ B − A` |\n| 5 | 笛卡尔积有序 | `A × B ≠ B × A` |\n| 6 | Path vs Simple Path | Path：边不重复；Simple Path：点不重复（后者更强） |\n| 7 | 欧拉回路 vs 哈密顿环 | 前者覆盖**每条边**一次；后者覆盖**每个节点**一次 |\n| 8 | `O` vs `Θ` | `O` 是上界；`Θ` 是同阶（同时是上界和下界） |\n| 9 | 归纳 vs 递归 | 归纳是**证明**手段；递归是**定义/计算**手段 |\n| 10 | 偏函数 vs 全函数 | 定义域是否**覆盖整个 A** |\n| 11 | 子串 vs 子序列 | 子串必须**连续** |\n| 12 | 补相对谁而言 | 语言的补是相对 **Σ\\***，不是相对任意全集 |\n| 13 | 文法不同 ≠ 语言不同 | 判断等价要看 `L(G)` 是否相同 |\n| 14 | 二叉树叶子上界 | 高度 n → 至多 **2ⁿ** 个叶子（不是 2n） |\n| 15 | 句型 vs 句子 | 句型可含变量；句子只含终结符 |\n\n---\n\n## 七、自测题（带思路提示）\n\n\u003cdetails>\n\u003csummary>\u003cb>集合论\u003c/b>（点击展开）\u003c/summary>\n\n1. 设 `A = {1,2,3}`，`U = {1,…,7}`，求 `Ā`、`A ∩ Ā`、`2^|A|`。\n2. 用德摩根定律化简 `¬(x∈A ∧ x∈B)`。\n3. 证明：`A ⊆ B` 当且仅当 `A ∩ B = A`。\n\n**提示**：1) `Ā = {4,5,6,7}`，`A ∩ Ā = ∅`，`2³ = 8`。2) `x ∉ A ∨ x ∉ B`。3) 两边互相包含。\n\u003c/details>\n\n\u003cdetails>\n\u003csummary>\u003cb>关系与划分\u003c/b>\u003c/summary>\n\n4. 在整数集上定义 `x R y ⟺ x − y` 是偶数。它是等价关系吗？等价类是什么？\n5. 例 1.4 中模 3 的等价类有几个？写出全部。\n\n**提示**：4) 是（自反/对称/传递都成立），2 个等价类：奇数集、偶数集。5) 3 个：`[0]`、`[1]`、`[2]`。\n\u003c/details>\n\n\u003cdetails>\n\u003csummary>\u003cb>图论\u003c/b>\u003c/summary>\n\n6. 讲义 P25 的图中，从 a 出发有哪些简单路径？有无欧拉回路？\n7. \"边不重复\"与\"点不重复\"哪个条件更强？\n\n**提示**：6) 分别列出；检查每点入度是否等于出度。7) \"点不重复\"更强。\n\u003c/details>\n\n\u003cdetails>\n\u003csummary>\u003cb>证明技巧\u003c/b>\u003c/summary>\n\n8. 用归纳法证明：`1 + 2 + … + n = n(n+1)/2`。\n9. 用归纳法证明：高度 n 的二叉树至多 `2ⁿ` 个叶子（复现例 1.5）。\n10. 用反证法证明：√3 是无理数（模仿例 1.7）。\n11. 求 n 条直线分割平面的区域数闭式解（复现例 1.6）。\n\n**提示**：11) `A(n) = n(n+1)/2 + 1`。\n\u003c/details>\n\n\u003cdetails>\n\u003csummary>\u003cb>语言与闭包\u003c/b>\u003c/summary>\n\n12. 设 `L = {λ, a}`，求 `L*`、`L⁺`。\n13. 判断正误：`∅* = ∅`；`{λ}* = {λ}`；`L·∅ = ∅`；`L·{λ} = L`。\n14. `Σ = {a,b}`，`|Σ*|` 是多少？它是可数无穷吗？\n\n**提示**：12) `L* = L⁺ = {λ, a, aa, aaa, …} = a*`。13) 错、对、对、对。14) 可数无穷。\n\u003c/details>\n\n\u003cdetails>\n\u003csummary>\u003cb>文法\u003c/b>\u003c/summary>\n\n15. 构造生成 `L = { aⁿb²ⁿ : n ≥ 0 }` 的文法。\n16. 构造生成 `L = { w ∈ {a,b}* : |w| 为偶数 }` 的文法。\n17. 例 1.11 中文法 `S → aSb | λ` 生成的语言是什么？\n18. 判断 `G₁: S → aSb | λ` 与 `G₂: S → aAb | λ, A → aAb | λ` 是否等价。\n\n**提示**：15) `S → aSbb | λ`。16) `S → aA | bA | λ, A → aS | bS`。17) `{aⁿbⁿ : n≥0}`。18) 等价。\n\u003c/details>\n\n---\n\n## 八、外部学习资源总表\n\n### 8.1 视频课程 / 公开课（系统学习，推荐优先看）\n\n| 资源 | 链接 | 说明 |\n|---|---|---|\n| **MIT OCW 6.045J** Automata, Computability, and Complexity | https://ocw.mit.edu/courses/6-045j-automata-computability-and-complexity-spring-2011/ | 免费，含讲义/作业/视频，难度偏高但最系统 |\n| **Stanford CS103** Mathematical Foundations of Computing | https://web.stanford.edu/class/cs103/ | 数学基础讲得极好，正好补本课第 1 章（集合/证明/归纳） |\n| **Coursera: Automata**（Jeff Ullman 主讲） | https://www.coursera.org/learn/automata | 教材作者亲授，与 Hopcroft/Ullman 教材配套 |\n| Cornell CS4820 / 其他 | 在各校课程页搜索 \"Theory of Computation\" | 可选 |\n| 中国大学 MOOC（搜「形式语言与自动机」） | https://www.icourse163.org/ | 中文课程，可在站内搜索关键词 |\n\n### 8.2 图文教程（速查 / 刷题）\n\n| 资源 | 链接 | 说明 |\n|---|---|---|\n| GeeksforGeeks — Theory of Computation & Automata Tutorials | https://www.geeksforgeeks.org/theory-of-computation-automata-tutorials/ | 条目细、例子多，适合考前速查 |\n| TutorialsPoint — Automata Theory | https://www.tutorialspoint.com/automata_theory/index.htm | 入门友好，一页一个概念 |\n| Brilliant — Formal Languages / FSM | https://brilliant.org/wiki/finite-state-machines/ | 交互式，适合建立直觉 |\n\n### 8.3 实践工具\n\n| 工具 | 链接 | 说明 |\n|---|---|---|\n| **JFLAP** | https://www.jflap.org/ | **强烈推荐**。可视化构造 DFA/NFA/PDA/图灵机、做文法推导、子集构造、最小化——本课几乎所有概念都能动手验证 |\n| Regex101 | https://regex101.com/ | 练习正则表达式（对应正则语言） |\n\n### 8.4 经典教材\n\n| 书名 | 说明 | 参考链接 |\n|---|---|---|\n| Peter Linz, *An Introduction to Formal Languages and Automata* | **本讲义的直接来源**（Ch.1、例 1.1–1.14 编号一致），入门最友好 | 出版商：Jones & Bartlett |\n| Hopcroft, Motwani & Ullman, *Introduction to Automata Theory, Languages, and Computation* | 俗称\"龙书（自动机版）\"，标准研究生教材 | https://en.wikipedia.org/wiki/Introduction_to_Automata_Theory,_Languages,_and_Computation |\n| Michael Sipser, *Introduction to the Theory of Computation* | 讲解清晰，证明写得漂亮 | https://en.wikipedia.org/wiki/Introduction_to_the_Theory_of_Computation |\n| 陈文宇 等，《形式语言与自动机》（中文教材） | 中文可选参考 | 各大图书馆 / 电商 |\n\n### 8.5 百科速查（按章节）\n\n\u003cdetails>\n\u003csummary>\u003cb>展开全部百科链接\u003c/b>\u003c/summary>\n\n**集合论**\n- 集合（数学）：https://zh.wikipedia.org/wiki/集合_(数学)\n- Set (mathematics)：https://en.wikipedia.org/wiki/Set_(mathematics)\n- 德摩根定律：https://zh.wikipedia.org/wiki/德摩根定律\n- 幂集：https://zh.wikipedia.org/wiki/幂集\n- 笛卡儿积：https://zh.wikipedia.org/wiki/笛卡儿积\n- 集合划分：https://zh.wikipedia.org/wiki/集合划分\n- 文氏图：https://zh.wikipedia.org/wiki/文氏图\n- 空集：https://zh.wikipedia.org/wiki/空集\n- 子集：https://zh.wikipedia.org/wiki/子集\n- Cardinality：https://en.wikipedia.org/wiki/Cardinality\n- Algebra of sets：https://en.wikipedia.org/wiki/Algebra_of_sets\n\n**函数**\n- 函数：https://zh.wikipedia.org/wiki/函数\n- Partial function：https://en.wikipedia.org/wiki/Partial_function\n- 单射、双射与满射：https://zh.wikipedia.org/wiki/单射、双射与满射\n\n**渐近分析**\n- 大 O 符号：https://zh.wikipedia.org/wiki/大O符号\n- Big O notation：https://en.wikipedia.org/wiki/Big_O_notation\n- 时间复杂度：https://en.wikipedia.org/wiki/Time_complexity\n\n**关系**\n- 二元关系：https://zh.wikipedia.org/wiki/二元关系\n- 等价关系：https://zh.wikipedia.org/wiki/等价关系\n- 等价类：https://zh.wikipedia.org/wiki/等价类\n- 同余：https://zh.wikipedia.org/wiki/同余\n- 偏序关系：https://zh.wikipedia.org/wiki/偏序关系\n\n**图论**\n- 图论：https://zh.wikipedia.org/wiki/图论\n- 有向图：https://zh.wikipedia.org/wiki/有向图\n- 路径（图论）：https://zh.wikipedia.org/wiki/路径_(图论)\n- 欧拉回路：https://zh.wikipedia.org/wiki/欧拉回路\n- 哈密顿图：https://zh.wikipedia.org/wiki/哈密顿图\n- 树（图论）：https://zh.wikipedia.org/wiki/树_(图论)\n- Handshaking lemma：https://en.wikipedia.org/wiki/Handshaking_lemma\n- 深度优先搜索：https://zh.wikipedia.org/wiki/深度优先搜索\n- 广度优先搜索：https://zh.wikipedia.org/wiki/广度优先搜索\n\n**证明**\n- 数学归纳法：https://zh.wikipedia.org/wiki/数学归纳法\n- 反证法：https://zh.wikipedia.org/wiki/反证法\n- 直接证明：https://zh.wikipedia.org/wiki/直接证明\n- 无理数：https://zh.wikipedia.org/wiki/无理数\n- 递归：https://zh.wikipedia.org/wiki/递归\n- 數學證明：https://zh.wikipedia.org/wiki/數學證明\n\n**语言 / 字符串**\n- 形式语言：https://zh.wikipedia.org/wiki/形式语言\n- Formal language：https://en.wikipedia.org/wiki/Formal_language\n- 字母表：https://zh.wikipedia.org/wiki/字母表\n- 字符串：https://zh.wikipedia.org/wiki/字符串\n- Kleene 星号：https://zh.wikipedia.org/wiki/Kleene星号\n- Kleene star：https://en.wikipedia.org/wiki/Kleene_star\n- 正则表达式：https://en.wikipedia.org/wiki/Regular_expression\n\n**文法**\n- 形式文法：https://zh.wikipedia.org/wiki/形式文法\n- Formal grammar：https://en.wikipedia.org/wiki/Formal_grammar\n- 上下文无关文法：https://en.wikipedia.org/wiki/Context-free_grammar\n- 正则文法：https://en.wikipedia.org/wiki/Regular_grammar\n- 巴科斯-诺尔范式：https://zh.wikipedia.org/wiki/巴科斯-诺尔范式\n- Parse tree：https://en.wikipedia.org/wiki/Parse_tree\n\n**自动机**\n- 自动机：https://zh.wikipedia.org/wiki/自动机\n- 有限状态机：https://zh.wikipedia.org/wiki/有限状态机\n- DFA：https://en.wikipedia.org/wiki/Deterministic_finite_automaton\n- NFA：https://en.wikipedia.org/wiki/Nondeterministic_finite_automaton\n- 正则语言：https://en.wikipedia.org/wiki/Regular_language\n- 泵引理（正则语言）：https://en.wikipedia.org/wiki/Pumping_lemma_for_regular_languages\n- Myhill–Nerode 定理：https://en.wikipedia.org/wiki/Myhill%E2%80%93Nerode_theorem\n- 下推自动机：https://en.wikipedia.org/wiki/Pushdown_automaton\n- 上下文无关语言：https://en.wikipedia.org/wiki/Context-free_language\n- 图灵机：https://en.wikipedia.org/wiki/Turing_machine\n- 乔姆斯基谱系：https://zh.wikipedia.org/wiki/乔姆斯基谱系\n- Chomsky hierarchy：https://en.wikipedia.org/wiki/Chomsky_hierarchy\n- Automata theory：https://en.wikipedia.org/wiki/Automata_theory\n\n\u003c/details>\n\n---\n\n## 附：本讲义与教材章节对照\n\n| PDF 页码 | 主题 | 教材对应 |\n|---|---|---|\n| P1 | 封面 | — |\n| P2–P3 | Outline / 数学预备 | §1.1 |\n| P4–P17 | 集合 | §1.1 Sets |\n| P18 | 函数 | §1.1 Functions |\n| P19–P21 | 🔧 渐近分析 | §1.1（补充） |\n| P22–P24 | 关系 / 等价关系 | §1.1 Relations |\n| P25–P39 | 图 / 树 | §1.1 Graphs and Trees |\n| P40–P54 | 证明技巧（含例 1.5–1.7） | §1.1 Proof Techniques |\n| P55–P56 | 三个基本概念 | §1.2 |\n| P57–P78 | 字母表、字符串、语言 | §1.2 Languages |\n| P79–P89 | 文法（含例 1.11–1.14） | §1.2 Grammars |\n| P90 | Q&A | — |\n\n---\n\n> **说明**：本文档由 `lec1.pdf` 全文（90 页）逐页提取整理而成。第 19–20、42 页原文为矢量图形无文字层，已按课程大纲与 Example 1.3 反推补全并标注 🔧。外部链接均为官方/维基/知名课程的规范地址；若个别链接因网络或站点改版失效，可用关键词在站内检索。\n"</script>
+<script src="web-assets/marked.umd.js"></script>
+<script src="web-assets/viz-global.js"></script>
+<script src="web-assets/mermaid.min.js"></script>
+<script src="web-assets/katex.min.js"></script>
+<script>
+(async()=>{
+  const raw = JSON.parse(document.getElementById('source-md').textContent);
+  const status = document.getElementById('status');
+  const sourceStore = [];
+  let n = 0;
+
+  function protect(s){
+    const fence = String.fromCharCode(96).repeat(3);
+    return s.replace(new RegExp('(^|\n)(' + fence + '[\s\S]*?\n' + fence + '|~~~[\s\S]*?\n~~~)', 'g'), (m, pre, block)=>{
+      const k = '@@FENCE'+n+'@@';
+      sourceStore.push(marked.parse(block, {gfm:true, breaks:false}));
+      n++;
+      return pre + k;
+    });
+  }
+
+  function protectSvg(s){
+    return s.replace(/<svg[\s\S]*?<\/svg>/g, (m)=>{
+      const k = '@@SVG'+n+'@@';
+      sourceStore.push('<section class="diagram-card inline-svg-card"><div class="diagram-svg">' + m + '</div></section>');
+      n++;
+      return '\n\n' + k + '\n\n';
+    });
+  }
+
+  function protectInlineCode(s){
+    return s.replace(/`[^`\n]+`/g, (m)=>{
+      const k = '@@CODE'+n+'@@';
+      sourceStore.push(m);
+      n++;
+      return k;
+    });
+  }
+
+  function mathPass(s){
+    s = protect(s);
+    s = protectSvg(s);
+    s = protectInlineCode(s);
+    s = s.replace(/\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$/g, (m, a, b)=>{
+      const k = '@@MATH'+n+'@@';
+      sourceStore.push({math: a || b, display: !!a});
+      n++;
+      return k;
+    });
+    s = s.replace(/@@CODE(\d+)@@/g, (_, i)=>sourceStore[+i]);
+    return s;
+  }
+
+  const prepared = mathPass(raw);
+  let html = marked.parse(prepared, {gfm: true, breaks: false});
+  html = html.replace(/@@MATH(\d+)@@/g, (_, i)=>{
+    const x = sourceStore[+i];
+    try{
+      return katex.renderToString(x.math, {displayMode: x.display, throwOnError: false, trust: false});
+    }catch(e){
+      return '<span class="error">公式错误：'+String(e.message)+'</span>';
+    }
+  });
+  html = html.replace(/(?:<p>)?@@FENCE(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+  html = html.replace(/(?:<p>)?@@SVG(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+
+  const content = document.getElementById('content');
+  content.innerHTML = html;
+
+  // Build TOC and scroll progress IMMEDIATELY before async diagram rendering
+  const headings = [...content.querySelectorAll('h2,h3')];
+  const slug = s => s.trim().toLowerCase().replace(/<[^>]+>/g,'').replace(/\s+/g,'-').replace(/[^\w\u4e00-\u9fff-]/g,'');
+  const seen = {};
+  headings.forEach(h=>{
+    const base = slug(h.textContent) || 'sec';
+    const id = seen[base] != null ? base + '-' + (++seen[base]) : (seen[base] = 0, base);
+    h.id = id;
+  });
+
+  const tocEl = document.getElementById('toc-list');
+  tocEl.innerHTML = headings.map(h=>'<a href="#'+h.id+'" class="'+(h.tagName==='H3'?'sub':'')+'">'+h.textContent+'</a>').join('');
+  const tocLinks = [...tocEl.querySelectorAll('a')];
+  tocLinks.forEach(a=>a.addEventListener('click', e=>{
+    e.preventDefault();
+    const target = document.getElementById(a.getAttribute('href').slice(1));
+    if(target) target.scrollIntoView({behavior:'smooth'});
+  }));
+
+  if('IntersectionObserver' in window && headings.length){
+    const map = new Map(tocLinks.map(a=>[a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver(entries=>{
+      for(const en of entries){
+        if(en.isIntersecting){
+          tocLinks.forEach(x=>x.classList.remove('active'));
+          const a = map.get(en.target.id);
+          if(a) a.classList.add('active');
+        }
+      }
+    }, {rootMargin: '-60px 0px -75% 0px'});
+    headings.forEach(h=>io.observe(h));
+  }
+
+  const prog = document.getElementById('progress');
+  const updateProg = ()=>{
+    const d = document.documentElement;
+    const max = d.scrollHeight - innerHeight;
+    prog.style.width = (max > 0 ? Math.min(100, Math.max(0, scrollY / max * 100)) : 0) + '%';
+  };
+  addEventListener('scroll', updateProg, {passive: true});
+  updateProg();
+
+  let diagrams = 0, mermaids = 0;
+  const inlineSvgs = content.querySelectorAll('.inline-svg-card svg').length;
+  let vizInstance = null;
+  const pres = [...content.querySelectorAll('pre')];
+  for(const pre of pres){
+    const code = pre.querySelector('code');
+    if(!code) continue;
+    const cls = code.className || '';
+    const txt = code.textContent.trim();
+    const isDot = /\blanguage-dot\b|\blanguage-graphviz\b/.test(cls) || (!/\blanguage-mermaid\b/.test(cls) && /^digraph\s|^strict\s+digraph\s|^graph\s+\w+\s*\{/.test(txt));
+    const isMermaid = /\blanguage-mermaid\b/.test(cls) || (!isDot && /^(flowchart|graph|sequenceDiagram|stateDiagram|stateDiagram-v2|erDiagram)\b/.test(txt));
+
+    if(isDot){
+      diagrams++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      card.innerHTML = '<div class="diagram-tools"><button type="button" class="zoom-in">放大</button><button type="button" class="zoom-out">缩小</button><button type="button" class="zoom-reset">重置</button><button type="button" class="source-toggle">查看 DOT 源</button></div><div class="diagram-svg"></div><div class="source"><pre></pre></div>';
+      pre.replaceWith(card);
+      card.querySelector('.source pre').textContent = txt;
+      try{
+        if(!vizInstance) vizInstance = await Viz.instance();
+        const svg = vizInstance.renderSVGElement(txt);
+        card.querySelector('.diagram-svg').append(svg);
+        let scale = 1;
+        const set = ()=>{ svg.style.transform = 'scale('+scale+')'; };
+        card.querySelector('.zoom-in').onclick = ()=>{ scale = Math.min(2, +(scale + .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-out').onclick = ()=>{ scale = Math.max(.5, +(scale - .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-reset').onclick = ()=>{ scale = 1; set(); };
+        card.querySelector('.source-toggle').onclick = ()=>card.querySelector('.source').classList.toggle('open');
+      }catch(e){
+        card.querySelector('.diagram-svg').innerHTML = '<div class="error">DOT 渲染失败：'+String(e.message)+'</div>';
+      }
+    } else if(isMermaid){
+      mermaids++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      const host = document.createElement('div');
+      host.className = 'mermaid diagram-svg';
+      host.textContent = txt;
+      card.append(host);
+      pre.replaceWith(card);
+    }
+  }
+
+  mermaid.initialize({startOnLoad: false, securityLevel: 'loose', theme: 'neutral'});
+  let mIdx = 0;
+  for(const host of content.querySelectorAll('.mermaid')){
+    try{
+      const id = 'mermaid-' + (++mIdx);
+      const r = await mermaid.render(id, host.textContent);
+      host.innerHTML = r.svg;
+    }catch(e){
+      host.innerHTML = '<div class="error">Mermaid 渲染失败：'+String(e.message)+'</div>';
+    }
+  }
+
+  const parts = ['Marked ✓'];
+  if(diagrams) parts.push(diagrams + ' DOT');
+  if(mermaids) parts.push(mermaids + ' Mermaid');
+  if(inlineSvgs) parts.push(inlineSvgs + ' SVG');
+  parts.push('本地离线');
+  status.textContent = parts.join(' · ');
+  updateProg();
+})();
+</script>
+</body>
+</html>

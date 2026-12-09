@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSCI3130 Lecture 4 自学教材：正则语言的闭包性质、判定问题与泵引理</title>
+<link rel="stylesheet" href="web-assets/katex.min.css">
+<style>
+:root{--ink:#26332e;--muted:#6e7971;--paper:#fbf8ef;--paper2:#f3eee1;--teal:#1c776b;--line:#d9d0be;--accent:#b47b35}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#e7e0d1;font-family:Cambria,'Noto Serif SC','Songti SC','Microsoft YaHei',serif;line-height:1.78}
+.top{position:sticky;top:0;z-index:20;height:54px;background:rgba(251,248,239,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 24px;backdrop-filter:blur(10px)}
+.brand{font-family:Georgia,serif;font-weight:700;letter-spacing:.04em;color:var(--teal);white-space:nowrap;flex-shrink:0;text-decoration:none}
+.nav-links{display:flex;gap:4px;font:12px/1.4 system-ui,sans-serif;overflow-x:auto;scrollbar-width:none;white-space:nowrap;flex:1;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--muted);text-decoration:none;padding:3px 7px;border-radius:4px;flex-shrink:0}
+.nav-links a:hover,.nav-links a.curr{background:#e7f0e8;color:var(--teal);font-weight:600}
+.status{font:12px/1.4 system-ui,sans-serif;color:var(--muted);margin-left:auto;white-space:nowrap;flex-shrink:0}
+.progress{position:absolute;bottom:-2px;left:0;height:2px;background:var(--accent);width:0}
+.layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:270px minmax(0,880px);gap:40px;padding:40px 28px 90px}
+.toc{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 105px);overflow:auto;font:13px/1.55 system-ui,sans-serif;padding-right:6px}
+.toc h2{font-family:Cambria,serif;font-size:18px;color:var(--teal);margin:0 0 14px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 6px;border-left:2px solid transparent;border-radius:0 4px 4px 0}
+.toc a.sub{padding-left:16px;font-size:12px}
+.toc a:hover,.toc a.active{color:var(--teal);font-weight:700;border-left-color:var(--teal);background:rgba(28,119,107,.06)}
+.page{background:var(--paper);padding:52px 68px;box-shadow:0 12px 40px rgba(52,42,26,.12);min-width:0}
+.page h1{font-size:clamp(26px,3.6vw,40px);line-height:1.22;color:#1b5e56;margin:0 0 22px;letter-spacing:-.02em}
+.page h2{border-top:1px solid var(--line);padding-top:26px;margin-top:40px;color:#24695f;font-size:25px;scroll-margin-top:70px}
+.page h3{color:#8c5a27;font-size:19.5px;margin-top:26px;scroll-margin-top:70px}
+.page h4{color:#6d5a3d;font-size:16px;margin-top:20px}
+.page a{color:#187064;overflow-wrap:anywhere}
+.page img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px;margin:10px 0}
+.page hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+.page blockquote{margin:18px 0;padding:12px 20px;border-left:4px solid #9eb8a6;background:#f2f5ed;color:#415247}
+.page table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.94em;display:block;overflow-x:auto}
+.page th{background:#e7f0e8;color:#205e54;white-space:nowrap}
+.page th,.page td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+.page tbody tr:nth-child(even){background:rgba(243,238,225,.45)}
+.page code{background:#eee9dc;border-radius:3px;padding:1px 5px;font-size:.89em;font-family:Consolas,'Cascadia Mono',monospace;overflow-wrap:anywhere}
+.page pre{background:#243530;color:#eef4e8;overflow:auto;padding:16px 18px;border-radius:5px;line-height:1.5;font:13px/1.55 Consolas,'Cascadia Mono',monospace}
+.page pre code{background:none;padding:0;overflow-wrap:normal;word-break:normal}
+.page details{margin:12px 0;padding:10px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.page details summary{cursor:pointer;color:#1b5e56;font-weight:700;padding:2px 0}
+.page details[open] summary{margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.callout{margin:18px 0;padding:13px 18px;border-radius:8px;border-left:4px solid var(--teal);background:#eff7f5;color:#23352f}
+.callout.tip{border-left-color:#1c776b;background:#eff7f5}
+.callout.note{border-left-color:#2b6cb0;background:#eef5fc}
+.callout.warn,.callout.warning{border-left-color:#c97a16;background:#fdf6e7}
+.callout-title{font-weight:700;margin-bottom:5px;font-family:system-ui,-apple-system,'Microsoft YaHei',sans-serif;font-size:14.5px;color:#1b5e56}
+.callout.note .callout-title{color:#1e4e8c}
+.callout.warn .callout-title,.callout.warning .callout-title{color:#9a5808}
+.diagram-card{margin:22px 0;padding:14px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.diagram-tools{display:flex;gap:8px;justify-content:flex-end;font:12px system-ui,sans-serif;margin-bottom:4px}
+.diagram-tools button,.source-toggle{border:1px solid #b9aa91;background:#fffaf0;color:#426058;border-radius:3px;padding:4px 9px;cursor:pointer}
+.diagram-tools button:hover,.source-toggle:hover{background:#e7f0e8}
+.diagram-svg{overflow:auto;text-align:center;padding:10px}
+.diagram-svg svg{max-width:100%;height:auto;transform-origin:top center;transition:transform .12s ease}
+.inline-svg-card svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.source{display:none;margin-top:8px}
+.source pre{margin:0;background:#303a36}
+.source.open{display:block}
+.error{color:#a43d2d;background:#f9e8df;padding:10px;border-left:3px solid #a43d2d;font:13px system-ui,sans-serif}
+.runinfo{font:12px/1.6 system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);margin-top:36px;padding-top:15px}
+@media(max-width:960px){.layout{display:block;padding:18px 10px}.toc{position:relative;top:auto;max-height:220px;margin-bottom:18px;background:var(--paper);padding:16px}.page{padding:28px 20px}.top{padding:0 14px;gap:10px}.brand{font-size:13px}.status{display:none}}
+@media print{body{background:white}.top,.toc,.diagram-tools,.source-toggle,.runinfo{display:none}.layout{display:block;padding:0}.page{box-shadow:none;padding:0}.diagram-card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="课程笔记索引.html">CSCI3130 · LECTURE 4 教材</a>
+  <nav class="nav-links" aria-label="课程笔记切换">
+    <a href="课程笔记索引.html">总目录</a>
+    <a href="lec1-学习笔记.html">Lec 1</a>
+    <a href="lec2-学习笔记.html">Lec 2</a>
+    <a href="lec3-学习笔记.html">Lec 3</a>
+    <a href="lec4-自学教材.html" class="curr">Lec 4</a>
+    <a href="lec5-自学教材.html">Lec 5</a>
+    <a href="lec6-自学教材.html">Lec 6</a>
+    <a href="lec7-自学教材.html">Lec 7</a>
+    <a href="lec8-自学教材.html">Lec 8</a>
+    <a href="lec9-自学教材.html">Lec 9</a>
+    <a href="lec10-自学教材.html">Lec 10</a>
+    <a href="期中CheatSheet.html">期中CS</a>
+    <a href="Quiz5-CheatSheet.html">Quiz5 CS</a>
+    <a href="真题/真题精选-Quiz2.html">Quiz2真题</a>
+    <a href="Homework2/题型总结.html">HW2总结</a>
+    <a href="Homework4/HW4-Quiz4-Cheat-Sheet.html">HW4 CS</a>
+    <a href="tutorials/Tutorial 8 - 复习要点.html">Tut 8</a>
+    <a href="PastExam/期末资料与真题清单.html">真题清单</a>
+  </nav>
+  <span class="status" id="status">正在解析正文…</span>
+  <span class="progress" id="progress"></span>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="章节目录"><h2>目录</h2><div id="toc-list">生成中…</div></nav>
+  <main class="page">
+    <article id="content"></article>
+    <div class="runinfo">离线 HTML 笔记：源文件 <code>lec4-自学教材.mdx</code>，正文由本地 Marked 解析，流程图/状态图由本地 Mermaid / Viz.js 渲染，公式由本地 KaTeX 渲染（依赖 <code>web-assets/</code>）。双击 HTML 即可离线阅读与打印。</div>
+  </main>
+</div>
+<script id="source-md" type="application/json">"\n# CSCI3130 Lecture 4 自学教材：正则语言的闭包性质、判定问题与泵引理\n\n[下一讲：Lecture 5 上下文无关文法基础](lec5-自学教材.html)\n\n> **课程对应**：CUHK CSCI3130（何宗易教授授课，教材 Peter Linz《Formal Languages and Automata Theory》第 4 章）  \n> **核心脉络**：先看自动机如何组合（闭包），再看有限状态机能回答什么问题（判定），最后理解有限状态为何无法记住无限增长的计数差（泵引理）。  \n> **记号约定**：空串写作 `λ`；字母表记作 `Σ`；状态转移函数记作 `δ`。\n\n---\n\n## 1. 学习目标与先修要求\n\n### 学完后应能做到\n- 看懂 DFA、NFA 和正则表达式分别怎样描述同一类语言。\n- 用 `λ` 边把两个 NFA 组合起来，解释并、连接和星运算为什么仍然正则。\n- 用乘积 DFA 处理交集、差集和相等性问题。\n- 在 DFA 上判断一个字符串是否被接受、语言是否为空、语言是否有限。\n- 说清楚泵引理中的量词顺序，并用它完整证明语言非正则。\n- 根据语言的结构选择合适的证明方法，而不是盲目套公式。\n\n### 先修知识\n只需要掌握四件事：\n1. 字母表 `Σ` 是有限的一组符号，例如 `{a, b}`。\n2. 字符串是字母排成的有限序列，例如 `aab`；空字符串写作 `λ`。\n3. 语言是字符串的集合，例如 `{aⁿbⁿ : n ≥ 0}`。\n4. DFA 是一台每次读入一个字符、只有一个下一状态的机器。读完后落在接受状态，就说它接受这个字符串。\n\n---\n\n## 2. 全局地图\n\n先记住三个词：\n- **闭包**表示“做完某种运算后仍留在正则语言这一类中”；\n- **判定问题**表示“有没有一套总能停下来的算法步骤回答某个问题”；\n- **泵引理**是一个必要条件，意思是“如果语言来自有限状态机器，那么足够长的字符串中一定有一段可以删掉或重复”。\n\n本讲可以按下面的因果链阅读：\n\n```text\nDFA/NFA 能描述哪些语言？\n        │\n        ├─ 把机器组合起来 → 闭包性质\n        │                  并、连接、星、反转、补集、交、差、同态像\n        │\n        ├─ 给定机器问性质 → 判定问题\n        │                  成员、空语言、有限性、相等性\n        │\n        └─ 反过来问“某语言不是正则吗？”\n                           ↓\n             DFA 状态有限 → 长输入必重复状态\n                           ↓\n             重复部分可以删掉或重复\n                           ↓\n             泵引理：正则语言必须允许这种变化\n                           ↓\n             找到一次变化破坏语言规则 → 非正则\n```\n\n“闭包”回答“正则语言能组合成什么”；泵引理回答相反方向的问题：“某些语言不可能由有限状态机器识别”。\n\n---\n\n## 3. 从 DFA/NFA 的直觉进入闭包构造\n\n### 3.1 先看两台机器怎样合成一台\n设 `M₁` 接受 `L₁`，`M₂` 接受 `L₂`。NFA 可以有多条可能的运行路径；只要存在一条路径接受，整个输入就接受。`λ` 边表示“不读字符，只移动到另一个状态”。\n\n![并运算的 NFA 构造](notes-img/lec4-rewrite/p008.png)\n\n### 3.2 并：接受其中一个就够\n要接受 `L₁ ∪ L₂`，新增一个初态，从它用 `λ` 边分别进入 `M₁` 和 `M₂`。NFA 可以先猜“这次走哪一台”。只要 `M₁` 或 `M₂` 有一台接受，合成机器就接受。\n\n### 3.3 连接：先完成前半，再完成后半\n要接受 `L₁L₂`，输入必须能写成 `uv`，其中 `u ∈ L₁`、`v ∈ L₂`。把 `M₁` 的接受状态用 `λ` 边接到 `M₂` 的初态，就表示第一段结束后立即开始第二段。\n\n![连接运算的 NFA 构造](notes-img/lec4-rewrite/p009.png)\n\n### 3.4 星：允许重复零次、一次或很多次\n`L*` 表示把 `L` 中的字符串连接任意多次。新增 `λ` 路径可以：\n- 直接从新初态到新接受态，表示重复零次，所以 `λ ∈ L*`；\n- 进入原机器，完成一次后回到入口，表示再来一轮。\n\n![星运算的 NFA 构造](notes-img/lec4-rewrite/p011.png)\n\n这三个构造的共同直觉是：原机器负责识别原来的片段，`λ` 边只负责安排片段之间的顺序，不消耗输入。因此它们不会破坏原语言的含义。\n\n### 3.5 反转：把读法倒过来\n若字符串 `w` 被原机器接受，那么反转语言 `Lᴿ` 要接受 `wᴿ`。做法是把每条边方向反过来，把旧初态和接受态的角色交换。若有多个旧接受态，新增一个初态，用 `λ` 边连向它们。\n\n![反转运算](notes-img/lec4-rewrite/p013.png)\n\n例如：`{aⁿb : n ≥ 0}` 反转后是 `{baⁿ : n ≥ 0}`。\n\n### 3.6 补集：先确保机器对每个输入都有去处\n补集是 `Σ* − L`，即所有不在 `L` 中的字符串。对完整 DFA，交换接受状态和非接受状态即可。\n\n“完整”很重要：如果某个状态缺少某字符的转移，原机器通常把输入拒绝，但它不是停在一个明确的非接受状态。先补一个陷阱状态，让所有缺失转移都进入那里，再交换接受与非接受状态。\n\n![补集与陷阱状态](notes-img/lec4-rewrite/p016.png)\n\n### 3.7 交集和差：两台 DFA 同时走\n让两台 DFA 同时读同一个字符。新状态记录两台机器各自的位置：`(p, q)` 表示第一台在 `p`，第二台在 `q`。\n\n![乘积 DFA 的交集](notes-img/lec4-rewrite/p023.png)\n\n新机器的状态转移是：\n```text\nδ((p, q), a) = (δ₁(p, a), δ₂(q, a))\n```\n\n- 交集 `L₁ ∩ L₂`：两台都在接受状态。\n- 差集 `L₁ − L₂`：第一台在接受状态，第二台不在接受状态。\n- 并集 `L₁ ∪ L₂`：至少一台在接受状态。\n\n理论上状态数是两台状态数的乘积，但只保留从新初态可达的状态即可。\n\n### 3.8 同态像：统一替换每个字符\n同态是一个替换规则，例如 `h(a) = ab`、`h(b) = bbc`。把它逐字符延伸到字符串：\n```text\nh(aba) = h(a)h(b)h(a) = ab · bbc · ab = abbbcab\n```\n对正则表达式逐处替换字符，得到的语言仍然正则。因此正则语言对同态像封闭。\n\n---\n\n## 4. 判定问题\n\n这里的“给定一个正则语言”，意思是已经给出一台 DFA、NFA 或正则表达式。实际判断时常先转换成 DFA，因为 DFA 的运行路径唯一。\n\n### 4.1 成员问题：一个字符串在不在语言里？\n从初态开始逐字符运行 DFA。读完后在接受状态，则 `w ∈ L`；否则 `w ∉ L`。\n\n### 4.2 空语言问题：有没有任何字符串能被接受？\n从初态做 DFS 或 BFS。只要能到达任意接受状态，语言就不是空的；一个接受状态都到不了，语言就是空集 `∅`。\n\n### 4.3 有限性问题：语言中字符串的数量有限吗？\n图上有环还不够。一个环只有在下面三个条件同时满足时，才说明语言无限：\n1. 从初态能到达这个环；\n2. 环至少经过一条边；\n3. 从环还能到达接受状态。\n\n这样就可以先走到环，绕环任意多次，再走到接受状态，于是得到无限多个不同字符串。\n\n### 4.4 相等问题：两种描述是否接受同一批字符串？\n检查有没有字符串只属于其中一个语言。可以构造对称差：\n```text\n(L₁ ∩ L₂') ∪ (L₂ ∩ L₁')\n```\n若对称差为空，则 `L₁ = L₂`；否则不相等。补集、交集和空语言问题都已经有构造和判定方法，所以相等问题也能判定。\n\n---\n\n## 5. DFA 有限记忆导致的重复\n\n### 5.1 先看一个必须记住数量差的语言\n考虑 `L = {aⁿbⁿ : n ≥ 0}`。读完 `a` 后，机器需要知道看到了多少个 `a`，等读到 `b` 时逐个核对。\n\n如果机器只有有限个状态，却要区分：\n```text\nλ, a, aa, aaa, aaaa, ...\n```\n总会有两个不同长度的前缀落在同一个状态。之后接上同样数量的 `b`，机器会给出同样的结果，但其中一个应该接受、另一个应该拒绝。这说明有限状态机器无法精确记住不断增长的数量差。\n\n### 5.2 鸽巢原理\n鸽巢原理的意思是：如果物品比盒子多，至少一个盒子里有两个物品。\n\nDFA 中，输入字符是物品，状态是盒子。若 DFA 有 `m` 个状态，读入长度至少为 `m` 的字符串时，会经过至少 `m + 1` 个状态（包括初态），所以某个状态必然重复。\n\n### 5.3 重复状态就是可泵的片段\n把输入分成 `w = xyz`：\n- `x` 把 DFA 带到重复状态；\n- `y` 从这个状态绕一圈回到自己；\n- `z` 从那里继续走到接受状态。\n\n于是 `y` 可以删掉、保留、重复两次或更多次，而读完 `z` 后仍能到达同一个接受状态。这就是“泵”的直觉。\n\n---\n\n## 6. 泵引理游戏与量词\n\n### 6.1 泵引理的内容\n若 `L` 是无限正则语言，则存在一个整数 `m ≥ 1`，使得任意满足 `w ∈ L` 且 `|w| ≥ m` 的字符串，都能写成 `w = xyz`，并满足：\n\n```text\n|xy| ≤ m\n|y| ≥ 1\n对所有 i ≥ 0，xyⁱz ∈ L\n```\n\n其中 `|w|` 是字符串长度，`xyⁱz` 表示把 `y` 重复 `i` 次。`i = 0` 时，`y` 被删掉。\n\n条件的作用：\n- `|xy| ≤ m`：可泵部分在开头 `m` 个字符内；\n- `|y| ≥ 1`：确实改变了字符串；\n- “对所有 `i`”：不管重复多少次，结果都必须留在语言中。\n\n![泵引理条件](notes-img/lec4-rewrite/p074.png)\n\n### 6.2 证明时的量词顺序\n把它当作一场游戏：\n1. 对方给出泵长度 `m`；\n2. 我们选择 `w ∈ L`，并保证 `|w| ≥ m`；\n3. 对方选择任意合法分解 `w = xyz`；\n4. 我们选择一个 `i ≥ 0`；\n5. 只要能证明 `xyⁱz ∉ L`，就与泵引理矛盾。\n\n不能自己挑一个方便的 `y`。必须先处理所有满足条件的分解，再选一个能破坏语言规则的 `i`。\n\n### 6.3 通用证明骨架\n```text\n假设 L 是正则语言，设泵长度为 m。\n选择 w ∈ L，且 |w| ≥ m。\n任取满足 |xy| ≤ m、|y| ≥ 1 的分解 w = xyz。\n由 |xy| ≤ m，确定 y 只能出现在某一段中。\n选择 i = 0、2 或其他合适的值。\n证明 xyⁱz 不满足 L 的定义，产生矛盾。\n所以 L 不是正则语言。\n```\n\n泵引理是正则语言的必要条件，不是充分条件。因此“一个语言满足泵引理”不能推出它正则。\n\n---\n\n## 7. 两个完整非正则证明\n\n### 7.1 证明一：`L = {aⁿbⁿ : n ≥ 0}` 非正则\n假设 `L` 正则。由泵引理，存在泵长度 `m`。\n\n选择：\n```text\nw = aᵐbᵐ\n```\n显然 `w ∈ L`，且 `|w| = 2m ≥ m`。任取合法分解 `w = xyz`，满足 `|xy| ≤ m`、`|y| ≥ 1`。\n\n因为前 `m` 个字符全是 `a`，所以 `y = aᵏ`，其中 `1 ≤ k ≤ m`。选择 `i = 0`，删除 `y`：\n```text\nxy⁰z = xz = aᵐ⁻ᵏbᵐ\n```\n这里 `a` 的数量变成 `m - k`，`b` 的数量仍是 `m`，两者不相等，所以 `xz ∉ L`。这与泵引理要求对所有 `i ≥ 0` 都有 `xyⁱz ∈ L` 矛盾。\n\n因此 `L` 不是正则语言。\n\n### 7.2 证明二：回文复制语言非正则\n设\n```text\nL = { wwᴿ : w ∈ {a, b}* }\n```\n这里 `wᴿ` 表示把 `w` 倒过来。例如 `(ab)ᴿ = ba`，所以 `abba ∈ L`。这个语言由偶数长度回文组成。\n\n假设 `L` 正则。由泵引理，存在泵长度 `m`。选择：\n```text\nw = aᵐbᵐbᵐaᵐ\n```\n它是回文，因此属于 `L`，且长度至少为 `m`。任取合法分解 `w = xyz`。因为 `|xy| ≤ m`，`y` 只能落在最左边的 `a` 段，所以 `y = aᵏ`，其中 `1 ≤ k ≤ m`。\n\n选择 `i = 0`：\n```text\nxy⁰z = xz = aᵐ⁻ᵏbᵐbᵐaᵐ\n```\n新串左端的 `a` 数量是 `m - k`，右端仍有 `m` 个 `a`。两端不再对称，因此新串不是回文，也就不在 `L` 中。这与泵引理矛盾。\n\n因此回文复制语言不是正则语言。\n\n---\n\n## 8. 证明选择决策树\n\n遇到“证明非正则”时，先看语言的结构：\n\n```text\n语言是否要求两个数量相等？\n├─ 是：选 aᵐbᵐ，通常泵 i = 0\n│      例：aⁿbⁿ、aⁿbᵏcⁿ⁺ᵏ\n│\n├─ 是否要求左右镜像或复制？\n│  └─ 是：选对称字符串，让 y 被锁在一端，通常泵 i = 0\n│         例：wwᴿ\n│\n├─ 是否是不等式边界？\n│  └─ 是：选刚好在边界内的字符串，常用 i = 2 或 i = 3\n│         例：n_a \u003c n_b、n ≤ l ≤ 2n\n│\n├─ 语言只由长度决定吗？\n│  ├─ 完全平方数：选相邻平方附近，通常删除 y\n│  └─ 素数：选大于 m 的素数 p，再令泵后长度成为 p 的倍数\n│\n└─ 直接泵很难？\n   ├─ 先取补集，再用闭包性质得到熟悉的非正则语言\n   └─ 或使用同态，把多个区块合并成数量相等的问题\n```\n\n选择 `w` 的原则是：让前 `m` 个字符尽量单一。这样 `|xy| ≤ m` 才能锁定 `y` 的形状。选择 `i` 的原则是：让一个等式、不等式或对称关系刚好失效。\n\n---\n\n## 9. 分层自测答案\n\n### 第一层：跟读概念\n1. 为什么补集前要补陷阱状态？\n2. 乘积 DFA 的状态 `(p, q)` 记录什么？\n3. 泵引理中的 `|xy| ≤ m` 限制了什么？\n\n\u003cdetails>\n\u003csummary>点击查看参考解析\u003c/summary>\n\n1. 缺失转移的字符串没有明确落点。补陷阱状态后，每个输入都有运行结果，交换接受与非接受状态才会正确得到补集。\n2. 第一台 DFA 在 `p`，第二台 DFA 在 `q`；两台机器同步读同一个字符。\n3. 它把 `y` 限制在输入的前 `m` 个字符内，通常用来锁定 `y` 只含某一种字符。\n\u003c/details>\n\n---\n\n### 第二层：应用判定方法\n4. 判断 DFA 语言无限时，为什么“图上有环”不够？\n5. 若两台 DFA 的对称差为空，能得到什么结论？\n6. 对 `w = aᵐbᵐ` 的合法分解，为什么 `y` 必须是 `aᵏ`？\n\n\u003cdetails>\n\u003csummary>点击查看参考解析\u003c/summary>\n\n4. 环可能从初态不可达，或者绕环后无法到达接受状态。只有“可达、在环上、能到达接受状态”同时成立才可产生无限多个接受字符串。\n5. 两个语言相等，因为不存在只属于其中一个语言的字符串。\n6. `xy` 的长度不超过 `m`，而 `w` 的前 `m` 个字符全是 `a`，所以 `y` 只能由 `a` 组成，且 `|y| ≥ 1`。\n\u003c/details>\n\n---\n\n### 第三层：自己组织证明\n7. 证明 `{aⁿbⁿ : n ≥ 0}` 非正则时，为什么不能选 `w = aᵐbᵐ⁺¹`？\n8. 泵引理游戏中，谁选择 `m`、`w`、分解 `xyz` 和 `i`？\n9. 一个语言满足泵引理，是否就能说明它正则？\n\n\u003cdetails>\n\u003csummary>点击查看参考解析\u003c/summary>\n\n7. 它不属于 `{aⁿbⁿ : n ≥ 0}`，所以不能作为泵引理要求的 `w ∈ L`。证明中必须先确保所选字符串在语言里。\n8. `m` 由泵引理给出，`w` 由证明者选择，合法分解由对方选择，`i` 再由证明者选择。\n9. 不能。泵引理只是正则语言必须满足的必要条件；满足必要条件不代表一定正则。\n\u003c/details>\n\n---\n\n### 最后一项检查\n写完泵引理证明后，逐项检查：\n- 是否先假设语言正则？\n- `w` 是否真的属于语言，且长度至少为 `m`？\n- 是否处理了所有合法的 `xyz` 分解？\n- 是否明确写出 `y` 的形状？\n- 是否给出一个具体的 `i`，并证明泵后字符串不在语言中？\n"</script>
+<script src="web-assets/marked.umd.js"></script>
+<script src="web-assets/viz-global.js"></script>
+<script src="web-assets/mermaid.min.js"></script>
+<script src="web-assets/katex.min.js"></script>
+<script>
+(async()=>{
+  const raw = JSON.parse(document.getElementById('source-md').textContent);
+  const status = document.getElementById('status');
+  const sourceStore = [];
+  let n = 0;
+
+  function protect(s){
+    const fence = String.fromCharCode(96).repeat(3);
+    return s.replace(new RegExp('(^|\n)(' + fence + '[\s\S]*?\n' + fence + '|~~~[\s\S]*?\n~~~)', 'g'), (m, pre, block)=>{
+      const k = '@@FENCE'+n+'@@';
+      sourceStore.push(marked.parse(block, {gfm:true, breaks:false}));
+      n++;
+      return pre + k;
+    });
+  }
+
+  function protectSvg(s){
+    return s.replace(/<svg[\s\S]*?<\/svg>/g, (m)=>{
+      const k = '@@SVG'+n+'@@';
+      sourceStore.push('<section class="diagram-card inline-svg-card"><div class="diagram-svg">' + m + '</div></section>');
+      n++;
+      return '\n\n' + k + '\n\n';
+    });
+  }
+
+  function protectInlineCode(s){
+    return s.replace(/`[^`\n]+`/g, (m)=>{
+      const k = '@@CODE'+n+'@@';
+      sourceStore.push(m);
+      n++;
+      return k;
+    });
+  }
+
+  function mathPass(s){
+    s = protect(s);
+    s = protectSvg(s);
+    s = protectInlineCode(s);
+    s = s.replace(/\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$/g, (m, a, b)=>{
+      const k = '@@MATH'+n+'@@';
+      sourceStore.push({math: a || b, display: !!a});
+      n++;
+      return k;
+    });
+    s = s.replace(/@@CODE(\d+)@@/g, (_, i)=>sourceStore[+i]);
+    return s;
+  }
+
+  const prepared = mathPass(raw);
+  let html = marked.parse(prepared, {gfm: true, breaks: false});
+  html = html.replace(/@@MATH(\d+)@@/g, (_, i)=>{
+    const x = sourceStore[+i];
+    try{
+      return katex.renderToString(x.math, {displayMode: x.display, throwOnError: false, trust: false});
+    }catch(e){
+      return '<span class="error">公式错误：'+String(e.message)+'</span>';
+    }
+  });
+  html = html.replace(/(?:<p>)?@@FENCE(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+  html = html.replace(/(?:<p>)?@@SVG(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+
+  const content = document.getElementById('content');
+  content.innerHTML = html;
+
+  // Build TOC and scroll progress IMMEDIATELY before async diagram rendering
+  const headings = [...content.querySelectorAll('h2,h3')];
+  const slug = s => s.trim().toLowerCase().replace(/<[^>]+>/g,'').replace(/\s+/g,'-').replace(/[^\w\u4e00-\u9fff-]/g,'');
+  const seen = {};
+  headings.forEach(h=>{
+    const base = slug(h.textContent) || 'sec';
+    const id = seen[base] != null ? base + '-' + (++seen[base]) : (seen[base] = 0, base);
+    h.id = id;
+  });
+
+  const tocEl = document.getElementById('toc-list');
+  tocEl.innerHTML = headings.map(h=>'<a href="#'+h.id+'" class="'+(h.tagName==='H3'?'sub':'')+'">'+h.textContent+'</a>').join('');
+  const tocLinks = [...tocEl.querySelectorAll('a')];
+  tocLinks.forEach(a=>a.addEventListener('click', e=>{
+    e.preventDefault();
+    const target = document.getElementById(a.getAttribute('href').slice(1));
+    if(target) target.scrollIntoView({behavior:'smooth'});
+  }));
+
+  if('IntersectionObserver' in window && headings.length){
+    const map = new Map(tocLinks.map(a=>[a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver(entries=>{
+      for(const en of entries){
+        if(en.isIntersecting){
+          tocLinks.forEach(x=>x.classList.remove('active'));
+          const a = map.get(en.target.id);
+          if(a) a.classList.add('active');
+        }
+      }
+    }, {rootMargin: '-60px 0px -75% 0px'});
+    headings.forEach(h=>io.observe(h));
+  }
+
+  const prog = document.getElementById('progress');
+  const updateProg = ()=>{
+    const d = document.documentElement;
+    const max = d.scrollHeight - innerHeight;
+    prog.style.width = (max > 0 ? Math.min(100, Math.max(0, scrollY / max * 100)) : 0) + '%';
+  };
+  addEventListener('scroll', updateProg, {passive: true});
+  updateProg();
+
+  let diagrams = 0, mermaids = 0;
+  const inlineSvgs = content.querySelectorAll('.inline-svg-card svg').length;
+  let vizInstance = null;
+  const pres = [...content.querySelectorAll('pre')];
+  for(const pre of pres){
+    const code = pre.querySelector('code');
+    if(!code) continue;
+    const cls = code.className || '';
+    const txt = code.textContent.trim();
+    const isDot = /\blanguage-dot\b|\blanguage-graphviz\b/.test(cls) || (!/\blanguage-mermaid\b/.test(cls) && /^digraph\s|^strict\s+digraph\s|^graph\s+\w+\s*\{/.test(txt));
+    const isMermaid = /\blanguage-mermaid\b/.test(cls) || (!isDot && /^(flowchart|graph|sequenceDiagram|stateDiagram|stateDiagram-v2|erDiagram)\b/.test(txt));
+
+    if(isDot){
+      diagrams++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      card.innerHTML = '<div class="diagram-tools"><button type="button" class="zoom-in">放大</button><button type="button" class="zoom-out">缩小</button><button type="button" class="zoom-reset">重置</button><button type="button" class="source-toggle">查看 DOT 源</button></div><div class="diagram-svg"></div><div class="source"><pre></pre></div>';
+      pre.replaceWith(card);
+      card.querySelector('.source pre').textContent = txt;
+      try{
+        if(!vizInstance) vizInstance = await Viz.instance();
+        const svg = vizInstance.renderSVGElement(txt);
+        card.querySelector('.diagram-svg').append(svg);
+        let scale = 1;
+        const set = ()=>{ svg.style.transform = 'scale('+scale+')'; };
+        card.querySelector('.zoom-in').onclick = ()=>{ scale = Math.min(2, +(scale + .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-out').onclick = ()=>{ scale = Math.max(.5, +(scale - .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-reset').onclick = ()=>{ scale = 1; set(); };
+        card.querySelector('.source-toggle').onclick = ()=>card.querySelector('.source').classList.toggle('open');
+      }catch(e){
+        card.querySelector('.diagram-svg').innerHTML = '<div class="error">DOT 渲染失败：'+String(e.message)+'</div>';
+      }
+    } else if(isMermaid){
+      mermaids++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      const host = document.createElement('div');
+      host.className = 'mermaid diagram-svg';
+      host.textContent = txt;
+      card.append(host);
+      pre.replaceWith(card);
+    }
+  }
+
+  mermaid.initialize({startOnLoad: false, securityLevel: 'loose', theme: 'neutral'});
+  let mIdx = 0;
+  for(const host of content.querySelectorAll('.mermaid')){
+    try{
+      const id = 'mermaid-' + (++mIdx);
+      const r = await mermaid.render(id, host.textContent);
+      host.innerHTML = r.svg;
+    }catch(e){
+      host.innerHTML = '<div class="error">Mermaid 渲染失败：'+String(e.message)+'</div>';
+    }
+  }
+
+  const parts = ['Marked ✓'];
+  if(diagrams) parts.push(diagrams + ' DOT');
+  if(mermaids) parts.push(mermaids + ' Mermaid');
+  if(inlineSvgs) parts.push(inlineSvgs + ' SVG');
+  parts.push('本地离线');
+  status.textContent = parts.join(' · ');
+  updateProg();
+})();
+</script>
+</body>
+</html>

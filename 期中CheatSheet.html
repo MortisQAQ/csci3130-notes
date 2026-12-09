@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSCI3130 期中 Cheat Sheet（Lec 1–6）</title>
+<link rel="stylesheet" href="web-assets/katex.min.css">
+<style>
+:root{--ink:#26332e;--muted:#6e7971;--paper:#fbf8ef;--paper2:#f3eee1;--teal:#1c776b;--line:#d9d0be;--accent:#b47b35}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#e7e0d1;font-family:Cambria,'Noto Serif SC','Songti SC','Microsoft YaHei',serif;line-height:1.78}
+.top{position:sticky;top:0;z-index:20;height:54px;background:rgba(251,248,239,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 24px;backdrop-filter:blur(10px)}
+.brand{font-family:Georgia,serif;font-weight:700;letter-spacing:.04em;color:var(--teal);white-space:nowrap;flex-shrink:0;text-decoration:none}
+.nav-links{display:flex;gap:4px;font:12px/1.4 system-ui,sans-serif;overflow-x:auto;scrollbar-width:none;white-space:nowrap;flex:1;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--muted);text-decoration:none;padding:3px 7px;border-radius:4px;flex-shrink:0}
+.nav-links a:hover,.nav-links a.curr{background:#e7f0e8;color:var(--teal);font-weight:600}
+.status{font:12px/1.4 system-ui,sans-serif;color:var(--muted);margin-left:auto;white-space:nowrap;flex-shrink:0}
+.progress{position:absolute;bottom:-2px;left:0;height:2px;background:var(--accent);width:0}
+.layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:270px minmax(0,880px);gap:40px;padding:40px 28px 90px}
+.toc{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 105px);overflow:auto;font:13px/1.55 system-ui,sans-serif;padding-right:6px}
+.toc h2{font-family:Cambria,serif;font-size:18px;color:var(--teal);margin:0 0 14px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 6px;border-left:2px solid transparent;border-radius:0 4px 4px 0}
+.toc a.sub{padding-left:16px;font-size:12px}
+.toc a:hover,.toc a.active{color:var(--teal);font-weight:700;border-left-color:var(--teal);background:rgba(28,119,107,.06)}
+.page{background:var(--paper);padding:52px 68px;box-shadow:0 12px 40px rgba(52,42,26,.12);min-width:0}
+.page h1{font-size:clamp(26px,3.6vw,40px);line-height:1.22;color:#1b5e56;margin:0 0 22px;letter-spacing:-.02em}
+.page h2{border-top:1px solid var(--line);padding-top:26px;margin-top:40px;color:#24695f;font-size:25px;scroll-margin-top:70px}
+.page h3{color:#8c5a27;font-size:19.5px;margin-top:26px;scroll-margin-top:70px}
+.page h4{color:#6d5a3d;font-size:16px;margin-top:20px}
+.page a{color:#187064;overflow-wrap:anywhere}
+.page img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px;margin:10px 0}
+.page hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+.page blockquote{margin:18px 0;padding:12px 20px;border-left:4px solid #9eb8a6;background:#f2f5ed;color:#415247}
+.page table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.94em;display:block;overflow-x:auto}
+.page th{background:#e7f0e8;color:#205e54;white-space:nowrap}
+.page th,.page td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+.page tbody tr:nth-child(even){background:rgba(243,238,225,.45)}
+.page code{background:#eee9dc;border-radius:3px;padding:1px 5px;font-size:.89em;font-family:Consolas,'Cascadia Mono',monospace;overflow-wrap:anywhere}
+.page pre{background:#243530;color:#eef4e8;overflow:auto;padding:16px 18px;border-radius:5px;line-height:1.5;font:13px/1.55 Consolas,'Cascadia Mono',monospace}
+.page pre code{background:none;padding:0;overflow-wrap:normal;word-break:normal}
+.page details{margin:12px 0;padding:10px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.page details summary{cursor:pointer;color:#1b5e56;font-weight:700;padding:2px 0}
+.page details[open] summary{margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.callout{margin:18px 0;padding:13px 18px;border-radius:8px;border-left:4px solid var(--teal);background:#eff7f5;color:#23352f}
+.callout.tip{border-left-color:#1c776b;background:#eff7f5}
+.callout.note{border-left-color:#2b6cb0;background:#eef5fc}
+.callout.warn,.callout.warning{border-left-color:#c97a16;background:#fdf6e7}
+.callout-title{font-weight:700;margin-bottom:5px;font-family:system-ui,-apple-system,'Microsoft YaHei',sans-serif;font-size:14.5px;color:#1b5e56}
+.callout.note .callout-title{color:#1e4e8c}
+.callout.warn .callout-title,.callout.warning .callout-title{color:#9a5808}
+.diagram-card{margin:22px 0;padding:14px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.diagram-tools{display:flex;gap:8px;justify-content:flex-end;font:12px system-ui,sans-serif;margin-bottom:4px}
+.diagram-tools button,.source-toggle{border:1px solid #b9aa91;background:#fffaf0;color:#426058;border-radius:3px;padding:4px 9px;cursor:pointer}
+.diagram-tools button:hover,.source-toggle:hover{background:#e7f0e8}
+.diagram-svg{overflow:auto;text-align:center;padding:10px}
+.diagram-svg svg{max-width:100%;height:auto;transform-origin:top center;transition:transform .12s ease}
+.inline-svg-card svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.source{display:none;margin-top:8px}
+.source pre{margin:0;background:#303a36}
+.source.open{display:block}
+.error{color:#a43d2d;background:#f9e8df;padding:10px;border-left:3px solid #a43d2d;font:13px system-ui,sans-serif}
+.runinfo{font:12px/1.6 system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);margin-top:36px;padding-top:15px}
+@media(max-width:960px){.layout{display:block;padding:18px 10px}.toc{position:relative;top:auto;max-height:220px;margin-bottom:18px;background:var(--paper);padding:16px}.page{padding:28px 20px}.top{padding:0 14px;gap:10px}.brand{font-size:13px}.status{display:none}}
+@media print{body{background:white}.top,.toc,.diagram-tools,.source-toggle,.runinfo{display:none}.layout{display:block;padding:0}.page{box-shadow:none;padding:0}.diagram-card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="课程笔记索引.html">CSCI3130 · 期中 CHEAT SHEET</a>
+  <nav class="nav-links" aria-label="课程笔记切换">
+    <a href="课程笔记索引.html">总目录</a>
+    <a href="lec1-学习笔记.html">Lec 1</a>
+    <a href="lec2-学习笔记.html">Lec 2</a>
+    <a href="lec3-学习笔记.html">Lec 3</a>
+    <a href="lec4-自学教材.html">Lec 4</a>
+    <a href="lec5-自学教材.html">Lec 5</a>
+    <a href="lec6-自学教材.html">Lec 6</a>
+    <a href="lec7-自学教材.html">Lec 7</a>
+    <a href="lec8-自学教材.html">Lec 8</a>
+    <a href="lec9-自学教材.html">Lec 9</a>
+    <a href="lec10-自学教材.html">Lec 10</a>
+    <a href="期中CheatSheet.html" class="curr">期中CS</a>
+    <a href="Quiz5-CheatSheet.html">Quiz5 CS</a>
+    <a href="真题/真题精选-Quiz2.html">Quiz2真题</a>
+    <a href="Homework2/题型总结.html">HW2总结</a>
+    <a href="Homework4/HW4-Quiz4-Cheat-Sheet.html">HW4 CS</a>
+    <a href="tutorials/Tutorial 8 - 复习要点.html">Tut 8</a>
+    <a href="PastExam/期末资料与真题清单.html">真题清单</a>
+  </nav>
+  <span class="status" id="status">正在解析正文…</span>
+  <span class="progress" id="progress"></span>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="章节目录"><h2>目录</h2><div id="toc-list">生成中…</div></nav>
+  <main class="page">
+    <article id="content"></article>
+    <div class="runinfo">离线 HTML 笔记：源文件 <code>期中CheatSheet.mdx</code>，正文由本地 Marked 解析，流程图/状态图由本地 Mermaid / Viz.js 渲染，公式由本地 KaTeX 渲染（依赖 <code>web-assets/</code>）。双击 HTML 即可离线阅读与打印。</div>
+  </main>
+</div>
+<script id="source-md" type="application/json">"# CSCI3130 期中全景 Cheating Sheet\n\n> 覆盖 Lecture 1–6 全部考点 ＋ Homework 1–3 全部题型 ＋ B 站核心套路（正规式／正规文法／NFA／DFA／最小化）。\n> 原则：公式化、套路化、只写考场上要抄的机械步骤。\n\n---\n\n## 模块零：高频概念辨析与避坑清单\n\n| 概念对立项 | 核心考点与辨析 |\n| :--- | :--- |\n| ∅ vs \\{λ\\} vs λ | ∅ 是**空集／空语言**（集合大小 0）；\\{λ\\} 是**包含一个长度为 0 的空串的集合**（集合大小 1）；λ 是**空串本身**（长度 0）。∅\\* = \\{λ\\}，但 ∅⁺ = ∅。 |\n| L⁰ vs L\\* | 任意语言 L⁰ = \\{λ\\}（非 ∅）。L\\* = ⋃(i≥ 0) Lⁱ。 |\n| DFA vs NFA 的 δ | DFA：δ: Q×Σ → Q 全函数，每格必填且单值，缺边补陷阱态。\u003cbr />NFA：δ: Q×(Σ∪\\{λ\\}) → 2^Q，值域为幂集，可为 ∅，允许 λ 边。 |\n| NFA 接受判据 | 只要**存在至少一条**路径读完串后落在接受态即接受（δ\\*(q₀,w)∩ F ≠ ∅）；所有路径都失败才拒绝。 |\n| 正则文法 vs 线性文法 | 线性文法右侧至多 1 个变元。**正则文法必为线性文法，反之不然**（S→ aSb\\|λ 是线性文法但生成 \\{aⁿbⁿ\\}，非正则）。 |\n| 右线性 vs 左线性 | 必须**纯右线性**（A→ wB\\| w）或**纯左线性**（A→ Bw\\| w），同一文法内**绝不可混用**。 |\n| 二义性 | 存在 w∈ L(G) 有 ≥ 2 棵推导树 ⇔ ≥ 2 个最左推导 ⇔ ≥ 2 个最右推导。 |\n\n---\n\n## 模块一：正则语言全链路转换\n\n```text\n       ┌────────────────── GTG 状态消去法 ──────────────────┐\n       │                                                    │\n       ▼                                                    │\n正则表达式 (RE) ───Thompson 构造法───► NFA ───子集构造法───► DFA ───划分/判覆盖───► 最小化 DFA\n       ▲                                 ▲\n       │                                 │\n   代换展开 / 反向映射              产生式与状态边机械映射\n       │                                 │\n       └────────────── 正则文法 (RG) ◄───┘\n```\n\n### 1. 正规式 RE ↔ 正规文法 RG（三公式）\n\n正规文法标准形式：A → aB \\| a（终结符＋变元，或单独一个终结符；**不能两个终结符相连**）。\n\n- **公式 1（并展开）**：A → X \\| Y\n- **公式 2（连接拆解）**：连续终结符 A → xy 引入新变元 B：A → xB, B → y\n- **公式 3（星闭包）**：A → X\\*Y ⇔ A → XA \\| Y（若 A → X\\*，取 Y=λ）\n\n**例题**：R = (01 \\| 10)\\*\n\n| 步 | 结果 |\n| --- | --- |\n| ① 套公式 3 | S → 01S \\| 10S \\| λ |\n| ② 提首字符 | S → 0A \\| 1B \\| λ, A → 1S, B → 0S |\n\n---\n\n### 2. RE → NFA（Thompson 构造法）\n\n**原子**：i → f 标 λ 或 a。\n\n**并 r₁+r₂**\n\n```mermaid\nflowchart LR\n    S((\"S\")) --\u003e|λ| i1((\"i1\"))\n    S --\u003e|λ| i2((\"i2\"))\n    i1 --\u003e|M1| f1((\"f1\"))\n    i2 --\u003e|M2| f2((\"f2\"))\n    f1 --\u003e|λ| F(((F)))\n    f2 --\u003e|λ| F\n```\n\n**连接 r₁r₂**\n\n```mermaid\nflowchart LR\n    i1((\"i1\")) --\u003e|M1| f1((\"f1\"))\n    f1 --\u003e|λ| i2((\"i2\"))\n    i2 --\u003e|M2| f2(((f2)))\n```\n\n**星 r₁\\***\n\n```mermaid\nflowchart LR\n    S((\"S\")) --\u003e|λ| i1((\"i1\"))\n    S --\u003e|λ| F(((F)))\n    i1 --\u003e|M1| f1((\"f1\"))\n    f1 --\u003e|λ| i1\n    f1 --\u003e|λ| F\n```\n\n**例题**：r=(a\\| b)\\*abb（初态 q₀，接受 q₃）\n\n```mermaid\nflowchart LR\n    q0((\"q0\")) --\u003e|a,b| q0\n    q0 --\u003e|a| q1((\"q1\"))\n    q1 --\u003e|b| q2((\"q2\"))\n    q2 --\u003e|b| q3(((q3)))\n```\n\n---\n\n### 3. NFA → DFA（子集构造法，HW2 Q3 同型）\n\nδ'(S,a) = λ-closure(⋃(q∈ S)δ(q,a))\n\n**例题 NFA（初态 q₀，含 λ，唯一接受态 q₃）**\n\n```mermaid\nflowchart LR\n    q0((\"q0\")) --\u003e|λ| q1((\"q1\"))\n    q0 --\u003e|λ| q3(((q3)))\n    q1 --\u003e|a| q1\n    q1 --\u003e|b| q2((\"q2\"))\n    q2 --\u003e|a| q3\n```\n\nλ-closure：\\{q₀\\}^λ=\\{q₀,q₁,q₃\\}，\\{q₁\\}^λ=\\{q₁\\}，\\{q₂\\}^λ=\\{q₂\\}，\\{q₃\\}^λ=\\{q₃\\}。\n\n| DFA 态 | NFA 子集 | a | b |\n| --- | --- | --- | --- |\n| → A | \\{q₀,q₁,q₃\\} | B | C |\n| B | \\{q₁\\} | B | C |\n| C | \\{q₂\\} | D | T |\n| \\*D | \\{q₃\\} | T | T |\n| T | ∅ | T | T |\n\n逐格算式示例：\n\nδ'(A,b)=λ-cl(δ(q₀,b)∪δ(q₁,b)∪δ(q₃,b))=λ-cl(∅∪\\{q₂\\}∪∅)=\\{q₂\\}=C\n\n**结果 DFA（初态 A；接受 A、D，因含原终态 q₃）**\n\n```mermaid\nflowchart LR\n    A(((A))) --\u003e|a| B((\"B\"))\n    A --\u003e|b| C((\"C\"))\n    B --\u003e|a| B\n    B --\u003e|b| C\n    C --\u003e|a| D(((D)))\n    C --\u003e|b| T((\"T\"))\n    D --\u003e|a| T\n    D --\u003e|b| T\n    T --\u003e|a,b| T\n```\n\n---\n\n### 4. DFA 最小化（判覆盖 / 划分法）\n\n**例题 DFA**（Σ=\\{a,b\\}，初态 A，接受态 \\{D,E\\}）\n\n```mermaid\nflowchart LR\n    A((\"A\")) --\u003e|a| B((\"B\"))\n    A --\u003e|b| C((\"C\"))\n    B --\u003e|a| B\n    B --\u003e|b| D(((D)))\n    C --\u003e|a| B\n    C --\u003e|b| C\n    D --\u003e|a| B\n    D --\u003e|b| E(((E)))\n    E --\u003e|a| B\n    E --\u003e|b| C\n```\n\n**划分过程**\n\n| 轮次 | 划分结果 | 依据 |\n| --- | --- | --- |\n| 0 | \\{A,B,C\\} \\{D,E\\} | 非接受 / 接受 |\n| 1 | \\{A,C\\} \\{B\\} \\{D\\} \\{E\\} | A—b→C 而 B—b→D；D—b→E 而 E—b→C |\n| 稳定 | \\{A,C\\} \\{B\\} \\{D\\} \\{E\\} | 各组内所有输入后继仍同组 |\n\n**合并 A≡ C（小标覆盖大标）后**\n\n```mermaid\nflowchart LR\n    A((\"A\")) --\u003e|a| B((\"B\"))\n    A --\u003e|b| A\n    B --\u003e|a| B\n    B --\u003e|b| D(((D)))\n    D --\u003e|a| B\n    D --\u003e|b| E(((E)))\n    E --\u003e|a| B\n    E --\u003e|b| A\n```\n\n**口诀**：先删不可达 → 接受/非接受二分 → 同组逐符号比后继落组 → 分裂至稳定 → 小标覆盖大标。\n\n---\n\n### 5. FA → RE（GTG 状态消去法）\n\nrᵢⱼ ← rᵢⱼ + rᵢₖ(rₖₖ)\\* rₖⱼ\n\n> 新边 = 旧直连边 ＋ 进边 × 自环星 × 出边\n\n**例题**：1 初态，3 接受，求 RE。\n\n```mermaid\nflowchart LR\n    q1((\"1\")) --\u003e|a| q2((\"2\"))\n    q2 --\u003e|a| q2\n    q2 --\u003e|b| q3(((3)))\n```\n\n消去 q₂：\n\nr₁₃ = ∅ + a(a)\\*b = aa\\*b\n\n```mermaid\nflowchart LR\n    q1((\"1\")) --\u003e|aa*b| q3(((3)))\n```\n\n**两状态终结公式**（r₁ 初态自环，r₂:qᵢ→ q\\_f，r₃:q\\_f→ qᵢ，r₄ 终态自环）：\n\nr = r₁\\*r₂(r₄ + r₃r₁\\*r₂)\\*\n\n---\n\n### 6. 正则文法 RG ↔ NFA 机械映射\n\n**例题**：S → aS \\| bA,   A → bA \\| a（初态 S，接受 F）\n\n```mermaid\nflowchart LR\n    S((\"S\")) --\u003e|a| S\n    S --\u003e|b| A((\"A\"))\n    A --\u003e|b| A\n    A --\u003e|a| F(((F)))\n```\n\n| 映射规则 | 产生式 ⇄ 边 |\n| --- | --- |\n| 变元 → 状态 | 起始符 = 初态 |\n| A → aB | A —a→ B |\n| A → a | A —a→ F（F 为新增唯一终态） |\n| A → λ | A ∈ F |\n| 反方向补充 | 每个接受态 q ∈ F **必须补** q → λ |\n\n---\n\n## 模块二：构造模式库\n\n### 模式 1：性质组合型 DFA（HW2 Q1）\n\nΣ=\\{a,b\\}，接受「奇数个 a 且以 b 结尾」。初态 Ea，唯一接受态 Ob。\n\n```mermaid\nflowchart LR\n    Ea((\"Ea\")) --\u003e|a| Oa((\"Oa\"))\n    Ea --\u003e|b| Eb((\"Eb\"))\n    Eb --\u003e|a| Oa\n    Eb --\u003e|b| Eb\n    Oa --\u003e|a| Ea\n    Oa --\u003e|b| Ob(((Ob)))\n    Ob --\u003e|a| Ea\n    Ob --\u003e|b| Ob\n```\n\n状态名＝含义：`E/O` = 偶数/奇数个 a，`a/b` = 末字符。初态 Ea，唯一接受态 Ob。\n\n### 模式 2：定状态数 NFA（HW2 Q2）\n\nΣ=\\{a,b\\}，**恰好 4 状态**，接受「以 aa 或 bb 结尾」。初态 q₀，接受 q₂。\n\n```mermaid\nflowchart LR\n    q0((\"q0\")) --\u003e|a,b| q0\n    q0 --\u003e|a| q1((\"q1\"))\n    q0 --\u003e|b| q3((\"q3\"))\n    q1 --\u003e|a| q2(((q2)))\n    q3 --\u003e|b| q2\n```\n\nq₀ 自环吃任意前缀，分支后 2 步汇合到公共接受态 q₂。数状态 = 4。\n\n### 模式 3：CFG 构造（HW1 Q4 / HW3 Q2）\n\n| 语言 | 产生式 |\n| --- | --- |\n| \\{aⁿb²ⁿ: n≥ 0\\} | S → aSbb \\| λ |\n| \\{aᵏbᵏcˡ: k,l≥ 1\\} | S → AB, A → aAb\\| ab, B → cB\\| c |\n| \\{aⁿbⁿ\\} | S → aSb \\| λ |\n| 回文 wwᴿ | S → aSa \\| bSb \\| λ |\n| \\{aⁿbᵐ: n≠ m\\} | S → AS₁ \\| S₁B, S₁ → aS₁b\\|λ, A→ aA\\| a, B→ bB\\| b |\n\n### 模式 4：s-grammar（HW3 Q3）\n\nL = \\{wcdⁿ : w∈\\{ab,ba\\}ⁿ, n≥ 0\\}\n\n普通 CFG：S → abSd \\| baSd \\| c\n\n**s-grammar**（首终结符互不相同）：\n\nS → aA \\| bB \\| c,     A → bSd,     B → aSd\n\n检查首字符对：(S,a),(S,b),(S,c),(A,b),(B,a) 两两不同 ✓，右侧首符后全为变元 ✓。\n\n---\n\n## 模块三：证明与算法模板\n\n### 1. 泵引理四步模板（HW3 Q1）\n\n```text\n1. 假设 L 正则，设泵长度 p >= 1。\n2. 选 w ∈ L 且 |w| >= p（让前 p 个字符结构单一）。\n3. 任取分解 w = xyz，|xy| \u003c= p 且 |y| >= 1  =>  y 被锁在前缀内。\n4. 取特定 i，算 xy^i z，指出违反 L 的限制 => 矛盾 => L 非正则。\n```\n\n| 语言 | 选串 w | y 的形式 | i 与矛盾 |\n| --- | --- | --- | --- |\n| \\{aⁿbˡaᵏ: k≤ n+l\\} | aᵖbᵖa²ᵖ | y=aᵗ, 1≤ t≤ p | i=0：aᵖ⁻ᵗbᵖa²ᵖ，2p>2p-t，违反 k≤ n+l |\n| \\{a^3ⁿ\\} | a^3ᵐ, 3ᵐ>p | y=aᵗ, 1≤ t≤ p | i=2：长度 3ᵐ+t，满足 3ᵐ\\\u003c3ᵐ+t\\\u003c3ᵐ⁺¹，落在相邻 3 次幂之间 |\n| \\{a^n²\\} | a^(p+1)² | y=aᵗ, 1≤ t≤ p | i=0：(p+1)²-t 夹在 p² 与 (p+1)² 之间，非平方数 |\n\n### 2. 子集构造纠错 + 最短区分串（HW2 Q3）\n\n**纠错算式写法**\n\nδ'(D,b)=λ-cl(δ(q₁,b)∪δ(q₃,b))=λ-cl(\\{q₂\\}∪\\{q₃\\})=\\{q₀,q₂,q₃\\}=F\n\n**最短区分串写法**（区分串 w=aba）\n\n| 机器 | 轨迹 | 结果 |\n| --- | --- | --- |\n| NFA N | \\{q₀\\}—a→\\{q₁\\}—b→\\{q₀,q₂\\}—a→\\{q₁,q₃\\}∋ q₃ | Accept |\n| DFA M | A—a→B—b→C—a→D∉ F\\_M | Reject |\n\n最短性：N 接受路径必为 q₀→ q₁→ q₂→ q₃，至少 3 个字符；穷举长度 ≤ 2 的串两机判定一致。\n\n### 3. 二义性证明（HW3 Q4）\n\n文法 S → SS \\| aEcS \\| d,   E → b，取 w=ddd。\n\n**推导 1（左嵌套）**\n\nS ⇒ SS ⇒ SSS ⇒ dSS ⇒ ddS ⇒ ddd\n\n```mermaid\nflowchart TD\n    S1[\"S\"] --\u003e Sa[\"S\"] & Sb[\"S\"]\n    Sa --\u003e Saa[\"S\"] & Sab[\"S\"]\n    Saa --\u003e d1[\"d\"]\n    Sab --\u003e d2[\"d\"]\n    Sb --\u003e d3[\"d\"]\n```\n\n**推导 2（右嵌套）**\n\nS ⇒ SS ⇒ dS ⇒ dSS ⇒ ddS ⇒ ddd\n\n```mermaid\nflowchart TD\n    S1[\"S\"] --\u003e Sa[\"S\"] & Sb[\"S\"]\n    Sb --\u003e Sba[\"S\"] & Sbb[\"S\"]\n    Sa --\u003e d1[\"d\"]\n    Sba --\u003e d2[\"d\"]\n    Sbb --\u003e d3[\"d\"]\n```\n\n同一串两棵不同的树 ⇒ 文法二义。\n\n### 4. CFG 化简三部曲（Lec 6，顺序不可换）\n\n```text\n步骤 1  消 λ-产生式\n  ① 找 Nullable：含 A->λ 的，及右侧全为 Nullable 变元的。\n  ② 每条规则对右侧 Nullable 变元做「留/删」全组合（2^k 种）。\n  ③ 删除全部 A->λ；若语言含空串，新增 S0 -> S | λ。\n\n步骤 2  消单位产生式 A -> B\n  ① 算单位闭包 Unit(A) = {B : A =>* B 只走单位规则}（含 A 自己）。\n  ② 把 Unit(A) 中每个 B 的非单位产生式复制给 A。\n  ③ 删除所有 A -> B，去重。\n\n步骤 3  消无用符号（先生成，后可达）\n  ① 可生成 Gen：右侧全终结符的变元先入；再迭代「右侧所有变元已在 Gen」。\n     删掉非 Gen 变元及其所有规则。\n  ② 可达 Reach：从 S 出发沿右侧变元扩展；删掉非 Reach 变元及其规则。\n  ③ 保留 Gen ∩ Reach。\n```\n\n**例题**\n\n```text\nS -> aS | A | C\nA -> a\nB -> aa\nC -> aCb\n```\n\n| 步 | 结果 | 说明 |\n| --- | --- | --- |\n| 可生成 | 删 C、S→ C | C→ aCb 永远产不出纯终结符串 |\n| 可达 | 删 B | B 从 S 不可达 |\n| 终态 | S → aS \\| A,   A → a | — |\n\n### 5. CNF 转换（A→ BC 或 A→ a）\n\n```text\n① 完成三部曲化简。\n② 长右部中的终结符提纯：a --\u003e Ta, 加 Ta -> a。\n③ 右部 >= 3 个变元的二叉化：A -> BCD  ==>  A -> BV1, V1 -> CD。\n```\n\n**例题** S→ ABa, A→ aab, B→ Ac\n\n```mermaid\nflowchart TD\n    S[\"S\"] --\u003e A[\"A\"] & V1[\"V1\"]\n    V1 --\u003e B[\"B\"] & Ta3[\"Ta\"]\n    A --\u003e Ta1[\"Ta\"] & V2[\"V2\"]\n    V2 --\u003e Ta2[\"Ta\"] & Tb[\"Tb\"]\n```\n\n```text\nS  -> A V1        V1 -> B Ta\nA  -> Ta V2       V2 -> Ta Tb\nB  -> A Tc\nTa -> a   Tb -> b   Tc -> c\n```\n\n### 6. GNF 判定与 CYK\n\n| 规则 | GNF？ |\n| --- | --- |\n| A → aB | 是 |\n| A → a | 是（k=0） |\n| A → BC | 否（以变元开头） |\n| A → Ba | 否 |\n\n转换：S→ AB, A→ aA\\| bB\\| b, B→ b ⟹ 把 A 右部代入 S：S→ aAB\\| bBB\\| bB。\n\n**CYK**（需 CNF）：V[i,ℓ] = 能生成 aᵢ… a\\_i+ℓ-1 的变元集。\n\n```text\nV[i,1] = { A : A -> a_i ∈ P }\nV[i,ℓ] = ⋃_{k=1..ℓ-1} { A : A -> BC, B ∈ V[i,k], C ∈ V[i+k, ℓ-k] }\n接受 \u003c=> S ∈ V[1,n]\n```\n\n---\n\n## 模块四：Homework 1–3 题型速查矩阵\n\n| 编号 | 题目 | 考点 | 解法要诀 |\n| --- | --- | --- | --- |\n| **HW1 Q1** | 证 (A∩ B)ᶜ = Aᶜ∪ Bᶜ | 集合恒等式 | 元素追踪，证双向包含 ⊆ 与 ⊇ |\n| **HW1 Q2** | 模 4 等价类划分 | 等价关系 | 按余数分 4 桶，验两两不交且并为全集，基数相加核对 |\n| **HW1 Q3** | L³, L=\\{ab,b\\} | 语言幂 | 穷举 2³=8 种拼接，去重自查 |\n| **HW1 Q4** | L=\\{aⁿb²ⁿ\\} 的 CFG | 文法设计 | S→ aSbb\\|λ，双向包含证明 |\n| **HW2 Q1** | 奇数 a 且以 b 结尾 DFA | 性质组合 | 状态名 Ea/Eb/Oa/Ob，初态 Ea，接受 Ob |\n| **HW2 Q2** | 恰好 4 状态 aa/bb 结尾 NFA | 定状态数 | 自环等待 + 双分支 + 公共终态 |\n| **HW2 Q3** | 子集构造纠错 + 最短区分串 | λ-closure | 逐格写集合算式；区分串 aba，用长度 ≤ 2 全拒证最短 |\n| **HW3 Q1** | 泵引理证非正则 | 泵引理 | 比例型取 i=0，指数型取 i=2 |\n| **HW3 Q2** | aᵏbᵏcˡ 的 CFG | 分段拼接 | S→ AB，两段各自递归 |\n| **HW3 Q3** | wcdⁿ 的 s-grammar | 首符无冲突 | S→ aA\\| bB\\| c, A→ bSd, B→ aSd |\n| **HW3 Q4** | 文法二义性 | 最左推导 | w=ddd，左嵌套 vs 右嵌套两棵树 |\n\n---\n\n## 考前 5 分钟口诀\n\n1. **子集构造**：先并一步转移，再取 λ-闭包；含原终态即终态。\n2. **状态消去**：新边 = 旧直连 ＋ 进边 × 自环星 × 出边。\n3. **泵引理**：对手给 p，我选 w；\\|xy\\|≤ p 锁死 y，选 i 破规矩。\n4. **CFG 化简**：一去 λ，二去单位，三去无用（先生成、后可达）。\n5. **s-grammar**：每条规则终结符开头，同一变元首符绝不重复。\n"</script>
+<script src="web-assets/marked.umd.js"></script>
+<script src="web-assets/viz-global.js"></script>
+<script src="web-assets/mermaid.min.js"></script>
+<script src="web-assets/katex.min.js"></script>
+<script>
+(async()=>{
+  const raw = JSON.parse(document.getElementById('source-md').textContent);
+  const status = document.getElementById('status');
+  const sourceStore = [];
+  let n = 0;
+
+  function protect(s){
+    const fence = String.fromCharCode(96).repeat(3);
+    return s.replace(new RegExp('(^|\n)(' + fence + '[\s\S]*?\n' + fence + '|~~~[\s\S]*?\n~~~)', 'g'), (m, pre, block)=>{
+      const k = '@@FENCE'+n+'@@';
+      sourceStore.push(marked.parse(block, {gfm:true, breaks:false}));
+      n++;
+      return pre + k;
+    });
+  }
+
+  function protectSvg(s){
+    return s.replace(/<svg[\s\S]*?<\/svg>/g, (m)=>{
+      const k = '@@SVG'+n+'@@';
+      sourceStore.push('<section class="diagram-card inline-svg-card"><div class="diagram-svg">' + m + '</div></section>');
+      n++;
+      return '\n\n' + k + '\n\n';
+    });
+  }
+
+  function protectInlineCode(s){
+    return s.replace(/`[^`\n]+`/g, (m)=>{
+      const k = '@@CODE'+n+'@@';
+      sourceStore.push(m);
+      n++;
+      return k;
+    });
+  }
+
+  function mathPass(s){
+    s = protect(s);
+    s = protectSvg(s);
+    s = protectInlineCode(s);
+    s = s.replace(/\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$/g, (m, a, b)=>{
+      const k = '@@MATH'+n+'@@';
+      sourceStore.push({math: a || b, display: !!a});
+      n++;
+      return k;
+    });
+    s = s.replace(/@@CODE(\d+)@@/g, (_, i)=>sourceStore[+i]);
+    return s;
+  }
+
+  const prepared = mathPass(raw);
+  let html = marked.parse(prepared, {gfm: true, breaks: false});
+  html = html.replace(/@@MATH(\d+)@@/g, (_, i)=>{
+    const x = sourceStore[+i];
+    try{
+      return katex.renderToString(x.math, {displayMode: x.display, throwOnError: false, trust: false});
+    }catch(e){
+      return '<span class="error">公式错误：'+String(e.message)+'</span>';
+    }
+  });
+  html = html.replace(/(?:<p>)?@@FENCE(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+  html = html.replace(/(?:<p>)?@@SVG(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+
+  const content = document.getElementById('content');
+  content.innerHTML = html;
+
+  // Build TOC and scroll progress IMMEDIATELY before async diagram rendering
+  const headings = [...content.querySelectorAll('h2,h3')];
+  const slug = s => s.trim().toLowerCase().replace(/<[^>]+>/g,'').replace(/\s+/g,'-').replace(/[^\w\u4e00-\u9fff-]/g,'');
+  const seen = {};
+  headings.forEach(h=>{
+    const base = slug(h.textContent) || 'sec';
+    const id = seen[base] != null ? base + '-' + (++seen[base]) : (seen[base] = 0, base);
+    h.id = id;
+  });
+
+  const tocEl = document.getElementById('toc-list');
+  tocEl.innerHTML = headings.map(h=>'<a href="#'+h.id+'" class="'+(h.tagName==='H3'?'sub':'')+'">'+h.textContent+'</a>').join('');
+  const tocLinks = [...tocEl.querySelectorAll('a')];
+  tocLinks.forEach(a=>a.addEventListener('click', e=>{
+    e.preventDefault();
+    const target = document.getElementById(a.getAttribute('href').slice(1));
+    if(target) target.scrollIntoView({behavior:'smooth'});
+  }));
+
+  if('IntersectionObserver' in window && headings.length){
+    const map = new Map(tocLinks.map(a=>[a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver(entries=>{
+      for(const en of entries){
+        if(en.isIntersecting){
+          tocLinks.forEach(x=>x.classList.remove('active'));
+          const a = map.get(en.target.id);
+          if(a) a.classList.add('active');
+        }
+      }
+    }, {rootMargin: '-60px 0px -75% 0px'});
+    headings.forEach(h=>io.observe(h));
+  }
+
+  const prog = document.getElementById('progress');
+  const updateProg = ()=>{
+    const d = document.documentElement;
+    const max = d.scrollHeight - innerHeight;
+    prog.style.width = (max > 0 ? Math.min(100, Math.max(0, scrollY / max * 100)) : 0) + '%';
+  };
+  addEventListener('scroll', updateProg, {passive: true});
+  updateProg();
+
+  let diagrams = 0, mermaids = 0;
+  const inlineSvgs = content.querySelectorAll('.inline-svg-card svg').length;
+  let vizInstance = null;
+  const pres = [...content.querySelectorAll('pre')];
+  for(const pre of pres){
+    const code = pre.querySelector('code');
+    if(!code) continue;
+    const cls = code.className || '';
+    const txt = code.textContent.trim();
+    const isDot = /\blanguage-dot\b|\blanguage-graphviz\b/.test(cls) || (!/\blanguage-mermaid\b/.test(cls) && /^digraph\s|^strict\s+digraph\s|^graph\s+\w+\s*\{/.test(txt));
+    const isMermaid = /\blanguage-mermaid\b/.test(cls) || (!isDot && /^(flowchart|graph|sequenceDiagram|stateDiagram|stateDiagram-v2|erDiagram)\b/.test(txt));
+
+    if(isDot){
+      diagrams++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      card.innerHTML = '<div class="diagram-tools"><button type="button" class="zoom-in">放大</button><button type="button" class="zoom-out">缩小</button><button type="button" class="zoom-reset">重置</button><button type="button" class="source-toggle">查看 DOT 源</button></div><div class="diagram-svg"></div><div class="source"><pre></pre></div>';
+      pre.replaceWith(card);
+      card.querySelector('.source pre').textContent = txt;
+      try{
+        if(!vizInstance) vizInstance = await Viz.instance();
+        const svg = vizInstance.renderSVGElement(txt);
+        card.querySelector('.diagram-svg').append(svg);
+        let scale = 1;
+        const set = ()=>{ svg.style.transform = 'scale('+scale+')'; };
+        card.querySelector('.zoom-in').onclick = ()=>{ scale = Math.min(2, +(scale + .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-out').onclick = ()=>{ scale = Math.max(.5, +(scale - .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-reset').onclick = ()=>{ scale = 1; set(); };
+        card.querySelector('.source-toggle').onclick = ()=>card.querySelector('.source').classList.toggle('open');
+      }catch(e){
+        card.querySelector('.diagram-svg').innerHTML = '<div class="error">DOT 渲染失败：'+String(e.message)+'</div>';
+      }
+    } else if(isMermaid){
+      mermaids++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      const host = document.createElement('div');
+      host.className = 'mermaid diagram-svg';
+      host.textContent = txt;
+      card.append(host);
+      pre.replaceWith(card);
+    }
+  }
+
+  mermaid.initialize({startOnLoad: false, securityLevel: 'loose', theme: 'neutral'});
+  let mIdx = 0;
+  for(const host of content.querySelectorAll('.mermaid')){
+    try{
+      const id = 'mermaid-' + (++mIdx);
+      const r = await mermaid.render(id, host.textContent);
+      host.innerHTML = r.svg;
+    }catch(e){
+      host.innerHTML = '<div class="error">Mermaid 渲染失败：'+String(e.message)+'</div>';
+    }
+  }
+
+  const parts = ['Marked ✓'];
+  if(diagrams) parts.push(diagrams + ' DOT');
+  if(mermaids) parts.push(mermaids + ' Mermaid');
+  if(inlineSvgs) parts.push(inlineSvgs + ' SVG');
+  parts.push('本地离线');
+  status.textContent = parts.join(' · ');
+  updateProg();
+})();
+</script>
+</body>
+</html>

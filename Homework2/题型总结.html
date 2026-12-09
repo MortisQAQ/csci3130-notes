@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSCI3130 Homework 2 题型总结</title>
+<link rel="stylesheet" href="../web-assets/katex.min.css">
+<style>
+:root{--ink:#26332e;--muted:#6e7971;--paper:#fbf8ef;--paper2:#f3eee1;--teal:#1c776b;--line:#d9d0be;--accent:#b47b35}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#e7e0d1;font-family:Cambria,'Noto Serif SC','Songti SC','Microsoft YaHei',serif;line-height:1.78}
+.top{position:sticky;top:0;z-index:20;height:54px;background:rgba(251,248,239,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 24px;backdrop-filter:blur(10px)}
+.brand{font-family:Georgia,serif;font-weight:700;letter-spacing:.04em;color:var(--teal);white-space:nowrap;flex-shrink:0;text-decoration:none}
+.nav-links{display:flex;gap:4px;font:12px/1.4 system-ui,sans-serif;overflow-x:auto;scrollbar-width:none;white-space:nowrap;flex:1;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--muted);text-decoration:none;padding:3px 7px;border-radius:4px;flex-shrink:0}
+.nav-links a:hover,.nav-links a.curr{background:#e7f0e8;color:var(--teal);font-weight:600}
+.status{font:12px/1.4 system-ui,sans-serif;color:var(--muted);margin-left:auto;white-space:nowrap;flex-shrink:0}
+.progress{position:absolute;bottom:-2px;left:0;height:2px;background:var(--accent);width:0}
+.layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:270px minmax(0,880px);gap:40px;padding:40px 28px 90px}
+.toc{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 105px);overflow:auto;font:13px/1.55 system-ui,sans-serif;padding-right:6px}
+.toc h2{font-family:Cambria,serif;font-size:18px;color:var(--teal);margin:0 0 14px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 6px;border-left:2px solid transparent;border-radius:0 4px 4px 0}
+.toc a.sub{padding-left:16px;font-size:12px}
+.toc a:hover,.toc a.active{color:var(--teal);font-weight:700;border-left-color:var(--teal);background:rgba(28,119,107,.06)}
+.page{background:var(--paper);padding:52px 68px;box-shadow:0 12px 40px rgba(52,42,26,.12);min-width:0}
+.page h1{font-size:clamp(26px,3.6vw,40px);line-height:1.22;color:#1b5e56;margin:0 0 22px;letter-spacing:-.02em}
+.page h2{border-top:1px solid var(--line);padding-top:26px;margin-top:40px;color:#24695f;font-size:25px;scroll-margin-top:70px}
+.page h3{color:#8c5a27;font-size:19.5px;margin-top:26px;scroll-margin-top:70px}
+.page h4{color:#6d5a3d;font-size:16px;margin-top:20px}
+.page a{color:#187064;overflow-wrap:anywhere}
+.page img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px;margin:10px 0}
+.page hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+.page blockquote{margin:18px 0;padding:12px 20px;border-left:4px solid #9eb8a6;background:#f2f5ed;color:#415247}
+.page table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.94em;display:block;overflow-x:auto}
+.page th{background:#e7f0e8;color:#205e54;white-space:nowrap}
+.page th,.page td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+.page tbody tr:nth-child(even){background:rgba(243,238,225,.45)}
+.page code{background:#eee9dc;border-radius:3px;padding:1px 5px;font-size:.89em;font-family:Consolas,'Cascadia Mono',monospace;overflow-wrap:anywhere}
+.page pre{background:#243530;color:#eef4e8;overflow:auto;padding:16px 18px;border-radius:5px;line-height:1.5;font:13px/1.55 Consolas,'Cascadia Mono',monospace}
+.page pre code{background:none;padding:0;overflow-wrap:normal;word-break:normal}
+.page details{margin:12px 0;padding:10px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.page details summary{cursor:pointer;color:#1b5e56;font-weight:700;padding:2px 0}
+.page details[open] summary{margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.callout{margin:18px 0;padding:13px 18px;border-radius:8px;border-left:4px solid var(--teal);background:#eff7f5;color:#23352f}
+.callout.tip{border-left-color:#1c776b;background:#eff7f5}
+.callout.note{border-left-color:#2b6cb0;background:#eef5fc}
+.callout.warn,.callout.warning{border-left-color:#c97a16;background:#fdf6e7}
+.callout-title{font-weight:700;margin-bottom:5px;font-family:system-ui,-apple-system,'Microsoft YaHei',sans-serif;font-size:14.5px;color:#1b5e56}
+.callout.note .callout-title{color:#1e4e8c}
+.callout.warn .callout-title,.callout.warning .callout-title{color:#9a5808}
+.diagram-card{margin:22px 0;padding:14px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.diagram-tools{display:flex;gap:8px;justify-content:flex-end;font:12px system-ui,sans-serif;margin-bottom:4px}
+.diagram-tools button,.source-toggle{border:1px solid #b9aa91;background:#fffaf0;color:#426058;border-radius:3px;padding:4px 9px;cursor:pointer}
+.diagram-tools button:hover,.source-toggle:hover{background:#e7f0e8}
+.diagram-svg{overflow:auto;text-align:center;padding:10px}
+.diagram-svg svg{max-width:100%;height:auto;transform-origin:top center;transition:transform .12s ease}
+.inline-svg-card svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.source{display:none;margin-top:8px}
+.source pre{margin:0;background:#303a36}
+.source.open{display:block}
+.error{color:#a43d2d;background:#f9e8df;padding:10px;border-left:3px solid #a43d2d;font:13px system-ui,sans-serif}
+.runinfo{font:12px/1.6 system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);margin-top:36px;padding-top:15px}
+@media(max-width:960px){.layout{display:block;padding:18px 10px}.toc{position:relative;top:auto;max-height:220px;margin-bottom:18px;background:var(--paper);padding:16px}.page{padding:28px 20px}.top{padding:0 14px;gap:10px}.brand{font-size:13px}.status{display:none}}
+@media print{body{background:white}.top,.toc,.diagram-tools,.source-toggle,.runinfo{display:none}.layout{display:block;padding:0}.page{box-shadow:none;padding:0}.diagram-card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../课程笔记索引.html">CSCI3130 · HW2 题型总结</a>
+  <nav class="nav-links" aria-label="课程笔记切换">
+    <a href="../课程笔记索引.html">总目录</a>
+    <a href="../lec1-学习笔记.html">Lec 1</a>
+    <a href="../lec2-学习笔记.html">Lec 2</a>
+    <a href="../lec3-学习笔记.html">Lec 3</a>
+    <a href="../lec4-自学教材.html">Lec 4</a>
+    <a href="../lec5-自学教材.html">Lec 5</a>
+    <a href="../lec6-自学教材.html">Lec 6</a>
+    <a href="../lec7-自学教材.html">Lec 7</a>
+    <a href="../lec8-自学教材.html">Lec 8</a>
+    <a href="../lec9-自学教材.html">Lec 9</a>
+    <a href="../lec10-自学教材.html">Lec 10</a>
+    <a href="../期中CheatSheet.html">期中CS</a>
+    <a href="../Quiz5-CheatSheet.html">Quiz5 CS</a>
+    <a href="../真题/真题精选-Quiz2.html">Quiz2真题</a>
+    <a href="题型总结.html" class="curr">HW2总结</a>
+    <a href="../Homework4/HW4-Quiz4-Cheat-Sheet.html">HW4 CS</a>
+    <a href="../tutorials/Tutorial 8 - 复习要点.html">Tut 8</a>
+    <a href="../PastExam/期末资料与真题清单.html">真题清单</a>
+  </nav>
+  <span class="status" id="status">正在解析正文…</span>
+  <span class="progress" id="progress"></span>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="章节目录"><h2>目录</h2><div id="toc-list">生成中…</div></nav>
+  <main class="page">
+    <article id="content"></article>
+    <div class="runinfo">离线 HTML 笔记：源文件 <code>Homework2/题型总结.md</code>，正文由本地 Marked 解析，流程图/状态图由本地 Mermaid / Viz.js 渲染，公式由本地 KaTeX 渲染（依赖 <code>web-assets/</code>）。双击 HTML 即可离线阅读与打印。</div>
+  </main>
+</div>
+<script id="source-md" type="application/json">"# CSCI3130 Homework 2 · 题型总结与解题方法\n\n> **来源**：`hw2.pdf`（CUHK CSCI3130 Formal Languages and Automata Theory）\n> **时间**：2026-09-28 – 2026-10-05 ｜ 满分 100（Q1 30 / Q2 30 / Q3 40）\n> **本文件**：三道题的中英对照、题型归类、通用解题方法、易错点，以及可参考的同型习题与外部资料。\n> **对应讲义**：Lec 2（DFA / NFA / δ\\* / 子集构造 / 等价性）＋ Lec 3（Kleene 定理）\n\n---\n\n## 一、原题与中文翻译\n\n### Q1（30 分）｜DFA 构造\n\n**原文**\n\n> Construct a DFA over Σ = {a, b} that accepts exactly the strings containing an odd number of a's and ending in b. Briefly explain the meaning of each state.\n\n**中文翻译**\n\n> 在字母表 Σ = {a, b} 上构造一个 DFA，使其**恰好接受**\"含有**奇数个 a** 且**以 b 结尾**\"的字符串。请**简要说明每个状态的含义**。\n\n> ⚠️ 题目点名要求 \"explain the meaning of each state\"——**状态含义是给分点**。\n\n---\n\n### Q2（30 分）｜定状态数 NFA 构造\n\n**原文**\n\n> Construct an NFA over Σ = {a, b} with exactly four states that accepts exactly the strings ending in aa or bb.\n\n**中文翻译**\n\n> 在字母表 Σ = {a, b} 上构造一个**恰好 4 个状态**的 NFA，使其**恰好接受**\"**以 aa 或 bb 结尾**\"的字符串。\n\n> ⚠️ 状态数被**硬性限定**（exactly four）；且是\"恰好接受\"，不能顺带接受别的串。\n\n---\n\n### Q3（40 分）｜子集构造纠错 + 最短区分串\n\n**原文**\n\n> The NFA N over {a, b} has initial state q0, sole accepting state q3, and the transitions shown below. A student proposes the DFA M as an equivalent machine. Its initial state is A, its only accepting state is E, and each label is intended to represent the indicated subset of NFA states.\n>\n> **NFA N**\n>\n> | State | a | b | λ |\n> | --- | --- | --- | --- |\n> | → q0 | {q1} | ∅ | ∅ |\n> | q1 | ∅ | {q2} | ∅ |\n> | q2 | {q3} | ∅ | {q0} |\n> | \\* q3 | {q3} | {q3} | ∅ |\n>\n> **Proposed DFA M**\n>\n> | State | NFA subset | a | b |\n> | --- | --- | --- | --- |\n> | → A | {q0} | B | T |\n> | B | {q1} | T | C |\n> | C | {q0, q2} | D | T |\n> | D | {q1, q3} | E | C |\n> | \\* E | {q3} | E | E |\n> | F | {q0, q2, q3} | E | E |\n> | T | ∅ | T | T |\n>\n> (a) (25pts) Check the proposed transition table using the subset construction and give the corrected table. Check every listed state, including states that are unreachable in the original proposed DFA M. Keep the stated subset labels, and show the set calculation for every entry you change, including any λ-moves.\n>\n> (b) (15pts) Determine the accepting states of the corrected DFA and explain your choice. Give a shortest string on which N and the original proposed DFA M disagree. Trace that string on both machines and explain why no shorter string distinguishes them.\n\n**中文翻译**\n\n> 字母表 {a, b} 上的 NFA N：初态 q0，**唯一**接受态 q3，转移表如上。某学生给出了一个\"等价\"的 DFA M：初态 A，唯一接受态 E，表中每个条目都用对应的 **NFA 状态子集**标注。\n>\n> **(a)（25 分）** 用**子集构造法**逐项检查该转移表，给出**修正后的表**。要求检查表中**列出的每一个状态**（**包括在原 DFA M 中不可达的状态**）；**保留原有的子集标签**；对你**修改过的每一个条目**都要写出**集合计算过程**，**包括所有 λ-移动**。\n>\n> **(b)（15 分）** 确定修正后 DFA 的**接受状态**并说明理由。给出一个**最短的**、使 N 与原 DFA M **判定不一致**的字符串；在两台机器上分别追踪该串，并解释**为什么没有更短的串**能区分它们。\n\n---\n\n## 二、题型归类\n\n| 题 | 题型 | 核心考点 | 给分关注点 |\n| --- | --- | --- | --- |\n| **Q1** | **性质组合型 DFA 构造** | 状态 = 需要\"记忆\"的信息的组合；δ 全函数；状态含义 | 状态含义要写；ε 要处理；不多接不少接 |\n| **Q2** | **定状态数 NFA 构造** | 用\"自环等待 + 非确定分支\"省状态；状态数硬约束 | 恰好 4 状态；只接受目标语言 |\n| **Q3** | **子集构造纠错（NFA→DFA）** | λ-闭包、逐格集合算式、可达性、接受态判定、区分串 | 含不可达态也检查；改动项写算式；最短性论证 |\n\n本套题的主题一句话概括：**\"有限自动机的构造与等价转换\"**。\n\n> 说明：以下各题的\"答案\"一律用**状态转移图**给出（比表格更直观）；Q3(a) 因题目明确要求 \"give the corrected table\"，仍保留修正表并另配转移图。\n\n---\n\n## 三、逐题解题套路\n\n### Q1｜性质组合型 DFA 构造\n\n**核心思想**：DFA 没有记忆，只能靠**当前状态**记住信息。所以先自问一句——**为了判断最终是否接受，读串过程中至少必须记住什么？**\n\n本题有两个独立条件：\n\n1. a 的个数是奇还是偶 ⟹ 1 bit（2 种取值）\n2. 最后一个字符是不是 b ⟹ 1 bit（2 种取值）\n\n组合起来最多 **2 × 2 = 4 个状态**，正好是一个笛卡尔积。\n\n**通用步骤**\n\n1. **列出要记的信息**（奇偶性 × 末字符）；\n2. **给状态命名**：把含义直接写进名字（`Ea` = 偶数个 a 且末字符 a），命名即\"状态含义说明\"；\n3. **定初态**：ε 有偶数个 a(0) 且没有末字符 ⟹ `Ea`；\n4. **写转移**：读 a → 奇偶翻转 + 末字符置 a；读 b → 奇偶不变 + 末字符置 b；\n5. **定接受态**：`Ob`（奇数个 a 且末字符 b）；\n6. **自检**：δ 是否每格都有值（全函数）；ε 是否被正确处理（本题 ε 不接受）。\n\n**答案（4 状态）**\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e Ea\n    Ea --\u003e Oa : a\n    Oa --\u003e Ea : a\n    Ea --\u003e Eb : b\n    Eb --\u003e Oa : a\n    Oa --\u003e Ob : b\n    Ob --\u003e Ea : a\n    Eb --\u003e Eb : b\n    Ob --\u003e Ob : b\n    Ob --\u003e [*]\n```\n\n状态名即含义：`E/O` = 偶数 / 奇数个 a，`a/b` = 末字符。读 a 翻转奇偶并把末字符置 a，读 b 保持奇偶并把末字符置 b；唯一接受态 `Ob`。（例：`ab` 接受；`b`、`aab`、`aba` 拒绝。）\n\n**可迁移技巧**\n\n- **乘积构造（product / cross-product construction）**：把\"同时要满足的若干条件\"各自做成小 DFA，状态取**笛卡尔积**；接受态按 ∩（AND）或 ∪（OR）选取。这正是本题\"奇偶 × 末字符\"的理论依据。\n- **互补（complement）**：把 F 与 Q−F 互换，即得\"不满足该条件\"的 DFA——处理\"不以…结尾 / 不含…\"最省事。\n- **记忆量估计**：先算\"信息的取值组合数\"，就是状态数的天然上界，也常常就是答案。\n- **状态命名技巧**：用\"含义\"当状态名，`explain the meaning of each state` 这类要求就在图里自动答完了。\n\n---\n\n### Q2｜定状态数 NFA 构造\n\n**核心思想**：NFA 的本钱是**猜（nondeterminism）**——在\"不确定从这里开始能不能匹配成功\"时，可以**同时保留多条路径**，因此能比 DFA 省状态。\n\n目标语言\"以 aa 或 bb 结尾\"：若用 DFA，要追踪末 1~2 个字符并处理失败回退；用 NFA 只要 4 个状态。\n\n**通用套路（\"等待态 + 分支探测\"）**\n\n1. 设一个**等待态 q0**（对 a、b 都自环）——含义是\"还没确定匹配从哪里开始，先飘着\"；\n2. 读到**倒数第二个字符**时**非确定地分身**：q0 读 a 时同时进入\"探测 aa\"的分支 q1，读 b 时进入\"探测 bb\"的分支 q3；\n3. 每个分支再读一个**相同字符**就到**公共接受态 q2**；\n4. q0 的自环保证\"晚一点再开始匹配\"永远有机会。\n\n**答案（恰好 4 状态，无 λ）**\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e q0\n    q0 --\u003e q0 : a, b\n    q0 --\u003e q1 : a\n    q0 --\u003e q3 : b\n    q1 --\u003e q2 : a\n    q3 --\u003e q2 : b\n    q2 --\u003e [*]\n```\n\n**可迁移技巧**\n\n- **省状态的两把钥匙**：① q0 自环 = \"随时可开始\"；② 非确定性分身 = \"同时试所有可能的起点\"。\n- **\"恰好 n 个状态\"**：写完**数一遍**；多余状态要么真用上、要么删掉。\n- **\"结尾\"型与\"开头\"型要分清**：本题是\"以…结尾\"，而网上常见的 \"start with aa or bb\" 是**开头**型，模板不同，别照抄。\n- **\"结尾\"的通用模板**：`Σ*`（等待态自环）+ 长度为 |模式| 的探测链 + 公共接受态，这正是\"含子串 s = Σ\\* s Σ\\*\"思路的变体。\n- **只给图也要能自证**：论证走\"⊇ 不漏（构造出运行）＋ ⊆ 不多（进入接受态的唯一边决定末两字符）\"两步即可。\n\n---\n\n### Q3｜子集构造纠错 + 最短区分串\n\n#### (a) 子集构造逐格复核（25 分）\n\n**核心公式**（带 λ 的 NFA → DFA，一个 DFA 状态 = 一个 NFA 状态子集 S）：\n\n```\nδ'(S, c) = λ-closure( ⋃_{q ∈ S} δ(q, c) )\n```\n\n本题只有一条 λ 边 `q2 →λ→ q0`，因此\n\n```\nλ-closure(S) = S ∪ （若 q2 ∈ S，再并入 q0）\n```\n\n**操作步骤**\n\n1. 初态：`A = λ-closure({q0}) = {q0}`；\n2. 对表中**列出的每一个子集**（**包括原 M 中不可达的 F**）逐个字符算 `⋃ δ(q, c)`，**再**做 λ-闭包；\n3. 把结果对到已有标签上；**要改的格子必须写出完整集合算式**；\n4. 若算出全新子集（原表没有），才需新增标签——本题不需要。\n\n**结论：原表恰好两处错**\n\n| 位置 | 原写（错） | 正确 | 错因 |\n| --- | --- | --- | --- |\n| δ(D, b) | C = {q0, q2} | **F = {q0, q2, q3}** | 漏掉 δ(q3, b) = {q3} |\n| δ(F, a) | E = {q3} | **D = {q1, q3}** | 漏掉 δ(q0, a) = {q1} |\n\n**修正后的完整表**（题目要求保留表格）\n\n| 状态 | NFA 子集 | a | b |\n| --- | --- | --- | --- |\n| → A | {q0} | B | T |\n| B | {q1} | T | C |\n| C | {q0, q2} | D | T |\n| \\* D | {q1, q3} | E | F |\n| \\* E | {q3} | E | E |\n| \\* F | {q0, q2, q3} | D | E |\n| T | ∅ | T | T |\n\n**同一台机器的转移图**\n\n```mermaid\nstateDiagram-v2\n    direction LR\n    [*] --\u003e A\n    A --\u003e B : a\n    A --\u003e T : b\n    B --\u003e T : a\n    B --\u003e C : b\n    C --\u003e D : a\n    C --\u003e T : b\n    D --\u003e E : a\n    D --\u003e F : b\n    F --\u003e D : a\n    F --\u003e E : b\n    E --\u003e E : a, b\n    T --\u003e T : a, b\n    D --\u003e [*]\n    E --\u003e [*]\n    F --\u003e [*]\n```\n\n**易错点**\n\n- 漏掉子集中某个成员状态出发的转移（Q3 的两处错都属此类）；\n- 忘记 λ-闭包，或**闭包顺序写反**——规范做法是 **先并转移、再取闭包**；\n- 只检查可达状态，忽略题目点名的\"**不可达状态** F\"。\n\n#### (b) 接受态判定 + 最短区分串（15 分）\n\n**接受态判定**：DFA 状态 S 接受 ⟺ `S ∩ F_NFA ≠ ∅`。N 的唯一接受态是 q3，所以\n\n> **含 q3 的子集都是接受态：D = {q1,q3}、E = {q3}、F = {q0,q2,q3}**\n\n原 M 只把 E 定为接受态，**漏掉了 D、F**。\n补充观察：一旦子集含 q3 就永远含 q3（q3 对 a、b 都自环），故 {D, E, F} 构成一个**吸收区（汇）**。\n\n**最短区分串 = `aba`（长度 3）**\n- **在 N 上**（子集轨迹）：\n  `{q0} →a→ {q1} →b→ λ-closure({q2}) = {q0,q2} →a→ {q1,q3} ∋ q3` ⟹ **接受**\n- **在原 M 上**：\n  `A →a→ B →b→ C →a→ D`，而 D 在原 M 中**不是接受态** ⟹ **拒绝**\n\n**为什么没有更短的串？**\n- N 的每次接受运行都**必须**从 `q0 →a→ q1 →b→ …` 起步（q0 唯一出边是 a；q1 唯一出边是 b），再读一个 a 才进 q3；λ 边只在\"消耗掉一个 ab 之后\"重启机器。所以 **N 只接受以 `aba` 开头的串**，长度 ≤ 2 的串 N 全拒绝。\n- 原 M 的第一个接受串是 `abaa`（A→B→C→D→E），长度 4；故长度 ≤ 2 的串 M 也全拒绝。\n- 两者在长度 ≤ 2 上判定一致，而长度 3 的串里 N 只接受 `aba` ⟹ **`aba` 最短，且唯一**。\n\n**可迁移技巧**\n\n- **子集构造三件套**：`⋃δ` → λ-closure → 对齐标签；一次只动一格，写出算式。\n- **接受态判定**：看子集**是否含**原接受态（是\"含\"，不是\"全含\"）。\n- **最短区分串 = 对称差 L(N) △ L(M) 里最短的串**。两种求法：\n  1. 分别刻画两语言的特征（本题：N = \"以 aba 开头\"，M 最短接受串长 4），按长度递增比较；\n  2. **乘积自动机 + BFS**：状态取两机状态对 (p, q)，接受条件 = \"只有一方接受\"，BFS 第一次到达接受对即为最短区分串。\n- **论证\"没有更短\"**：分别给出两台机器**最短接受串的长度下界**，若都 ≥ 候选长度 + 1，即证毕。\n\n---\n\n## 四、可迁移的一般方法清单\n\n1. **DFA 构造**\n   - 先列\"必须记住的信息\" → 状态 = 这些信息取值的**笛卡尔积**（乘积构造）；\n   - 逐格填 δ，保证**全函数**（缺边补**陷阱态**）；\n   - **明确写出状态含义**（可直接写进状态名），单独处理 ε。\n2. **NFA 构造 / 省状态**\n   - 用**自环等待态** + **非确定分支**压缩状态数；\n   - 定状态数题：**数清楚**，一个不多一个不少。\n3. **NFA → DFA（子集构造）**\n   - `δ'(S, c) = λ-closure(⋃ δ(q, c))`；\n   - 初态 = `λ-closure({q0})`；接受态 = 含原接受态的子集；\n   - 一般只枚举**可达**子集；但**纠错题要求连不可达的也逐格检查**。\n4. **判定与区分**\n   - 接受 = **存在**一条到接受态的通路；\n   - 区分串 = 对称差中最短的串，用**乘积自动机 BFS**求解。\n5. **证明等价 / 语言相等**\n   - 双向包含（⊆ 与 ⊇），或对串长归纳；\n   - 也可建立\"两机轨迹一一对应\"。\n6. **作答呈现**\n   - 转移图 > 转移表（直观、像手写）；图上的自环与平行边要靠方向区分清楚；\n   - 状态命名带上含义，可省掉一大段文字说明。\n\n---\n\n## 五、常见陷阱（对照 Lec 2 易错点清单）\n\n1. DFA 的 δ 必须**全函数**——忘记补陷阱态属于概念性错误。\n2. NFA 的 δ 值是**集合**：写 `{q1, q2}` 而不是 `q1`；`∅` 是合法值（= 卡死）。\n3. NFA 接受用**存在性**；拒绝要求**所有**路径都失败。\n4. λ 边**不消耗输入**，所以\"标签为 x 的通路\"其边数可以大于 |x|。\n5. 子集构造的接受判定是\"子集**包含**原接受态\"，不是\"子集全是接受态\"。\n6. λ-闭包顺序：**先并转移、再取闭包**。\n7. 纠错题要检查**不可达状态**（本题的 F 就不可达，且真的有一处错）。\n8. \"以 xx **结尾**\" vs \"以 xx **开头**\" vs \"**含** xx\" 是三种不同题型，别套错模板。\n9. 定状态数题：写完**回头数一遍**状态个数。\n10. **别漏边**：画图时最易漏的是\"自环\"和\"从一个状态出发的第二条边\"（本题 Q1 的 `Ob →b→ Ob` 自环、`Eb →b→ Eb` 自环就是典型）。\n\n---\n\n## 六、相关练习题（同型，可自加练）\n\n| 题型 | 练手题 | 来源 |\n| --- | --- | --- |\n| 组合型 DFA | 偶 a 且偶 b；a 的个数 mod 3 = 0 | Lec 2 Exercise 2.1.7 |\n| 组合型 DFA | 恰含 4 个 0 且至少 2 个 1（乘积构造） | Lec 2 §2.6 |\n| 结尾模式 | 以 abb 结尾 / 不以 abb 结尾（翻转 F） | Swaminathan DFA 练习 |\n| 首部模式 | 以 aa 或 bb **开头**（与本题\"结尾\"对照） | GeeksforGeeks |\n| 子串 | 含 bab；不含 001 | Stony Brook 讲义；Lec 2 Ex 2.4 |\n| 乘积构造 | L = a\\*b\\* 且长度为偶数（交集） | UIUC CS373 Lecture 4 |\n| NFA→DFA | 各种带 / 不带 ε 的 NFA 转 DFA | NJIT CS341 HW3；DePaul 例 |\n| 区分串 | 求最短区分串 / 判定两机等价 | 本题 (b)；乘积自动机 BFS |\n\n---\n\n## 七、参考资料\n\n**子集构造 / 幂集构造**\n\n- UIUC CS262《NFA → DFA 子集构造（含算法伪码、Rabin–Scott）》：\u003chttps://www.engineering.upenn.edu/~cis2620/notes/cis262sl1-aut.pdf>\n- NJIT CS341 HW3 解答（含 ε-closure 对照表）：\u003chttps://web.njit.edu/~marvin/cs341/hw/hw03-soln.pdf>\n- DePaul《Converting an NFA to a DFA — Example》：\u003chttps://condor.depaul.edu/glancast/444class/docs/nfa2dfa.html>\n- OI Wiki（中文）《有限状态自动机 · 幂集构造》：\u003chttps://oi-wiki.org/misc/fsm>\n\n**DFA 设计技巧**\n\n- Swaminathan《Deterministic Finite Automata》（结尾/包含模式的构造与\"翻转接受态\"套路）：\u003chttps://swaminathanj.github.io/fsm/dfa.html>\n- Stony Brook《Theory of Computation — Finite Automata》：\u003chttps://www3.cs.stonybrook.edu/~pramod.ganapathi/doc/theory-of-computation/FiniteAutomata.pdf>\n\n**乘积构造（性质组合 / 交并补）**\n\n- UIUC CS373 Lecture 4《The Product Construction》：\u003chttps://courses.grainger.illinois.edu/cs373/sp2010/lectures/lect_04.pdf>\n- UPenn CIS511《The \"Cross-product\" Construction》：\u003chttps://www.cis.upenn.edu/~jean/old511/html/cis51108sl1.pdf>\n\n**本课讲义**\n\n- Lec 2：DFA/NFA、δ\\*、子集构造、等价性（`lec2-学习笔记.md`）\n- Lec 3：正则表达式与 Kleene 定理（`lec3-学习笔记.md`）\n\n---\n\n> **说明**：本文档由 `hw2.pdf` 原文翻译整理，解题套路部分参考了上列公开课程资料（子集构造、乘积构造、DFA 设计套路）与本课 Lec 2/Lec 3 笔记。各题答案均以**状态转移图**给出（Q3(a) 按题目要求另保留修正表）；Q1/Q2 的机器、Q3 的两处错误与最短区分串 `aba` 均与 `hw2_solution.tex`、`verify_hw2.py` 的机器验证结果一致。\n"</script>
+<script src="../web-assets/marked.umd.js"></script>
+<script src="../web-assets/viz-global.js"></script>
+<script src="../web-assets/mermaid.min.js"></script>
+<script src="../web-assets/katex.min.js"></script>
+<script>
+(async()=>{
+  const raw = JSON.parse(document.getElementById('source-md').textContent);
+  const status = document.getElementById('status');
+  const sourceStore = [];
+  let n = 0;
+
+  function protect(s){
+    const fence = String.fromCharCode(96).repeat(3);
+    return s.replace(new RegExp('(^|\n)(' + fence + '[\s\S]*?\n' + fence + '|~~~[\s\S]*?\n~~~)', 'g'), (m, pre, block)=>{
+      const k = '@@FENCE'+n+'@@';
+      sourceStore.push(marked.parse(block, {gfm:true, breaks:false}));
+      n++;
+      return pre + k;
+    });
+  }
+
+  function protectSvg(s){
+    return s.replace(/<svg[\s\S]*?<\/svg>/g, (m)=>{
+      const k = '@@SVG'+n+'@@';
+      sourceStore.push('<section class="diagram-card inline-svg-card"><div class="diagram-svg">' + m + '</div></section>');
+      n++;
+      return '\n\n' + k + '\n\n';
+    });
+  }
+
+  function protectInlineCode(s){
+    return s.replace(/`[^`\n]+`/g, (m)=>{
+      const k = '@@CODE'+n+'@@';
+      sourceStore.push(m);
+      n++;
+      return k;
+    });
+  }
+
+  function mathPass(s){
+    s = protect(s);
+    s = protectSvg(s);
+    s = protectInlineCode(s);
+    s = s.replace(/\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$/g, (m, a, b)=>{
+      const k = '@@MATH'+n+'@@';
+      sourceStore.push({math: a || b, display: !!a});
+      n++;
+      return k;
+    });
+    s = s.replace(/@@CODE(\d+)@@/g, (_, i)=>sourceStore[+i]);
+    return s;
+  }
+
+  const prepared = mathPass(raw);
+  let html = marked.parse(prepared, {gfm: true, breaks: false});
+  html = html.replace(/@@MATH(\d+)@@/g, (_, i)=>{
+    const x = sourceStore[+i];
+    try{
+      return katex.renderToString(x.math, {displayMode: x.display, throwOnError: false, trust: false});
+    }catch(e){
+      return '<span class="error">公式错误：'+String(e.message)+'</span>';
+    }
+  });
+  html = html.replace(/(?:<p>)?@@FENCE(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+  html = html.replace(/(?:<p>)?@@SVG(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+
+  const content = document.getElementById('content');
+  content.innerHTML = html;
+
+  // Build TOC and scroll progress IMMEDIATELY before async diagram rendering
+  const headings = [...content.querySelectorAll('h2,h3')];
+  const slug = s => s.trim().toLowerCase().replace(/<[^>]+>/g,'').replace(/\s+/g,'-').replace(/[^\w\u4e00-\u9fff-]/g,'');
+  const seen = {};
+  headings.forEach(h=>{
+    const base = slug(h.textContent) || 'sec';
+    const id = seen[base] != null ? base + '-' + (++seen[base]) : (seen[base] = 0, base);
+    h.id = id;
+  });
+
+  const tocEl = document.getElementById('toc-list');
+  tocEl.innerHTML = headings.map(h=>'<a href="#'+h.id+'" class="'+(h.tagName==='H3'?'sub':'')+'">'+h.textContent+'</a>').join('');
+  const tocLinks = [...tocEl.querySelectorAll('a')];
+  tocLinks.forEach(a=>a.addEventListener('click', e=>{
+    e.preventDefault();
+    const target = document.getElementById(a.getAttribute('href').slice(1));
+    if(target) target.scrollIntoView({behavior:'smooth'});
+  }));
+
+  if('IntersectionObserver' in window && headings.length){
+    const map = new Map(tocLinks.map(a=>[a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver(entries=>{
+      for(const en of entries){
+        if(en.isIntersecting){
+          tocLinks.forEach(x=>x.classList.remove('active'));
+          const a = map.get(en.target.id);
+          if(a) a.classList.add('active');
+        }
+      }
+    }, {rootMargin: '-60px 0px -75% 0px'});
+    headings.forEach(h=>io.observe(h));
+  }
+
+  const prog = document.getElementById('progress');
+  const updateProg = ()=>{
+    const d = document.documentElement;
+    const max = d.scrollHeight - innerHeight;
+    prog.style.width = (max > 0 ? Math.min(100, Math.max(0, scrollY / max * 100)) : 0) + '%';
+  };
+  addEventListener('scroll', updateProg, {passive: true});
+  updateProg();
+
+  let diagrams = 0, mermaids = 0;
+  const inlineSvgs = content.querySelectorAll('.inline-svg-card svg').length;
+  let vizInstance = null;
+  const pres = [...content.querySelectorAll('pre')];
+  for(const pre of pres){
+    const code = pre.querySelector('code');
+    if(!code) continue;
+    const cls = code.className || '';
+    const txt = code.textContent.trim();
+    const isDot = /\blanguage-dot\b|\blanguage-graphviz\b/.test(cls) || (!/\blanguage-mermaid\b/.test(cls) && /^digraph\s|^strict\s+digraph\s|^graph\s+\w+\s*\{/.test(txt));
+    const isMermaid = /\blanguage-mermaid\b/.test(cls) || (!isDot && /^(flowchart|graph|sequenceDiagram|stateDiagram|stateDiagram-v2|erDiagram)\b/.test(txt));
+
+    if(isDot){
+      diagrams++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      card.innerHTML = '<div class="diagram-tools"><button type="button" class="zoom-in">放大</button><button type="button" class="zoom-out">缩小</button><button type="button" class="zoom-reset">重置</button><button type="button" class="source-toggle">查看 DOT 源</button></div><div class="diagram-svg"></div><div class="source"><pre></pre></div>';
+      pre.replaceWith(card);
+      card.querySelector('.source pre').textContent = txt;
+      try{
+        if(!vizInstance) vizInstance = await Viz.instance();
+        const svg = vizInstance.renderSVGElement(txt);
+        card.querySelector('.diagram-svg').append(svg);
+        let scale = 1;
+        const set = ()=>{ svg.style.transform = 'scale('+scale+')'; };
+        card.querySelector('.zoom-in').onclick = ()=>{ scale = Math.min(2, +(scale + .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-out').onclick = ()=>{ scale = Math.max(.5, +(scale - .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-reset').onclick = ()=>{ scale = 1; set(); };
+        card.querySelector('.source-toggle').onclick = ()=>card.querySelector('.source').classList.toggle('open');
+      }catch(e){
+        card.querySelector('.diagram-svg').innerHTML = '<div class="error">DOT 渲染失败：'+String(e.message)+'</div>';
+      }
+    } else if(isMermaid){
+      mermaids++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      const host = document.createElement('div');
+      host.className = 'mermaid diagram-svg';
+      host.textContent = txt;
+      card.append(host);
+      pre.replaceWith(card);
+    }
+  }
+
+  mermaid.initialize({startOnLoad: false, securityLevel: 'loose', theme: 'neutral'});
+  let mIdx = 0;
+  for(const host of content.querySelectorAll('.mermaid')){
+    try{
+      const id = 'mermaid-' + (++mIdx);
+      const r = await mermaid.render(id, host.textContent);
+      host.innerHTML = r.svg;
+    }catch(e){
+      host.innerHTML = '<div class="error">Mermaid 渲染失败：'+String(e.message)+'</div>';
+    }
+  }
+
+  const parts = ['Marked ✓'];
+  if(diagrams) parts.push(diagrams + ' DOT');
+  if(mermaids) parts.push(mermaids + ' Mermaid');
+  if(inlineSvgs) parts.push(inlineSvgs + ' SVG');
+  parts.push('本地离线');
+  status.textContent = parts.join(' · ');
+  updateProg();
+})();
+</script>
+</body>
+</html>

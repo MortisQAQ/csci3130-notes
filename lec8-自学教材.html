@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CSCI3130 Lecture 8 自学教材：上下文无关语言的性质（泵引理、闭包与判定）</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-2: #f4f3ee;
+    --ink: #1c1917;
+    --muted: #57534e;
+    --border: #e7e5e4;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --ok: #047857;
+    --ok-soft: #ecfdf5;
+    --bad: #b91c1c;
+    --bad-soft: #fef2f2;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --serif: "Cambria", "Noto Serif SC", Georgia, serif;
+    --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.75;
+    font-size: 16px;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 860px);
+    gap: 32px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 24px 80px;
+  }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; padding: 18px 16px 64px; }
+    .toc { position: static !important; max-height: none !important; margin-bottom: 12px; }
+  }
+  .toc {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 13.5px;
+  }
+  .toc-title {
+    font-weight: 700;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .toc a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 5px 8px;
+    border-radius: 6px;
+    line-height: 1.4;
+  }
+  .toc a:hover { background: var(--surface-2); color: var(--ink); }
+  .toc a.sub { padding-left: 18px; font-size: 12.5px; }
+  .toc .nav-links {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .toc .nav-links a { color: var(--accent); font-weight: 600; }
+
+  main { min-width: 0; }
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-bottom: 24px;
+  }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.3; letter-spacing: -0.01em; }
+  .subtitle { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
+  .meta-box {
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: #3f3f46;
+  }
+  .meta-box div { margin: 2px 0; }
+
+  h2 {
+    margin: 38px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+    font-size: 21px;
+    line-height: 1.35;
+  }
+  h3 { margin: 24px 0 10px; font-size: 17px; color: #1e293b; }
+  p { margin: 10px 0; }
+  ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+  li { margin: 5px 0; }
+
+  .math {
+    font-family: var(--serif);
+    font-style: italic;
+    padding: 0 2px;
+  }
+  .math-rm { font-family: var(--serif); font-style: normal; }
+  code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    background: var(--surface-2);
+    padding: 1px 6px;
+    border-radius: 5px;
+    color: #1e293b;
+  }
+  .formula-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+  .formula-block.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+  .formula-block.bad { border-left-color: var(--bad); background: var(--bad-soft); }
+  .formula-block.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+
+  .callout {
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 16px 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .callout-title { font-weight: 700; margin-bottom: 6px; font-size: 14.5px; }
+  .callout.tip { background: var(--ok-soft); border-color: #a7f3d0; }
+  .callout.tip .callout-title { color: var(--ok); }
+  .callout.warn { background: var(--warn-soft); border-color: #fde68a; }
+  .callout.warn .callout-title { color: var(--warn); }
+  .callout.danger { background: var(--bad-soft); border-color: #fecaca; }
+  .callout.danger .callout-title { color: var(--bad); }
+  .callout.info { background: var(--accent-soft); border-color: #bfdbfe; }
+  .callout.info .callout-title { color: var(--accent); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    background: var(--surface);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    font-size: 14.5px;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--surface-2); font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+  .tag-yes { color: var(--ok); font-weight: 700; }
+  .tag-no { color: var(--bad); font-weight: 700; }
+
+  /* Interactive widgets */
+  .viz {
+    background: var(--surface);
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin: 18px 0;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .viz-head {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    padding: 11px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .viz-title { font-weight: 700; font-size: 14.5px; color: #0f172a; }
+  .viz-hint { font-size: 12.5px; color: var(--muted); }
+  .viz-body { padding: 16px; }
+  .viz-ctl {
+    padding: 10px 16px;
+    background: #f8fafc;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .viz-cap {
+    padding: 10px 16px;
+    border-top: 1px dashed var(--border);
+    font-size: 14px;
+    background: #fffdf7;
+    color: #334155;
+  }
+  .btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all .12s;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .seg-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 16px;
+    margin: 8px 0;
+  }
+  .seg {
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 44px;
+  }
+  .seg .lbl { font-size: 11px; color: var(--muted); font-family: var(--sans); }
+  .seg.v, .seg.y { background: #dbeafe; border-color: #60a5fa; color: #1e3a8a; font-weight: 700; }
+  .seg.x { background: #fef3c7; border-color: #fbbf24; color: #78350f; }
+  .seg.u, .seg.z { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+
+  .tape-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin: 10px 0;
+    font-family: var(--mono);
+  }
+  .cell {
+    width: 28px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid #e2e8f0;
+  }
+  .cell.ch-a { background: #dbeafe; color: #1e40af; }
+  .cell.ch-b { background: #fce7f3; color: #9d174d; }
+  .cell.ch-c { background: #dcfce7; color: #166534; }
+  .cell.ch-d { background: #fef3c7; color: #92400e; }
+  .cell.in-win { outline: 2.5px solid #dc2626; transform: translateY(-2px); }
+
+  details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 12px 0;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--accent);
+    user-select: none;
+  }
+  details[open] summary { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .card h4 { margin: 0 0 8px; font-size: 15px; }
+  .verdict-bad {
+    display: inline-block; padding: 3px 9px; border-radius: 6px;
+    background: var(--bad-soft); color: var(--bad); font-weight: 700; font-size: 13px;
+  }
+  .verdict-ok {
+    display: inline-block; padding: 3px 9px; border-radius: 6px;
+    background: var(--ok-soft); color: var(--ok); font-weight: 700; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-title">Lecture 8 目录</div>
+    <a href="#s1">1. 这一讲解决什么问题？</a>
+    <a href="#s2">2. CFL 泵引理（Pumping Lemma I）</a>
+    <a class="sub" href="#s2-intuition">2.1 推导树直觉与证明骨架</a>
+    <a class="sub" href="#s2-stmt">2.2 定理严格陈述</a>
+    <a class="sub" href="#s2-game">2.3 交互演练：对手博弈四步法</a>
+    <a class="sub" href="#s2-examples">2.4 讲义四大经典例题 + HW5 Q1</a>
+    <a href="#s3">3. 线性语言泵引理（Pumping Lemma II）</a>
+    <a href="#s4">4. 课堂 Quiz 4 题精讲（P132–136）</a>
+    <a href="#s5">5. CFL 闭包性质</a>
+    <a class="sub" href="#s5-pos">5.1 正向闭包：并 / 拼接 / 星号</a>
+    <a class="sub" href="#s5-neg">5.2 负向性质：交 / 补不封闭</a>
+    <a class="sub" href="#s5-reg">5.3 CFL ∩ Regular（核心考法 + HW5 Q4）</a>
+    <a href="#s6">6. CFL 判定算法（Decidable）</a>
+    <a href="#s7">7. Quiz 5 避坑清单与一页速记</a>
+    <div class="nav-links">
+      <a href="lec9-自学教材.html">下一讲：Lecture 9 图灵机 →</a>
+      <a href="lec10-自学教材.html">延伸：Lecture 10 TM 变体与可数性 →</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <div class="badge-row">
+        <span class="badge">CSCI3130 · Lecture 8</span>
+        <span class="badge warn">Quiz 5 核心范围（2026-11-24 17:30）</span>
+        <span class="badge ok">Peter Linz Ch. 8</span>
+      </div>
+      <h1>上下文无关语言的性质：泵引理、闭包与判定算法</h1>
+      <p class="subtitle">从“为什么有的语言一个栈也记不住”出发，掌握 CFL 泵引理的对手博弈写法、线性语言泵引理、正则交集神技（HW5 Q1 &amp; Q4 直通车）与三大判定算法。</p>
+      <div class="meta-box">
+        <div><strong>授课教师</strong>：何宗易（Tsung-Yi Ho）· 原始讲义 <code>lecture/lec8.pdf</code>（178 页）</div>
+        <div><strong>记号约定</strong>：空串记作 <code>λ</code>；推导一步 <code>⇒</code>，多步 <code>⇒*</code>；泵常数记作 <code>m</code>（讲义统一用 <code>m</code>，与 Regular 泵引理一致）。</div>
+        <div><strong>本讲与 HW5 / Quiz 5 的直接对应</strong>：HW5 Q1（CFL 泵引理证 <code>aⁿbᵐcⁿdᵐ</code> 非 CFL）、HW5 Q4（用 CFL ∩ Regular 证 <code>aⁿbⁿ, n≡1 (mod 3)</code> 是 CFL）。</div>
+      </div>
+    </div>
+
+    <section id="s1">
+      <h2>1. 这一讲解决什么问题？</h2>
+      <p>前几讲我们已经证明：<code>CFG ≡ NPDA</code>，能识别像 <code>{aⁿbⁿ}</code>、<code>{wwᴿ}</code> 这样需要“配对一次”的语言。但只要再多加一个维度——比如三组同时相等的 <code>{aⁿbⁿcⁿ}</code>，或者前后完全照抄的 <code>{ww}</code>——一个栈就不够用了。</p>
+      <p>Lecture 8 回答三个核心问题：</p>
+      <ol>
+        <li><strong>怎么严格证明某个语言不是 CFL？</strong> → <strong>CFL 泵引理（Pumping Lemma I）</strong>（以及更强的 <strong>Linear Language 泵引理 II</strong>）。</li>
+        <li><strong>CFL 经过集合运算后还是 CFL 吗？</strong> → <strong>闭包性质</strong>：对 <code>∪, ·, *</code> 封闭，对 <code>∩, 补</code> 不封闭，但<strong>与正则语言求交一定还是 CFL</strong>！</li>
+        <li><strong>给定一个 CFG，哪些性质可以用算法自动判定？</strong> → <strong>成员性（CYK）、判空、判无穷</strong>都是可判定的。</li>
+      </ol>
+      <div class="callout info">
+        <div class="callout-title">一眼记住语言层级边界（讲义 P113）</div>
+        <strong>属于 CFL</strong>：<code>{aⁿbⁿ : n ≥ 0}</code>、<code>{wwᴿ : w ∈ {a,b}*}</code>、<code>{w : nₐ(w) = n_b(w)}</code><br/>
+        <strong>不属于 CFL</strong>：<code>{aⁿbⁿcⁿ : n ≥ 0}</code>、<code>{ww : w ∈ {a,b}*}</code>、<code>{aⁿ! : n ≥ 0}</code>、<code>{aⁿbⁿ² : n ≥ 0}</code>、<code>{aⁿbᵐcⁿdᵐ}</code>、<code>{aⁿ : n 为素数}</code>
+      </div>
+    </section>
+
+    <section id="s2">
+      <h2>2. CFL 泵引理（The Pumping Lemma I）</h2>
+
+      <h3 id="s2-intuition">2.1 推导树直觉：为什么一定能“成对抽泵”？（鸽巢原理完整拆解）</h3>
+
+      <div class="callout info">
+        <div class="callout-title">💡 先解决第一个困惑：CFG 没有 DFA 那样的读入头，它怎么“接受”一个字符串？</div>
+        <p style="margin:4px 0;"><strong>DFA 是“识别器”</strong>（从左往右读字符，停在终态就算接受）；而 <strong>CFG 是“生成器”</strong>（从树根 <code>S</code> 出发，不断把大写变量按规则展开成树枝）。</p>
+        <p style="margin:4px 0;">说一个输入串 <code>w</code> 被上下文无关语言 <code>L(G)</code> <strong>接受</strong>（即 <code>w ∈ L(G)</code>），意思就是：<strong>能用文法规则长出一棵推导树，把最底层的所有叶子从左往右连起来，正好拼出 <code>w</code>！</strong></p>
+      </div>
+
+      <p><strong>第一步：为什么串够长，就一定有变量重复？（鸽巢原理 · 讲义 P024–P030 算术实例）</strong></p>
+      <p>在证明前，先把文法 <code>G</code> 化简为<strong>无单位产生式（如 <code>A → B</code>）、无 λ-产生式（如 <code>A → λ</code>）</strong>的等价文法（Lecture 6 保证一定能做到）。以讲义原例的 4 条规则为例：</p>
+      <table>
+        <thead><tr><th>产生式</th><th>箭头右部</th><th>右部长度（符号个数）</th></tr></thead>
+        <tbody>
+          <tr><td><code>S → AB</code></td><td><code>AB</code></td><td>2</td></tr>
+          <tr><td><code>A → aBb</code></td><td><code>aBb</code></td><td><strong>3（最大！记作 <code>f = 3</code>）</strong></td></tr>
+          <tr><td><code>B → Sb</code></td><td><code>Sb</code></td><td>2</td></tr>
+          <tr><td><code>B → b</code></td><td><code>b</code></td><td>1</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><strong>什么是“最大右部长度 <code>f</code>”？</strong>就是所有产生式里，箭头右边符号数量最多的那条的长度（本例 <code>A → aBb</code> 右边有 <code>a, B, b</code> 共 3 个符号，所以 <strong><code>f = 3</code></strong>）。</li>
+        <li><strong><code>f</code> 的物理意义</strong>：每走 1 步推导（把 1 个变量替换成箭头右边），当前字符串的长度最多增加 <code>f - 1</code>（讲义为了式子简洁，放宽写成每步最多增加 <code>f</code>：<code>|v_{i+1}| ≤ |v_i| + f</code>）。</li>
+        <li><strong>为什么要算 <code>p = 产生式总数 × 最大右部长度</code>？</strong>
+          <br/>假设我们走了 <code>k</code> 步才从 <code>S</code> 推出最终串 <code>w</code>（<code>S = v₁ ⇒ v₂ ⇒ … ⇒ v_k ⇒ w</code>）。既然每步最多长出 <code>f</code> 个字符，那么走 <code>k</code> 步造出来的串长度<strong>绝不可能达到 <code>k · f</code></strong>，即：
+          <div class="formula-block" style="margin:8px 0;padding:10px 14px;font-size:15.5px;">
+            令 <code>p = (产生式总数) × f</code>（本例 <code>4 × 3 = 12</code>），取 <code>m = p + 1</code>（本例 <code>13</code>）。<br/>
+            若串长 <code>|w| ≥ m</code>，则有：<code>p &lt; m ≤ |w| &lt; k · f</code> &nbsp;⇒&nbsp; 两边同除以 <code>f</code> 得：<strong><code>k &gt; p / f = 产生式总数（4 条）</code></strong>！
+          </div>
+          <strong>鸽巢原理（Pigeonhole Principle）登场！</strong>
+          <ul>
+            <li><strong>鸽子</strong> = 推导走过的步数 <code>k</code>（本例严格超过 4 步）</li>
+            <li><strong>鸽巢</strong> = 文法总共的产生式条数（本例只有 4 条）</li>
+            <li>步数比规则总数还多 ⇒ <strong>至少有一条产生式被重复使用了 ≥ 2 次 ⇒ 它左边的那个变量一定重复出现了！</strong></li>
+          </ul>
+        </li>
+      </ul>
+
+      <details>
+        <summary>🔎 进阶补充（好奇必看）：为什么严格教材里常把 m 写成 f^{|V|+1}？</summary>
+        <p style="margin:6px 0;">讲义 P025–030 用 <code>m = (#产生式) × f + 1</code> 非常直观地展示了“串够长 ⇒ 步数多 ⇒ 变量必重复”。严格来说，如果两个同名变量分别长在树的左右两根平行树枝上（没有上下嵌套关系），是没法做下面讲的“套娃嫁接”的；为了确保重复的变量 <code>A</code> <strong>一定落在同一条从根到叶的纵向路径上（上下嵌套）</strong>，标准教材（如 Hopcroft/Sipser）把 <code>m</code> 取成 <code>f^{|V|+1}</code>：一棵每个节点最多分 <code>f</code> 叉的树，只要底层叶子超过 <code>f^{|V|}</code> 个，树的高度必然超过变量总数 <code>|V|</code>，此时在<strong>最长纵路上用鸽巢原理</strong>（纵路节点数 &gt; 变量数 <code>|V|</code>）就能 100% 保证出现<strong>上下嵌套的同一个变量 <code>A</code></strong>！两种说法的直觉完全一致：<strong>串太长 → 树太高 → 纵路上必有同名变量重复！</strong></p>
+      </details>
+
+      <p><strong>第二步：为什么是“成对抽泵” <code>u vⁱ x yⁱ z</code>，而不是像 DFA 只泵一段 <code>y</code>？</strong></p>
+      <ul>
+        <li>在 DFA 里，状态排成一维直线，绕回同一状态只会在中间多出<strong>一段</strong> <code>y</code>（<code>x yⁱ z</code>）。</li>
+        <li>在 CFG 的二维推导树里，上面的 <code>A</code> 推导出下面的 <code>A</code> 时，下面的 <code>A</code> 夹在中间，它<strong>左边</strong>可能长出一串终结符 <code>v</code>，<strong>右边</strong>也可能长出一串终结符 <code>y</code>，也就是 <code>A ⇒* vAy</code>！整棵树被切成三块：
+          <code>S ⇒* u<b>A</b>z</code>（树顶外框）、<code><b>A</b> ⇒* v<b>A</b>y</code>（中间可重复套娃层）、<code><b>A</b> ⇒* x</code>（底部小三角）。</li>
+        <li>因为文法是“上下文无关”的，只要接口都是 <code>A</code>，就可以对推导树做<strong>“树枝嫁接手术”</strong>：
+          把中间的 <code>vAy</code> 拿掉（<code>i=0</code>）得到 <code>uxz</code>，或者把 <code>vAy</code> 复制 2 份、3 份塞进去（<code>i=2, 3</code>）得到 <code>uv²xy²z, uv³xy³z</code>——<strong>每一次嫁接出来的都是 100% 合法的推导树，所以底部的叶子串必然全部属于 <code>L(G)</code>！</strong></li>
+        <li><strong>为什么 <code>|vxy| ≤ m</code>？</strong> 专挑<strong>最靠底部（最后一次重复）</strong>的那一对 <code>A</code>，上面那个 <code>A</code> 引导的子树里没有更早的重复，所以高度受限，叶子 <code>vxy</code> 总长不超过 <code>m</code>。</li>
+        <li><strong>为什么 <code>|vy| ≥ 1</code>？</strong> 因为提前消除了单位产生式和 λ-产生式，从大 <code>A</code> 到小 <code>A</code> 绝不能“空转”，至少会长出 1 个终结符落进 <code>v</code> 或 <code>y</code>（允许其中一边为空，但不能同时为空！）。</li>
+      </ul>
+
+      <!-- Widget 1: Interactive SVG Derivation Tree & Tree Surgery -->
+      <div class="viz" id="w-tree">
+        <div class="viz-head">
+          <span class="viz-title">交互图 1：真实 SVG 推导树——看串怎么被“接受”，再亲手做“树枝嫁接手术”</span>
+          <span class="viz-hint">先玩模式 A（逐步长树），再切模式 B（剪贴套娃）</span>
+        </div>
+        <div class="viz-ctl" style="border-top:none;border-bottom:1px solid var(--border);">
+          <button class="btn on" id="tmode-grow" onclick="setTreeMode('grow')">模式 A：逐步长出推导树（怎么接受 abbabbbb）</button>
+          <button class="btn" id="tmode-pump" onclick="setTreeMode('pump')">模式 B：树枝嫁接手术（为什么 uvⁱxyⁱz 必被接受）</button>
+        </div>
+        <div class="viz-body">
+          <div style="font-size:13.5px;color:var(--muted);margin-bottom:10px;">
+            讲义原例文法 <code>G</code>：
+            <span id="g-r0" style="padding:2px 6px;border-radius:4px;"><code>S → AB</code></span> ·
+            <span id="g-r1" style="padding:2px 6px;border-radius:4px;"><code>A → aBb</code></span> ·
+            <span id="g-r2" style="padding:2px 6px;border-radius:4px;"><code>B → Sb</code></span> ·
+            <span id="g-r3" style="padding:2px 6px;border-radius:4px;"><code>B → b</code></span>
+          </div>
+
+          <!-- Mode A: Grow tree step-by-step -->
+          <div id="panel-grow">
+            <div style="overflow-x:auto;text-align:center;">
+              <svg id="svg-grow" viewBox="0 0 640 330" style="width:100%;max-width:640px;height:auto;background:#fcfcfa;border:1px solid var(--border);border-radius:10px;"></svg>
+            </div>
+            <div style="margin-top:10px;background:var(--surface-2);padding:10px 14px;border-radius:8px;font-size:14px;">
+              <div><strong>当前前沿叶子（从左往右读）</strong>：<span id="grow-frontier" style="font-family:var(--mono);font-size:15.5px;font-weight:700;"></span></div>
+              <div style="margin-top:4px;color:var(--muted);font-size:13px;" id="grow-step-desc"></div>
+            </div>
+          </div>
+
+          <!-- Mode B: Tree surgery (i = 0,1,2,3) -->
+          <div id="panel-pump" style="display:none;">
+            <div style="overflow-x:auto;text-align:center;">
+              <svg id="svg-pump" viewBox="0 0 660 355" style="width:100%;max-width:660px;height:auto;background:#fcfcfa;border:1px solid var(--border);border-radius:10px;"></svg>
+            </div>
+            <div class="seg-row" id="tree-segs" style="justify-content:center;margin-top:10px;"></div>
+            <div style="margin-top:8px;font-family:var(--mono);font-size:13.5px;background:var(--surface-2);padding:9px 12px;border-radius:8px;text-align:center;" id="tree-deriv"></div>
+          </div>
+        </div>
+        <div class="viz-ctl" id="ctl-grow">
+          <button class="btn" onclick="setGrowStep(0)" id="gs-reset">重置 (S)</button>
+          <button class="btn" onclick="setGrowStep(growStep - 1)" id="gs-prev">← 上一步</button>
+          <button class="btn on" onclick="setGrowStep(growStep + 1)" id="gs-next">下一步 (展开一个变量) →</button>
+          <button class="btn" onclick="setGrowStep(8)">直接看完整树 &amp; 重复 B</button>
+          <span style="font-size:13px;color:var(--muted);margin-left:auto;">步骤 <b id="gs-num">0</b> / 8</span>
+        </div>
+        <div class="viz-ctl" id="ctl-pump" style="display:none;">
+          <span>把蓝色套娃层（<code>B ⇒* aBbbb</code>）嫁接几次？</span>
+          <button class="btn" onclick="setTreeI(0)" id="ti-0">i = 0（剪掉循环）</button>
+          <button class="btn on" onclick="setTreeI(1)" id="ti-1">i = 1（原树 w）</button>
+          <button class="btn" onclick="setTreeI(2)" id="ti-2">i = 2（套娃 2 层）</button>
+          <button class="btn" onclick="setTreeI(3)" id="ti-3">i = 3（套娃 3 层）</button>
+        </div>
+        <div class="viz-cap" id="tree-cap"></div>
+      </div>
+
+      <h3 id="s2-stmt">2.2 定理严格陈述（讲义 P043，必须背熟每个量词）</h3>
+      <div class="formula-block">
+        <strong>The Pumping Lemma I（上下文无关语言泵引理）</strong><br/>
+        对任意无限上下文无关语言 <span class="math">L</span>，<strong>存在</strong>一个正整数 <span class="math">m</span>，使得对<strong>任意</strong>满足 <span class="math">|w| ≥ m</span> 的串 <span class="math">w ∈ L</span>，<strong>存在</strong>一种分解 <span class="math">w = uvxyz</span>，同时满足：<br/>
+        1. <span class="math">|vxy| ≤ m</span>（抽泵窗口总长不超过 <span class="math">m</span>）<br/>
+        2. <span class="math">|vy| ≥ 1</span>（<span class="math">v</span> 和 <span class="math">y</span> 至少有一个非空；允许其中一个为 <span class="math">λ</span>，也允许 <span class="math">x = λ</span>）<br/>
+        3. 对<strong>所有</strong> <span class="math">i ≥ 0</span>，都有 <span class="math">u v<sup>i</sup> x y<sup>i</sup> z ∈ L</span>。
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-title">⚠️ 与正则泵引理（Lec 4）最关键的两个区别</div>
+        <table>
+          <thead><tr><th>对比项</th><th>Regular 泵引理（Lec 4）</th><th>CFL 泵引理 I（Lec 8）</th><th>Linear 泵引理 II（Lec 8）</th></tr></thead>
+          <tbody>
+            <tr><td>分解形式</td><td><code>w = xyz</code></td><td><code>w = uvxyz</code></td><td><code>w = uvxyz</code></td></tr>
+            <tr><td>长度限制</td><td><code>|xy| ≤ m</code>（<strong>锁定在串最左端</strong>）</td><td><code>|vxy| ≤ m</code>（<strong>可在串任意位置滑动！</strong>）</td><td><code>|uvyz| ≤ m</code>（<strong>锁定在串两端！</strong>）</td></tr>
+            <tr><td>非空条件</td><td><code>|y| ≥ 1</code></td><td><code>|vy| ≥ 1</code></td><td><code>|vy| ≥ 1</code></td></tr>
+            <tr><td>抽泵结果</td><td><code>xyⁱz ∈ L</code></td><td><code>uvⁱxyⁱz ∈ L</code></td><td><code>uvⁱxyⁱz ∈ L</code></td></tr>
+            <tr><td>证明难度</td><td>只需分析最左端前缀</td><td><strong>必须穷举 <code>vxy</code> 在 <code>w</code> 里的所有合法位置！</strong></td><td>只需分析两端前缀+后缀</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="s2-game">2.3 交互演练：对手博弈四步法（永不漏 Case 的写法）</h3>
+      <p>用反证法证明 <code>L</code> 不是 CFL，本质上是和“对手（Adversary）”打一局四步游戏：</p>
+      <ol>
+        <li><strong>假设反证</strong>：假设 <code>L</code> 是 CFL，因为 <code>L</code> 无穷，泵引理成立，对手给你一个你无法控制的常数 <code>m</code>。</li>
+        <li><strong>我方选串 <code>w</code></strong>：用 <code>m</code> 构造一个<strong>满足 <code>w ∈ L</code> 且 <code>|w| ≥ m</code></strong> 的“刁钻串”（核心技巧：让每个字符段长度都 ≥ <code>m</code>，使 <code>|vxy| ≤ m</code> <strong>至多跨两段、绝不可能跨三段</strong>！）。</li>
+        <li><strong>对手切分 <code>w = uvxyz</code></strong>：对手可以在满足 <code>|vxy| ≤ m</code>、<code>|vy| ≥ 1</code> 的前提下任意挑位置。<strong>我方必须穷举对手的所有可能位置（Cases）</strong>，不能只举一个特例！</li>
+        <li><strong>我方选 <code>i</code> 击杀</strong>：对每一种 Case，找出某个 <code>i ≥ 0</code>（最常用 <code>i = 2</code> 或 <code>i = 0</code>），证明 <code>uvⁱxyⁱz ∉ L</code> → 矛盾！</li>
+      </ol>
+
+      <!-- Widget 2: Adversary Window Game -->
+      <div class="viz" id="w-pump">
+        <div class="viz-head">
+          <span class="viz-title">交互图 2：CFL 泵引理对手博弈台（含 HW5 Q1！）</span>
+          <span class="viz-hint">选一道题 → 点对手的 vxy 窗口位置 → 看为什么必矛盾</span>
+        </div>
+        <div class="viz-body">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="pump-lang-btns"></div>
+          <div id="pump-header" style="font-size:14.5px;margin-bottom:8px;"></div>
+          <div style="font-size:12.5px;color:var(--muted);">可视化示例串（以 m = 4 为例，红框 = 对手放置的 vxy 窗口，长度 ≤ m = 4，绝不可能同时碰到相距 ≥ m 的两段！）：</div>
+          <div class="tape-bar" id="pump-tape"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;" id="pump-case-btns"></div>
+          <div id="pump-analysis" style="background:var(--surface-2);border-radius:8px;padding:12px 14px;font-size:14.5px;"></div>
+        </div>
+        <div class="viz-cap" id="pump-footer"></div>
+      </div>
+
+      <h3 id="s2-examples">2.4 讲义四大经典例题 + HW5 Q1 标准骨架</h3>
+
+      <table>
+        <thead>
+          <tr><th style="width:22%">语言 L</th><th style="width:20%">我方选串 w</th><th style="width:36%">所有可能 Case（由 |vxy| ≤ m 决定）</th><th style="width:22%">击杀用的 i</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Ex 8.1</strong><br/><code>{aⁿbⁿcⁿ : n ≥ 0}</code></td>
+            <td><code>w = aᵐbᵐcᵐ</code></td>
+            <td>① 全在 aᵐ / 全在 bᵐ / 全在 cᵐ<br/>② 跨 aᵐbᵐ（含 v,y 纯单字符 / 含混合字符）<br/>③ 跨 bᵐcᵐ（对称）<br/><strong>关键</strong>：<code>|vxy| ≤ m</code> ⇒ 不可能同时含 a 和 c！</td>
+            <td>统一用 <code>i = 2</code>（或 <code>i = 0</code>）：至少有一种字母数变了，至少有一种没变 ⇒ 三者不再相等（或字符乱序）。</td>
+          </tr>
+          <tr>
+            <td><strong>HW5 Q1 ⭐</strong><br/><code>{aⁿbᵐcⁿdᵐ : n,m ≥ 0}</code></td>
+            <td><code>w = aᵖbᵖcᵖdᵖ</code><br/>（设泵常数为 <code>p</code> 或 <code>k</code>，避免与题面 <code>m</code> 重名！）</td>
+            <td>因 <code>|vxy| ≤ p</code>，窗口 <code>vxy</code> 至多跨相邻两段（7 种位置：全在 a / b / c / d；跨 ab / bc / cd），<strong>绝不能同时碰到 a 与 c，也绝不能同时碰到 b 与 d！</strong><br/>分两种写法最简洁：<br/>• 若 v 或 y 含两种以上字符 → <code>i = 2</code> 破坏 <code>a*b*c*d*</code> 顺序。<br/>• 否则 v,y 各自只含一种字符：因不能同时改 (a,c) 或同时改 (b,d)，<code>i = 2</code> 必使 <code>#a ≠ #c</code> 或 <code>#b ≠ #d</code>！</td>
+            <td>全部用 <code>i = 2</code>（也可 <code>i = 0</code>）一击毙命！<br/><strong>注意符号防冲突</strong>：题面已用 <code>m</code>，写证明时泵常数务必改叫 <code>p</code>！</td>
+          </tr>
+          <tr>
+            <td><strong>Ex 8.2</strong><br/><code>{vv : v ∈ {a,b}*}</code></td>
+            <td><code>w = aᵐbᵐaᵐbᵐ</code><br/>（选 <code>aᵐbaᵐb</code> 不行！必须四段都 ≥ m）</td>
+            <td><code>|vxy| ≤ m</code> ⇒ 窗口至多跨相邻两段（7 个位置：单段 4 种 + 跨相邻两段 3 种），<strong>不可能同时修改第一段 a 和第二段 a，也不可能同时修改第一段 b 和第二段 b</strong>。</td>
+            <td>全部用 <code>i = 2</code>（或 <code>i = 0</code>）：若 v/y 含混合字符会变成 6 段以上；若单字符，则前半与后半的 a 或 b 数量必不匹配。</td>
+          </tr>
+          <tr>
+            <td><strong>Ex 8.3</strong><br/><code>{aⁿ! : n ≥ 0}</code></td>
+            <td><code>w = aᵐ!</code><br/>（假设 <code>m ≥ 2</code>，若 <code>m &lt; 2</code> 可取 <code>a²!</code> 或直接记 <code>M = max(m,2)</code>）</td>
+            <td>只有一种字母！设 <code>|vy| = k</code>，则 <code>1 ≤ k ≤ m</code>。</td>
+            <td>取 <code>i = 2</code>：<code>|uv²xy²z| = m! + k</code>。因 <code>m! &lt; m! + k ≤ m! + m &lt; m! + m·m! = (m+1)!</code>，夹在两个相邻阶乘之间 ⇒ <code>∉ L</code>！</td>
+          </tr>
+          <tr>
+            <td><strong>Ex 8.4</strong><br/><code>{aⁿbⁿ² : n ≥ 0}</code></td>
+            <td><code>w = aᵐbᵐ²</code></td>
+            <td>① 全在 aᵐ → <code>i=2</code> 破坏。<br/>② 全在 bᵐ² → <code>i=2</code> 破坏。<br/>③ 跨 aᵐbᵐ² 且 v 或 y 混合 → <code>i=2</code> 乱序。<br/>④ <strong>最难子情况</strong>：<code>v = aᵏ¹</code>, <code>y = bᵏ²</code>（<code>k₁,k₂ ≥ 1, k₁+k₂ ≤ m</code>）。</td>
+            <td>最难子情况用 <strong><code>i = 0</code></strong>！<code>uv⁰xy⁰z = aᵐ⁻ᵏ¹ bᵐ²⁻ᵏ²</code>。<br/>检验平方：<code>(m − k₁)² ≤ (m − 1)² = m² − 2m + 1 &lt; m² − m &lt; m² − k₂</code>（因 <code>k₂ &lt; m</code>）⇒ <code>(m−k₁)² ≠ m²−k₂</code> ⇒ <code>∉ L</code>！</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout danger">
+        <div class="callout-title">🔥 HW5 Q1 最容易被扣分的两大雷区</div>
+        <ol>
+          <li><strong>变量重名</strong>：题面是 <code>L = {aⁿbᵐcⁿdᵐ | n, m ≥ 0}</code>，字母 <code>m</code> 已经被占用了！证明里请明确写“Let <code>p</code> be the pumping length”并取 <code>w = aᵖbᵖcᵖdᵖ</code>，不要写 <code>aᵐbᵐcᵐdᵐ</code> 让阅卷人晕头。</li>
+          <li><strong>漏掉“混合字符”或“跨段”情况</strong>：题面特别强调 <em>"Your proof must cover every decomposition allowed by the lemma."</em> 最稳妥的分法是按 <code>vxy</code> 所在区间穷举全部 7 个位置（4 个单段 + 3 个相邻跨段），或者先按“v 或 y 是否包含两种不同字符”切开（若包含 → <code>i=2</code> 破坏块顺序），再对“v 和 y 各自单一字符”按窗口最多跨两段说明：无论哪一段被修改，与其配对的远端段（相距 ≥ <code>p</code>）都完全落在 <code>vxy</code> 之外、数量不变，故 <code>i=2</code> 必破坏 <code>#a=#c</code> 或 <code>#b=#d</code>！</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="s3">
+      <h2>3. 线性语言与第二个泵引理（Pumping Lemma II）</h2>
+      <p><strong>线性文法（Linear Grammar）</strong>：每条产生式右部<strong>至多包含一个变量</strong>（如 <code>S → aSb | λ</code>）。如果存在一个线性文法生成 <code>L</code>，就称 <code>L</code> 是<strong>线性语言（Linear Language）</strong>。</p>
+      <ul>
+        <li>线性文法 ⇒ 线性语言 ⇒ 上下文无关语言（<code>Regular ⊊ Linear ⊊ CFL</code>）。</li>
+        <li><strong>注意</strong>：给你一个“非线性文法”（例如含 <code>S → SS</code>），<strong>不能直接断定语言不是线性语言</strong>！因为可能存在另一个等价的线性文法。要证明语言不是线性的，必须用 <strong>Pumping Lemma II</strong>！</li>
+      </ul>
+
+      <div class="formula-block warn">
+        <strong>The Pumping Lemma II（线性语言泵引理 · 讲义 P130）</strong><br/>
+        对任意无限<strong>线性语言</strong> <span class="math">L</span>，存在正整数 <span class="math">m</span>，使得对任意 <span class="math">w ∈ L, |w| ≥ m</span>，存在分解 <span class="math">w = uvxyz</span> 满足：<br/>
+        1. <strong style="color:#b91c1c"><span class="math">|uvyz| ≤ m</span></strong>（⚠️ 注意！这里是<strong>外侧两端 <code>u, v, y, z</code></strong> 之和 ≤ <code>m</code>，而不是中间 <code>vxy</code>！）<br/>
+        2. <span class="math">|vy| ≥ 1</span><br/>
+        3. 对所有 <span class="math">i ≥ 0</span>，<span class="math">uv<sup>i</sup>xy<sup>i</sup>z ∈ L</span>。
+      </div>
+
+      <p><strong>为什么是 <code>|uvyz| ≤ m</code>？</strong>因为线性文法每一步最多只产生一个变量，推导树是一条“单链”（没有分叉）！从根节点 <code>S</code> 往下走前 <code>m</code> 步内就一定会遇到第一个重复变量 <code>A</code>，所以重复发生在<strong>树的顶部（靠近字符串左右两端）</strong>，导致外侧的 <code>u, v, y, z</code> 总长 ≤ <code>m</code>，而中间 <code>x</code> 可以任意长！</p>
+
+      <div class="card">
+        <h4>讲义 Example 8.6（P131）：证明 <code>L = {w : nₐ(w) = n_b(w)}</code> 是 CFL 但不是 Linear 语言</h4>
+        <ol>
+          <li>对手给出线性泵常数 <code>m</code>。</li>
+          <li>我方选 <code>w = aᵐ b²ᵐ aᵐ</code>（显然 <code>nₐ = 2m = n_b</code>，故 <code>w ∈ L</code>，且 <code>|w| = 4m ≥ m</code>）。</li>
+          <li>由 <strong><code>|uvyz| ≤ m</code></strong>：前缀 <code>uv</code> 长度 ≤ <code>m</code> ⇒ <strong><code>uv</code> 只能全落在左边的 <code>aᵐ</code> 里</strong>；后缀 <code>yz</code> 长度 ≤ <code>m</code> ⇒ <strong><code>yz</code> 只能全落在右边的 <code>aᵐ</code> 里</strong>！所以 <code>v = aᵏ, y = aˡ</code>（其中 <code>k + l ≥ 1</code>），<code>v</code> 和 <code>y</code> 里<strong>绝对不含任何 <code>b</code></strong>！</li>
+          <li>我方取 <code>i = 2</code>：<code>w₂ = aᵐ⁺ᵏ b²ᵐ aᵐ⁺ˡ</code>，此时 <code>nₐ(w₂) = 2m + k + l &gt; 2m = n_b(w₂)</code> ⇒ <code>w₂ ∉ L</code>，矛盾！</li>
+        </ol>
+        <p style="margin-bottom:0;color:var(--muted);font-size:13.5px;">💡 对比：如果你用普通 CFL 泵引理，对手可以把 <code>vxy</code> 放在 <code>aᵐ</code> 和 <code>b²ᵐ</code> 交界处逃脱；但线性泵引理的 <code>|uvyz| ≤ m</code> 把对手死死按在左右两端的 <code>aᵐ</code> 里，一招毙命！</p>
+      </div>
+    </section>
+
+    <section id="s4">
+      <h2>4. 课堂 Quiz 4 题精讲（讲义 P132–P136 原题）</h2>
+      <p>这四道题在讲义 PDF 里是纯图片页（很容易漏看），全部都是考试高频母题！先自己想选什么 <code>w</code> 和 <code>i</code>，再点开核对：</p>
+
+      <details>
+        <summary>Quiz (a)：证明 L = { aⁿ : n is prime } 不是 CFL</summary>
+        <p><strong>选串</strong>：给定 <code>m</code>，取 <code>w = aⁿ</code>，其中 <code>n</code> 是<strong>大于等于 <code>m</code> 的最小素数</strong>。</p>
+        <p><strong>分解</strong>：因全为 <code>a</code>，必有 <code>v = aᵏ, y = aˡ</code>，<code>k + l ≥ 1</code>。抽泵得 <code>wᵢ = aⁿ⁺⁽ⁱ⁻¹⁾⁽ᵏ⁺ˡ⁾</code>。</p>
+        <p><strong>击杀</strong>：取 <strong><code>i = n + 1</code></strong>！则 <code>w_{n+1} = a^{n + n(k+l)} = a^{n(1 + k + l)}</code>。因为 <code>n ≥ 2</code> 且 <code>1 + k + l ≥ 2</code>，指数是合数（非素数），故 <code>w_{n+1} ∉ L</code>，矛盾！</p>
+        <p style="color:var(--muted);font-size:13.5px;">（附注：讲义 P133 写了 <code>n(k+l)</code> 实际是把 <code>i = n</code> 或 <code>i = n+1</code> 简写了——严谨写法是取 <code>i = n+1</code> 得 <code>n(k+l+1)</code>，因为若 <code>k+l = 1</code> 时 <code>n(k+l) = n</code> 仍是素数！考场上务必写 <strong><code>i = n + 1 ⇒ n(k + l + 1)</code></strong>，万无一失！）</p>
+      </details>
+
+      <details>
+        <summary>Quiz (b)：证明 L = { aⁿbʲ : n ≤ j² } 不是 CFL</summary>
+        <p><strong>选串</strong>：给定 <code>m</code>，取 <code>w = a^{m²} bᵐ ∈ L</code>（卡在不等式等号边界 <code>n = j²</code> 上！）。</p>
+        <p><strong>分解与分情况</strong>：<code>wᵢ = a^{m²+(i-1)k} b^{m+(i-1)l}</code>（先排除 <code>v</code> 或 <code>y</code> 含混合字符，那样 <code>i=2</code> 直接破坏 <code>a*b*</code> 顺序），且 <code>1 ≤ k + l ≤ m</code>：</p>
+        <ul>
+          <li>若 <code>k ≥ 1, l = 0</code>（只泵 <code>a</code>）：取 <strong><code>i = 2</code></strong> ⇒ <code>a^{m²+k} bᵐ</code>，有 <code>m² + k &gt; m²</code>，矛盾！</li>
+          <li>若 <code>k = 0, l ≥ 1</code>（只泵 <code>b</code>）：取 <strong><code>i = 0</code></strong> ⇒ <code>a^{m²} b^{m-l}</code>，有 <code>(m-l)² &lt; m²</code>，矛盾！</li>
+          <li>若 <code>k ≥ 1, l ≥ 1</code>（同时泵 <code>a, b</code>）：取 <strong><code>i = 0</code></strong> ⇒ <code>w₀ = a^{m²-k} b^{m-l}</code>。计算：<br/>
+          <code>(m - l)² = m² - 2ml + l² &lt; m² - ml + l² ≤ m² - (l + k)l + l² = m² - kl ≤ m² - k</code><br/>
+          所以 <code>n = m² - k &gt; (m - l)² = j²</code> ⇒ <code>w₀ ∉ L</code>，矛盾！</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>Quiz (c)：证明 L = { aⁿbʲcᵏ : k = jn } 不是 CFL</summary>
+        <p><strong>选串</strong>：给定 <code>m</code>，取 <code>w = aᵐ bᵐ c^{m²} ∈ L</code>。</p>
+        <p><strong>分情况</strong>：因 <code>|vxy| ≤ m</code>，窗口绝不能同时碰 <code>a</code> 和 <code>c</code>：</p>
+        <ul>
+          <li>若 <code>v</code> 或 <code>y</code> 含混合字符 → <code>i = 2</code> 顺序错误。</li>
+          <li>若 <code>vxy</code> 落在 <code>aᵐbᵐ</code> 内（不动 <code>c</code>）→ <code>i = 2</code> 使 <code>n·j</code> 严格变大但 <code>k = m²</code> 不变，矛盾！</li>
+          <li>若全在 <code>c^{m²}</code> 内（只动 <code>c</code>）→ <code>i = 2</code> 使 <code>k &gt; m² = n·j</code>，矛盾！</li>
+          <li>若跨 <code>bᵐc^{m²}</code> 且 <code>v = bᵏ, y = cˡ</code>（<code>k ≥ 1, l ≥ 1, k+l ≤ m</code>）→ 取 <strong><code>i = 0</code></strong>：<code>w₀ = aᵐ b^{m-k} c^{m²-l}</code>。检验：<code>m(m - k) = m² - mk ≤ m² - m &lt; m² - l</code>（因为 <code>l &lt; m</code> 且 <code>k ≥ 1</code>）⇒ <code>m(m-k) ≠ m²-l</code> ⇒ <code>w₀ ∉ L</code>，矛盾！</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>Quiz (d) ⭐神技巧：证明 L = { w : nₐ(w) &lt; n_b(w) &lt; n_c(w) } 不是 CFL</summary>
+        <p><strong>为什么不能选 <code>aᵐ b^{m+1} c^{m+2}</code>？</strong> 如果把 <code>b</code> 放中间，对手可以在 <code>b, c</code> 交界处删去大量 <code>b</code> 和 <code>c</code> 或者增加 <code>b, c</code>——等等，其实选 <code>aᵐ b^{m+1} c^{m+2}</code> 时，如果对手选 <code>v=b, y=c</code>，<code>i=0</code> 可以杀 <code>n_b ≤ n_a</code>，但讲义 P136 给了一个更干净的排列：<strong>把 <code>aᵐ</code> 夹在中间！</strong></p>
+        <p><strong>讲义选串</strong>：<code>w = b^{m+1} aᵐ c^{m+2}</code>（满足 <code>m &lt; m+1 &lt; m+2</code>，且 <code>vxy</code> 绝不能同时含 <code>b</code> 和 <code>c</code>！）。</p>
+        <ul>
+          <li>若 <code>vxy</code> 只含 <code>a</code>、只含 <code>b</code> 或含 <code>b, a</code>（不含 <code>c</code>）：取 <strong><code>i = 3</code></strong>（或足够大的 <code>i</code>，讲义取 <code>i ≥ 2</code>，注意若 <code>v=a, y=λ</code> 需 <code>i = 2</code> 让 <code>nₐ = m+1 = n_b</code>；若 <code>v=b, y=λ</code> 需 <code>i = 2</code> 让 <code>n_b = m+2 = n_c</code>；总之 <code>i = 2</code> 就能让 <code>nₐ ≥ n_b</code> 或 <code>n_b ≥ n_c</code>！）。</li>
+          <li>若 <code>vxy</code> 只含 <code>c</code>：取 <strong><code>i = 0</code></strong> ⇒ <code>n_c(w₀) ≤ m+1 = n_b(w₀)</code>，矛盾！</li>
+          <li>若 <code>vxy</code> 跨 <code>aᵐ c^{m+2}</code>（设含 <code>k</code> 个 <code>a</code> 和 <code>l</code> 个 <code>c</code>）：
+            <ul>
+              <li>若 <code>l ≥ 1</code>：取 <strong><code>i = 0</code></strong> ⇒ <code>n_c(w₀) = m + 2 - l ≤ m + 1 = n_b(w₀)</code>，矛盾！</li>
+              <li>若 <code>l = 0</code>（则 <code>k ≥ 1</code>）：取 <strong><code>i = 3</code></strong> ⇒ <code>nₐ(w₃) = m + 2k ≥ m + 2 = n_c(w₃)</code>（其实 <code>i = 2</code> 就已经 <code>nₐ ≥ m+1 = n_b</code>），矛盾！</li>
+            </ul>
+          </li>
+        </ul>
+      </details>
+    </section>
+
+    <section id="s5">
+      <h2>5. 上下文无关语言的闭包性质（Closure Properties）</h2>
+
+      <h3 id="s5-pos">5.1 正向闭包：并（∪）、拼接（·）、星号（*）</h3>
+      <p>设 <code>L₁ = L(G₁)</code>（起始符 <code>S₁</code>）、<code>L₂ = L(G₂)</code>（起始符 <code>S₂</code>），且先将两套文法的变量集改名至不相交（<code>V₁ ∩ V₂ = ∅</code>），引入全新起始符 <code>S</code>：</p>
+      <table>
+        <thead><tr><th>运算</th><th>是否封闭</th><th>构造新文法（加一条规则即可）</th><th>直观示例（讲义 P140–147）</th></tr></thead>
+        <tbody>
+          <tr><td><strong>并 Union</strong> <code>L₁ ∪ L₂</code></td><td class="tag-yes">✓ 封闭</td><td><code>S → S₁ | S₂</code></td><td><code>{aⁿbⁿ} ∪ {wwᴿ}</code></td></tr>
+          <tr><td><strong>拼接 Concat</strong> <code>L₁ L₂</code></td><td class="tag-yes">✓ 封闭</td><td><code>S → S₁ S₂</code></td><td><code>{aⁿbⁿ}{wwᴿ}</code></td></tr>
+          <tr><td><strong>星号 Star</strong> <code>L₁*</code></td><td class="tag-yes">✓ 封闭</td><td><code>S → S₁ S | λ</code>（讲义写作 <code>S₁ → S S₁ | λ</code>）</td><td><code>{aⁿbⁿ}*</code></td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="s5-neg">5.2 负向性质：交（∩）与补（Complement）均不封闭！</h3>
+      <div class="grid-2">
+        <div class="card">
+          <h4>❌ 交集不封闭（讲义 P149–150）</h4>
+          <p>构造两个 CFL：</p>
+          <ul>
+            <li><code>L₁ = {aⁿbⁿcᵐ : n, m ≥ 0}</code>（CFG: <code>S→AC, A→aAb|λ, C→cC|λ</code>）</li>
+            <li><code>L₂ = {aᵐbⁿcⁿ : n, m ≥ 0}</code>（CFG: <code>S→AB, A→aA|λ, B→bBc|λ</code>）</li>
+          </ul>
+          <p>两者交集为 <code>L₁ ∩ L₂ = {aⁿbⁿcⁿ : n ≥ 0}</code>，已证<strong>不是 CFL</strong>！</p>
+        </div>
+        <div class="card">
+          <h4>❌ 补集不封闭（讲义 P151–152）</h4>
+          <p>用<strong>德摩根律（De Morgan's Law）</strong>反证：</p>
+          <div style="font-family:var(--serif);font-size:17px;margin:8px 0;">
+            L₁ ∩ L₂ = <span style="text-decoration:overline"><span style="text-decoration:overline">L₁</span> ∪ <span style="text-decoration:overline">L₂</span></span>
+          </div>
+          <p>如果 CFL 对补封闭，因为 CFL 对并封闭，那么任意两个 CFL 的交集也必然是 CFL——与上面反例矛盾！</p>
+        </div>
+      </div>
+
+      <h3 id="s5-reg">5.3 王牌定理：CFL ∩ Regular 一定是 CFL（Regular Closure）</h3>
+      <div class="formula-block ok">
+        <strong>定理（Regular Intersection / Regular Closure，讲义 P154）</strong><br/>
+        若 <span class="math">L₁</span> 是上下文无关语言，<span class="math">L₂</span> 是<strong>正则语言</strong>，则 <span class="math">L₁ ∩ L₂</span> <strong>一定是上下文无关语言</strong>！
+      </div>
+
+      <p><strong>怎么证明？（乘积自动机构造，讲义 P155–164）</strong><br/>
+      设 <code>M₁</code> 是识别 <code>L₁</code> 的 <strong>NPDA</strong>，<code>M₂</code> 是识别 <code>L₂</code> 的 <strong>DFA</strong>。构造一台新 NPDA <code>M</code>，状态是二元组 <code>(q, p)</code>，<strong>并行模拟</strong>两者：</p>
+      <ul>
+        <li><strong>读字符转移</strong>：若 <code>M₁</code> 有 <code>q —(a, b → c)→ q'</code> 且 <code>M₂</code> 有 <code>p —(a)→ p'</code>，则在 <code>M</code> 中加边 <code>(q, p) —(a, b → c)→ (q', p')</code>。</li>
+        <li><strong>λ-转移（关键细节！）</strong>：若 <code>M₁</code> 有 <code>q —(λ, b → c)→ q'</code>，因为没读输入字符，<code>M₂</code> 状态 <code>p</code> 保持不动：<code>(q, p) —(λ, b → c)→ (q', p)</code>。</li>
+        <li><strong>初态与终态</strong>：初态 <code>(q₀, p₀)</code>；终态 <code>F = F₁ × F₂</code>（两边同时在终态才接受）。</li>
+      </ul>
+      <p style="color:var(--muted);font-size:14px;">（直觉：为什么两个 CFL 的交不行？因为两个 NPDA 需要两个独立的栈，单栈装不下；而 DFA 没有栈，只需把 DFA 的有限状态打包进 NPDA 的状态里，仍然只需要 1 个栈！）</p>
+
+      <!-- Widget 3: Closure & Regular Intersection applications -->
+      <div class="viz" id="w-reg">
+        <div class="viz-head">
+          <span class="viz-title">交互图 3：Regular Closure 的两大考场神技（含 HW5 Q4！）</span>
+          <span class="viz-hint">切换“正向证是 CFL”与“反向证非 CFL”</span>
+        </div>
+        <div class="viz-body">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <button class="btn on" id="reg-btn-0" onclick="showReg(0)">① HW5 Q4：证 K = {aⁿbⁿ | n ≡ 1 (mod 3)} 是 CFL</button>
+            <button class="btn" id="reg-btn-1" onclick="showReg(1)">② 讲义 P167：证 {aⁿbⁿ | n ≠ 100} 是 CFL</button>
+            <button class="btn" id="reg-btn-2" onclick="showReg(2)">③ 讲义 P171：反向秒杀 {w | nₐ=n_b=n_c} 非 CFL</button>
+          </div>
+          <div id="reg-box" style="background:var(--surface-2);border-radius:8px;padding:14px 16px;font-size:14.5px;"></div>
+        </div>
+        <div class="viz-cap">记住这个口诀：<strong>想证“某语言是 CFL”但带模数/排除有限个串 → 拆成 已知 CFL ∩ 正则语言；想证“乱序语言非 CFL”不想写复杂泵引理 → 与 <code>a*b*c*</code> 求交归约到 <code>aⁿbⁿcⁿ</code>！</strong></div>
+      </div>
+
+      <div class="callout tip">
+        <div class="callout-title">✅ 顺带记住：差集（Difference）的两种情况</div>
+        <ul>
+          <li><code>CFL − Regular = CFL ∩ Regular̅</code>：因为正则对补封闭，<code>Regular̅</code> 仍正则，所以 <strong>CFL 减去正则语言仍是 CFL</strong>（讲义 P169 的 <code>{aⁿbⁿ} − {a¹⁰⁰b¹⁰⁰}</code> 就是经典例子）。</li>
+          <li><code>CFL₁ − CFL₂</code>：<strong>不封闭</strong>（否则取 <code>Σ* − L</code> 就会推出 CFL 对补封闭，矛盾）。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="s6">
+      <h2>6. 上下文无关语言的判定算法（Decidable Properties）</h2>
+      <p>讲义 P173–P178 给出三个<strong>可判定（存在必然停机的算法）</strong>的问题，考试考算法步骤和依赖图：</p>
+
+      <table>
+        <thead><tr><th style="width:20%">判定问题</th><th style="width:20%">要问什么</th><th style="width:60%">标准算法（讲义原版步骤）</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>1. 成员性</strong><br/>Membership</td>
+            <td>给定 CFG <code>G</code> 和串 <code>w</code>，问 <code>w ∈ L(G)</code>？</td>
+            <td>• 暴力穷举搜索（Exhaustive Search）：<code>O(|P|^{2|w|+1})</code>（指数级，需先消 <code>λ</code> 和单位产生式）<br/>• <strong>CYK 动态规划算法</strong>（先转 CNF）：<strong><code>O(|w|³)</code></strong>（多项式时间！Lec 6 已学）</td>
+          </tr>
+          <tr>
+            <td><strong>2. 判空问题</strong><br/>Emptiness</td>
+            <td>问 <code>L(G) = ∅</code>？</td>
+            <td>1. 用 Lec 6 的方法<strong>消除无用符号</strong>（先求能生成终结符串的变量集合 <code>G</code>）。<br/>2. 检查起始符 <code>S</code> 是否被判定为无用（即 <code>S ∉ G</code>）——若 <code>S</code> 无用，则 <code>L(G) = ∅</code>；否则非空！</td>
+          </tr>
+          <tr>
+            <td><strong>3. 判无穷问题</strong><br/>Infiniteness</td>
+            <td>问 <code>L(G)</code> 是否为无穷集？</td>
+            <td>1. <strong>消除无用变量</strong>（保证每个保留变量都既可达又能导出终结符串）。<br/>2. <strong>消除单位产生式与 λ-产生式</strong>（保证每绕环一圈串长严格增加！）。<br/>3. 画出<strong>变量依赖图（Dependency Graph）</strong>：若存在产生式 <code>A → ...B...</code>，则画有向边 <code>A → B</code>。<br/>4. <strong>若依赖图存在有向环（Cycle/Loop），则 <code>L(G)</code> 无穷；否则有限！</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="card">
+        <h4>讲义 P177 依赖图原例：<code>S → AB, A → aCb | a, B → bB | bb, C → cBS</code></h4>
+        <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;">
+          <svg viewBox="0 0 360 155" width="340" height="145" style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"/>
+              </marker>
+            </defs>
+            <!-- S -> A -->
+            <line x1="78" y1="88" x2="148" y2="62" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr)"/>
+            <!-- S -> B -->
+            <line x1="79" y1="102" x2="152" y2="122" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr)"/>
+            <!-- A -> C -->
+            <line x1="190" y1="55" x2="262" y2="55" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr)"/>
+            <!-- C -> B -->
+            <line x1="268" y1="68" x2="191" y2="117" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr)"/>
+            <!-- C -> S (curved top) -->
+            <path d="M 282 35 C 260 2, 95 2, 65 73" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#arr)"/>
+            <!-- B self loop -->
+            <path d="M 162 108 C 138 82, 206 82, 182 108" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#arr)"/>
+            <!-- Nodes -->
+            <circle cx="60" cy="95" r="20" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+            <text x="60" y="101" text-anchor="middle" font-family="Cambria,serif" font-style="italic" font-size="18">S</text>
+            <circle cx="170" cy="55" r="20" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+            <text x="170" y="61" text-anchor="middle" font-family="Cambria,serif" font-style="italic" font-size="18">A</text>
+            <circle cx="282" cy="55" r="20" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+            <text x="282" y="61" text-anchor="middle" font-family="Cambria,serif" font-style="italic" font-size="18">C</text>
+            <circle cx="172" cy="126" r="20" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+            <text x="172" y="132" text-anchor="middle" font-family="Cambria,serif" font-style="italic" font-size="18">B</text>
+          </svg>
+          <div style="flex:1;min-width:220px;font-size:14.5px;">
+            <p style="margin-top:0;">检查前提：无 λ-产生式、无单位产生式，且所有变量 <code>S,A,B,C</code> 均可生成且可达。</p>
+            <p>图中存在两个环（红边）：<strong><code>S → A → C → S</code></strong> 以及自环 <strong><code>B → B</code></strong>。</p>
+            <p style="margin-bottom:0;">沿着 <code>S → A → C → S</code> 可以推出 <code>S ⇒* acbb S bbb ⇒* (acbb)ⁱ S (bbb)ⁱ</code>，因此 <code>L(G)</code> 是<strong>无穷语言</strong>！</p>
+          </div>
+        </div>
+        <p style="margin:10px 0 0;color:var(--warn);font-size:13.5px;">⚠️ <strong>易错点</strong>：判无穷之前<strong>必须先消去无用符号、单位产生式和 λ-产生式</strong>！否则像 <code>A → B, B → A</code>（单位环）或不可达环会造成误判！</p>
+      </div>
+    </section>
+
+    <section id="s7">
+      <h2>7. Quiz 5（Lecture 8 部分）避坑清单与一页速记</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h4>🚨 5 大高频扣分点</h4>
+          <ol style="font-size:14px;">
+            <li><strong>选错测试串 <code>w</code></strong>：忘了让每段长度 ≥ <code>m</code>（例如证 <code>ww</code> 错选 <code>aᵐbaᵐb</code>，对手能直接泵 <code>a</code> 失败！必须选 <code>aᵐbᵐaᵐbᵐ</code>）。</li>
+            <li><strong>漏 Case</strong>：CFL 泵引理 <code>vxy</code> 可以在任意位置滑动，<strong>必须穷举所有可能位置</strong>，并注意 <code>v</code> 或 <code>y</code> 含混合字符、以及 <code>v=λ</code> 或 <code>y=λ</code> 的情况。</li>
+            <li><strong>混用两个泵引理</strong>：CFL 是 <code>|vxy| ≤ m</code>；Linear 是 <code>|uvyz| ≤ m</code>，千万别写反。</li>
+            <li><strong>用错 <code>i</code></strong>：多数题 <code>i=2</code> 能杀，但 <code>aⁿbⁿ²</code>、<code>aⁿbʲ (n≤j²)</code>、<code>aⁿbʲc^{jn}</code> 的跨段最难情况需要用 <strong><code>i = 0</code></strong>！</li>
+            <li><strong>判无穷忘了先化简</strong>：直接画依赖图不消无用/单位/λ 产生式会被扣步骤分。</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h4>📋 一页速记卡（可抄进手写 Cheat Sheet）</h4>
+          <ul style="font-size:14px;">
+            <li><strong>CFL PL</strong>：<code>w=uvxyz</code>, <code>|vxy|≤m</code>, <code>|vy|≥1</code>, <code>∀i≥0: uvⁱxyⁱz∈L</code></li>
+            <li><strong>Linear PL</strong>：把 <code>|vxy|≤m</code> 换成 <strong><code>|uvyz|≤m</code></strong></li>
+            <li><strong>CFL 封闭</strong>：<code>∪</code>(<code>S→S₁|S₂</code>)、<code>·</code>(<code>S→S₁S₂</code>)、<code>*</code>(<code>S→S₁S|λ</code>)、<strong><code>∩ Regular</code></strong>、<strong><code>− Regular</code></strong></li>
+            <li><strong>CFL 不封闭</strong>：<code>∩</code>（反例 <code>aⁿbⁿcᵐ ∩ aᵐbⁿcⁿ = aⁿbⁿcⁿ</code>）、<code>补</code>（德摩根律）</li>
+            <li><strong>可判定三件套</strong>：Membership（CYK <code>O(|w|³)</code>）、Emptiness（消无用看 <code>S</code>）、Infiniteness（消无用+单位+λ → 依赖图找环）</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+// === Widget 1: Real SVG Derivation Tree (Mode A: Grow, Mode B: Tree Surgery) ===
+let treeMode = 'grow';
+let growStep = 8; // Start on the completed tree so user immediately sees the full picture, and can step from 0!
+let pumpI = 1;
+
+// Exact derivation tree of abbabbbb from lec8.pdf P005-P009:
+// Step 0: S
+// Step 1: S -> A B        (rule 0)
+// Step 2: A -> a B b      (rule 1)
+// Step 3: B(left) -> b    (rule 3)
+// Step 4: B(top-right) -> S b  (rule 2)
+// Step 5: S(inner) -> A B (rule 0)
+// Step 6: A(inner) -> a B b (rule 1)
+// Step 7: B(inner-mid) -> b (rule 3)
+// Step 8: B(inner-right) -> b (rule 3)
+const GROW_NODES = [
+  { id: 'S0',  lbl: 'S', x: 300, y: 34,  step: 0, term: false },
+  { id: 'A1',  lbl: 'A', x: 140, y: 98,  step: 1, term: false, p: 'S0' },
+  { id: 'B1',  lbl: 'B', x: 460, y: 98,  step: 1, term: false, p: 'S0', repeat: true },
+  { id: 'a1',  lbl: 'a', x: 70,  y: 168, step: 2, term: true,  p: 'A1', part: 'u' },
+  { id: 'B2',  lbl: 'B', x: 140, y: 168, step: 2, term: false, p: 'A1' },
+  { id: 'b1',  lbl: 'b', x: 210, y: 168, step: 2, term: true,  p: 'A1', part: 'u' },
+  { id: 'b2',  lbl: 'b', x: 140, y: 236, step: 3, term: true,  p: 'B2', part: 'u' },
+  { id: 'S2',  lbl: 'S', x: 400, y: 168, step: 4, term: false, p: 'B1' },
+  { id: 'b6',  lbl: 'b', x: 545, y: 168, step: 4, term: true,  p: 'B1', part: 'y' },
+  { id: 'A2',  lbl: 'A', x: 335, y: 232, step: 5, term: false, p: 'S2' },
+  { id: 'B4',  lbl: 'B', x: 470, y: 232, step: 5, term: false, p: 'S2' },
+  { id: 'a2',  lbl: 'a', x: 268, y: 292, step: 6, term: true,  p: 'A2', part: 'v' },
+  { id: 'B3',  lbl: 'B', x: 335, y: 292, step: 6, term: false, p: 'A2', repeat: true },
+  { id: 'b4',  lbl: 'b', x: 402, y: 292, step: 6, term: true,  p: 'A2', part: 'y' },
+  { id: 'b3',  lbl: 'b', x: 335, y: 344, step: 7, term: true,  p: 'B3', part: 'x' },
+  { id: 'b5',  lbl: 'b', x: 470, y: 292, step: 8, term: true,  p: 'B4', part: 'y' },
+];
+const GROW_INFO = [
+  { rule: -1, frontier: 'S', desc: '第 0 步：一切从树根（起始变量 S）开始。' },
+  { rule: 0,  frontier: 'AB', desc: '第 1 步：套用 S → AB，长出左右两根树枝。' },
+  { rule: 1,  frontier: 'aBbB', desc: '第 2 步：把左边的 A 用 A → aBb 展开。' },
+  { rule: 3,  frontier: 'abbB', desc: '第 3 步：左支的 B 用 B → b 封口！现在左边叶子已经是纯终结符 abb（也就是后面的 u）。' },
+  { rule: 2,  frontier: 'abbSb', desc: '第 4 步：右支的红框 B 用 B → Sb 展开（注意这个 B 是“上面的 B”！）。' },
+  { rule: 0,  frontier: 'abbABb', desc: '第 5 步：里面的 S 再次套用 S → AB。' },
+  { rule: 1,  frontier: 'abbaBbBb', desc: '第 6 步：A → aBb，神奇的事情发生了——在上面红框 B 的正下方，又长出了一个 B！这就是重复变量！' },
+  { rule: 3,  frontier: 'abbabbBb', desc: '第 7 步：下面这个红框 B 用 B → b 封口（这就是夹在中间的 x = b）。' },
+  { rule: 3,  frontier: 'abbabbbb', desc: '第 8 步：最后把右下角的 B 用 B → b 封口！所有叶子都是小写终结符，从左往右读正好是 abbabbbb ⇒ 文法“接受”了该串！' },
+];
+
+function setTreeMode(mode) {
+  treeMode = mode;
+  document.getElementById('tmode-grow').classList.toggle('on', mode === 'grow');
+  document.getElementById('tmode-pump').classList.toggle('on', mode === 'pump');
+  document.getElementById('panel-grow').style.display = mode === 'grow' ? '' : 'none';
+  document.getElementById('ctl-grow').style.display = mode === 'grow' ? '' : 'none';
+  document.getElementById('panel-pump').style.display = mode === 'pump' ? '' : 'none';
+  document.getElementById('ctl-pump').style.display = mode === 'pump' ? '' : 'none';
+  if (mode === 'grow') renderGrow(); else renderPumpTree();
+}
+
+function setGrowStep(s) {
+  growStep = Math.max(0, Math.min(8, s));
+  renderGrow();
+}
+
+function renderGrow() {
+  const info = GROW_INFO[growStep];
+  [0,1,2,3].forEach(r => {
+    const el = document.getElementById('g-r' + r);
+    el.style.background = (r === info.rule) ? '#dbeafe' : 'transparent';
+    el.style.fontWeight = (r === info.rule) ? '700' : '400';
+  });
+  document.getElementById('gs-num').textContent = growStep;
+  document.getElementById('gs-prev').disabled = growStep === 0;
+  document.getElementById('gs-next').disabled = growStep === 8;
+  document.getElementById('grow-step-desc').textContent = info.desc;
+
+  // Render frontier with colors when completed
+  if (growStep === 8) {
+    document.getElementById('grow-frontier').innerHTML =
+      `<span style="background:#e2e8f0;padding:2px 6px;border-radius:4px;">abb <small>(u)</small></span>` +
+      `<span style="background:#dbeafe;color:#1e3a8a;padding:2px 6px;border-radius:4px;margin-left:3px;">a <small>(v)</small></span>` +
+      `<span style="background:#fef3c7;color:#78350f;padding:2px 6px;border-radius:4px;margin-left:3px;">b <small>(x)</small></span>` +
+      `<span style="background:#dbeafe;color:#1e3a8a;padding:2px 6px;border-radius:4px;margin-left:3px;">bbb <small>(y)</small></span>` +
+      ` &nbsp;=&nbsp; <span style="color:var(--ok);">abbabbbb ✓ 被接受！</span>`;
+  } else {
+    document.getElementById('grow-frontier').textContent = info.frontier;
+  }
+
+  const byId = Object.fromEntries(GROW_NODES.map(n => [n.id, n]));
+  let svg = `<g>`;
+  // Draw edges first
+  for (const n of GROW_NODES) {
+    if (n.step > growStep || !n.p) continue;
+    const par = byId[n.p];
+    const isNew = n.step === growStep;
+    svg += `<line x1="${par.x}" y1="${par.y}" x2="${n.x}" y2="${n.y}" stroke="${isNew ? '#1d4ed8' : '#64748b'}" stroke-width="${isNew ? 2.6 : 1.6}" />`;
+  }
+  // Highlight vertical path B1 -> S2 -> A2 -> B3 when step >= 6
+  if (growStep >= 6) {
+    svg += `<path d="M 460 98 L 400 168 L 335 232 L 335 292" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="5,4" opacity="0.7" />`;
+  }
+  // Draw nodes
+  for (const n of GROW_NODES) {
+    if (n.step > growStep) continue;
+    const isNew = n.step === growStep;
+    let fill = '#ffffff', stroke = '#334155', textCol = '#0f172a';
+    if (n.term) {
+      if (growStep === 8 && n.part === 'u') { fill = '#f1f5f9'; stroke = '#64748b'; }
+      else if (growStep === 8 && (n.part === 'v' || n.part === 'y')) { fill = '#dbeafe'; stroke = '#2563eb'; textCol = '#1e3a8a'; }
+      else if (growStep === 8 && n.part === 'x') { fill = '#fef3c7'; stroke = '#d97706'; textCol = '#78350f'; }
+      else { fill = '#ecfdf5'; stroke = '#059669'; }
+    }
+    if (isNew) stroke = '#1d4ed8';
+    // Red box around repeated B1 and B3 when step >= 6
+    if (growStep >= 6 && n.repeat) {
+      svg += `<rect x="${n.x-22}" y="${n.y-22}" width="44" height="44" rx="8" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4,3"/>`;
+    }
+    svg += `<circle cx="${n.x}" cy="${n.y}" r="16" fill="${fill}" stroke="${stroke}" stroke-width="${isNew ? 2.6 : 1.7}"/>`;
+    svg += `<text x="${n.x}" y="${n.y+6}" text-anchor="middle" font-family="Cambria,serif" font-style="italic" font-size="18" font-weight="700" fill="${textCol}">${n.lbl}</text>`;
+    if (growStep === 8 && n.term && n.part) {
+      svg += `<text x="${n.x}" y="${n.y+30}" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" font-weight="700" fill="${n.part==='x'?'#b45309':n.part==='u'?'#64748b':'#1d4ed8'}">${n.part}</text>`;
+    }
+  }
+  if (growStep >= 6) {
+    svg += `<text x="512" y="102" font-size="12" font-weight="700" fill="#dc2626">← 上面的 B</text>`;
+    svg += `<text x="172" y="297" font-size="12" font-weight="700" fill="#dc2626">下面的重复 B →</text>`;
+  }
+  svg += `</g>`;
+  const el = document.getElementById('svg-grow');
+  el.setAttribute('viewBox', '0 0 640 385');
+  el.innerHTML = svg;
+
+  document.getElementById('tree-cap').innerHTML = growStep === 8
+    ? '看懂了吗？<strong>串 <code>abbabbbb</code> 被“接受”的意思就是它拥有这棵完整的推导树！</strong>红虚线标出了从根到叶同一条纵路上重复出现的两个 <code>B</code>：上面的 <code>B</code> 经过 <code>B ⇒* aBbbb</code> 生出下面的 <code>B</code>。现在点上方<strong>「模式 B：树枝嫁接手术」</strong>，看看为什么把这两个 <code>B</code> 之间的枝干删掉或复制后，树依然合法！'
+    : '点「下一步」看推导树一层层向下长出叶子；当所有叶子都变成终结符（小写字母）时，从左往右读出来的串就是该文法“接受”的字符串。';
+}
+
+function setTreeI(i) {
+  pumpI = i;
+  renderPumpTree();
+}
+
+function renderPumpTree() {
+  const i = pumpI;
+  [0,1,2,3].forEach(k => document.getElementById('ti-' + k).classList.toggle('on', k === i));
+  [0,1,2,3].forEach(r => {
+    const el = document.getElementById('g-r' + r);
+    el.style.background = 'transparent'; el.style.fontWeight = '400';
+  });
+
+  // Draw schematic + concrete SVG tree stacking i copies of the loop block (B -> a [B] bbb)
+  const layerH = 62;
+  const totalH = 155 + i * layerH + 70;
+  let svg = '';
+  // Top part: S =>* abb B (u = abb, z = λ)
+  svg += `
+    <polygon points="330,28 110,95 240,95" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+    <text x="175" y="84" text-anchor="middle" font-family="Cambria,serif" font-size="15" fill="#334155">u = abb</text>
+    <line x1="330" y1="28" x2="330" y2="95" stroke="#334155" stroke-width="2" stroke-dasharray="4,3"/>
+    <polygon points="330,28 450,95 540,95" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,3"/>
+    <text x="495" y="84" text-anchor="middle" font-family="Cambria,serif" font-size="13" fill="#94a3b8">z = λ</text>
+    <circle cx="330" cy="28" r="16" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
+    <text x="330" y="34" text-anchor="middle" font-family="Cambria,serif" font-style="italic" font-size="18" font-weight="700">S</text>
+  `;
+
+  let curY = 104;
+  // Top repeated B
+  svg += `
+    <rect x="308" y="${curY-20}" width="44" height="40" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+    <circle cx="330" cy="${curY}" r="15" fill="#fff" stroke="#dc2626" stroke-width="1.8"/>
+    <text x="330" y="${curY+6}" text-anchor="middle" font-family="Cambria,serif" font-style="italic" font-size="17" font-weight="700" fill="#b91c1c">B</text>
+    <text x="362" y="${curY+5}" font-size="12" font-weight="700" fill="#dc2626">← 嫁接接口 B（上下文无关，接什么 B-子树都合法！）</text>
+  `;
+
+  // Stack i loop blocks
+  for (let k = 0; k < i; k++) {
+    const ny = curY + layerH;
+    const spread = 58 + k * 24;
+    svg += `
+      <polygon points="330,${curY+15} ${330-spread-44},${ny-4} ${330-spread+18},${ny-4}" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+      <text x="${330-spread-13}" y="${ny-11}" text-anchor="middle" font-family="Cambria,serif" font-size="13.5" font-weight="700" fill="#1e3a8a">v = a</text>
+      <polygon points="330,${curY+15} ${330+spread-18},${ny-4} ${330+spread+56},${ny-4}" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+      <text x="${330+spread+19}" y="${ny-11}" text-anchor="middle" font-family="Cambria,serif" font-size="13.5" font-weight="700" fill="#1e3a8a">y = bbb</text>
+      <line x1="330" y1="${curY+15}" x2="330" y2="${ny-15}" stroke="#2563eb" stroke-width="2" stroke-dasharray="4,3"/>
+      <text x="30" y="${(curY+ny)/2+4}" font-size="12" font-weight="700" fill="#1d4ed8">套娃第 ${k+1} 层</text>
+      <rect x="311" y="${ny-18}" width="38" height="36" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="3,2"/>
+      <circle cx="330" cy="${ny}" r="14" fill="#fff" stroke="#dc2626" stroke-width="1.6"/>
+      <text x="330" y="${ny+5}" text-anchor="middle" font-family="Cambria,serif" font-style="italic" font-size="16" font-weight="700" fill="#b91c1c">B</text>
+    `;
+    curY = ny;
+  }
+
+  // Bottom cap: B => b (x = b)
+  const endY = curY + 54;
+  svg += `
+    <polygon points="330,${curY+15} 285,${endY} 375,${endY}" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+    <text x="330" y="${endY-8}" text-anchor="middle" font-family="Cambria,serif" font-size="14" font-weight="700" fill="#78350f">x = b</text>
+    <text x="392" y="${endY-12}" font-size="12" fill="#92400e">← 底部封口（B → b）</text>
+  `;
+
+  const svgEl = document.getElementById('svg-pump');
+  svgEl.setAttribute('viewBox', `0 0 660 ${totalH}`);
+  svgEl.innerHTML = svg;
+
+  const v = 'a'.repeat(i);
+  const y = 'bbb'.repeat(i);
+  const full = 'abb' + v + 'b' + y;
+  document.getElementById('tree-segs').innerHTML = `
+    <span class="seg u"><span>abb</span><span class="lbl">u</span></span>
+    <span class="seg v"><span>${v || 'λ'}</span><span class="lbl">v<sup>${i}</sup> = a<sup>${i}</sup></span></span>
+    <span class="seg x"><span>b</span><span class="lbl">x</span></span>
+    <span class="seg y"><span>${y || 'λ'}</span><span class="lbl">y<sup>${i}</sup> = (bbb)<sup>${i}</sup></span></span>
+    <span class="seg z"><span>λ</span><span class="lbl">z</span></span>
+    <span style="margin-left:8px;font-weight:700;color:var(--ok);">= ${full} ∈ L(G)</span>
+  `;
+  const mid = i === 0
+    ? 'S ⇒* abbB ⇒ abbb'
+    : 'S ⇒* abbB ⇒* ' + 'abb' + 'a'.repeat(i) + 'B' + 'bbb'.repeat(i) + ' ⇒ ' + full;
+  document.getElementById('tree-deriv').textContent = mid + `   （总长 ${full.length}）`;
+  const caps = {
+    0: 'i = 0（剪掉循环）：把黄色底尖 B ⇒ b 直接嫁接到顶部的红框 B 上！整棵树每个父子关系依然完全遵守文法规则 ⇒ 叶子串 abbb 必被文法接受！',
+    1: 'i = 1（原树）：保留 1 层蓝色套娃（B ⇒* aBbbb），还原原来的推导树与字符串 w = abbabbbb。',
+    2: 'i = 2（套娃 2 层）：把蓝色块复制一份插进下面红框 B！因为 B 不挑上下文，这棵更高的树依然 100% 合法 ⇒ 左边多一个 a、右边同步多一组 bbb（成对抽泵！）⇒ abbaabbbbbbb ∈ L(G)！',
+    3: 'i = 3（套娃 3 层）：无限复制下去永远合法！这就是为什么只要一个语言是无限 CFL，足够长的串就一定能被“成对抽泵”而且结果仍在语言里！'
+  };
+  document.getElementById('tree-cap').textContent = caps[i];
+}
+renderGrow();
+
+// === Widget 2: Adversary Window Game ===
+const PUMP_PROBLEMS = [
+  {
+    name: 'aⁿbⁿcⁿ（讲义 Ex 8.1）',
+    lang: 'L = { aⁿbⁿcⁿ : n ≥ 0 }',
+    pick: 'w = aᵐ bᵐ cᵐ（例图取 m = 4）',
+    blocks: [['a',4],['b',4],['c',4]],
+    cases: [
+      { label: 'Case 1: 全在 aᵐ', range: [0, 3],
+        text: 'v, y 只含 a（且至少 1 个 a）。取 <strong>i = 2</strong>：a 的数量变成 m + k (k ≥ 1)，而 b 和 c 仍为 m 个 ⇒ <code>a^{m+k}bᵐcᵐ ∉ L</code>！',
+        verdict: '矛盾！' },
+      { label: 'Case 2: 全在 bᵐ', range: [4, 7],
+        text: 'v, y 只含 b。取 <strong>i = 2</strong>：b 变成 m + k，a 和 c 仍为 m ⇒ <code>aᵐb^{m+k}cᵐ ∉ L</code>！',
+        verdict: '矛盾！' },
+      { label: 'Case 3: 全在 cᵐ', range: [8, 11],
+        text: 'v, y 只含 c。取 <strong>i = 2</strong>：c 变成 m + k，a 和 b 仍为 m ⇒ <code>aᵐbᵐc^{m+k} ∉ L</code>！',
+        verdict: '矛盾！' },
+      { label: 'Case 4: 跨 aᵐ 和 bᵐ', range: [2, 5],
+        text: '细分子情况：① v=aᵏ¹, y=bᵏ² → 取 <strong>i = 2</strong>，a 和 b 增加了但 <strong>c 完全没变（仍为 m）</strong>，三者不等！② v 或 y 自己包含 ab 混合 → 取 <strong>i = 2</strong> 会出现 <code>...ab...ab...</code> 字符乱序，直接 ∉ L！',
+        verdict: '矛盾！' },
+      { label: 'Case 5: 跨 bᵐ 和 cᵐ', range: [6, 9],
+        text: '与 Case 4 完全对称：因 <code>|vxy| ≤ m</code>，<strong>a 完全落在窗口外</strong>。取 <strong>i = 2</strong>，要么字符乱序，要么 b/c 增多而 a 仍为 m ⇒ ∉ L！',
+        verdict: '矛盾！' },
+    ],
+    footer: '为什么没有第 6 种 Case？因为中间的 bᵐ 长度就是 m，而 |vxy| ≤ m，窗口绝对无法同时摸到 a 和 c！'
+  },
+  {
+    name: 'aⁿbᵐcⁿdᵐ（HW5 Q1 ⭐）',
+    lang: 'L = { aⁿbᵐcⁿdᵐ : n, m ≥ 0 }',
+    pick: '设泵常数为 p，选 w = aᵖ bᵖ cᵖ dᵖ（例图取 p = 4）',
+    blocks: [['a',4],['b',4],['c',4],['d',4]],
+    cases: [
+      { label: '单段：全在 a / b / c / d', range: [0, 3],
+        text: '窗口只含单一字母（比如全在 aᵖ）。取 <strong>i = 2</strong>：该字母数量变成 p + k (k ≥ 1)，与它配对的远端字母（如 cᵖ）仍为 p 个 ⇒ <code>#a ≠ #c</code>（或 <code>#b ≠ #d</code>）⇒ ∉ L！',
+        verdict: '矛盾！' },
+      { label: '跨 aᵖbᵖ', range: [2, 5],
+        text: '① 若 v 或 y 含 ab 混合 → <strong>i = 2</strong> 产生 <code>...ab...ab...</code> 破坏顺序。<br/>② 若 v, y 各自纯单字符 → <strong>i = 2</strong> 使 a 或 b 至少一个增多，但因 <code>|vxy| ≤ p</code>，<strong>c 和 d 完全在窗口外仍为 p 个</strong> ⇒ <code>#a ≠ #c</code> 或 <code>#b ≠ #d</code>！',
+        verdict: '矛盾！' },
+      { label: '跨 bᵖcᵖ', range: [6, 9],
+        text: '① 若 v 或 y 含 bc 混合 → <strong>i = 2</strong> 破坏顺序。<br/>② 否则 <strong>i = 2</strong> 使 b 或 c 至少一个增多，但 <strong>a 和 d 完全没变</strong> ⇒ <code>#b ≠ #d</code> 或 <code>#c ≠ #a</code>！',
+        verdict: '矛盾！' },
+      { label: '跨 cᵖdᵖ', range: [10, 13],
+        text: '① 若 v 或 y 含 cd 混合 → <strong>i = 2</strong> 破坏顺序。<br/>② 否则 <strong>i = 2</strong> 使 c 或 d 至少一个增多，但 <strong>a 和 b 完全没变</strong> ⇒ <code>#c ≠ #a</code> 或 <code>#d ≠ #b</code>！',
+        verdict: '矛盾！' },
+    ],
+    footer: '关键几何直觉：配对的 (a, c) 中间夹着长度 p 的 bᵖ，配对的 (b, d) 中间夹着长度 p 的 cᵖ！因为 |vxy| ≤ p，任何合法窗口都不可能同时碰到一对配对字母！'
+  },
+  {
+    name: 'vv（讲义 Ex 8.2）',
+    lang: 'L = { vv : v ∈ {a, b}* }',
+    pick: 'w = aᵐ bᵐ aᵐ bᵐ（例图取 m = 4）',
+    blocks: [['a',4],['b',4],['a',4],['b',4]],
+    cases: [
+      { label: '单段：全在某一段内', range: [0, 3],
+        text: '比如全在第一段 aᵐ：取 <strong>i = 2</strong> 得 <code>a^{m+k} bᵐ aᵐ bᵐ</code>（k≥1），总长 4m+k，无法切成两个相等的一半（若 k 为奇总长奇直接死；若 k 为偶前半以多于 m 个 a 开头，后半第一段 a 只有 m 个，不相等）！',
+        verdict: '矛盾！' },
+      { label: '跨前两段 aᵐbᵐ', range: [2, 5],
+        text: '① v 或 y 含混合字符 → <strong>i = 2</strong> 会出现超过 4 块交替段（如 <code>a...b...a...b...a...b...</code>），后半结构彻底不匹配。<br/>② v=aᵏ¹, y=bᵏ² → <strong>i = 2</strong> 得 <code>a^{m+k₁} b^{m+k₂} aᵐ bᵐ</code>，前两段比后两段长，不可能等于 uu！',
+        verdict: '矛盾！' },
+      { label: '跨中界 bᵐaᵐ', range: [6, 9],
+        text: '① 混合字符 → <strong>i = 2</strong> 产生多余交替块。<br/>② v=bᵏ¹, y=aᵏ² → <strong>i = 2</strong> 得 <code>aᵐ b^{m+k₁} a^{m+k₂} bᵐ</code>，第一段 a 只有 m 个，第二段 b 有 m+k₁ 个，前后两半的 a/b 块长永远对不上！',
+        verdict: '矛盾！' },
+      { label: '跨后两段 aᵐbᵐ', range: [10, 13],
+        text: '与跨前两段完全对称，取 <strong>i = 2</strong> 立即矛盾！',
+        verdict: '矛盾！' },
+    ],
+    footer: '为什么不能选 w = aᵐ b aᵐ b？因为当 vxy 跨过中间的 b 时，长度 ≤ m 就能覆盖 b 两侧的 a，容易漏掉反例；四段全取 m 最省心！'
+  },
+  {
+    name: 'aⁿbⁿ²（讲义 Ex 8.4）',
+    lang: 'L = { aⁿ b^{n²} : n ≥ 0 }',
+    pick: 'w = aᵐ b^{m²}（例图以 m = 3, m² = 9 示意）',
+    blocks: [['a',3],['b',9]],
+    cases: [
+      { label: 'Case 1: 全在 aᵐ', range: [0, 2],
+        text: '只改 a 不改 b：取 <strong>i = 2</strong> 得 <code>a^{m+k} b^{m²}</code>，<code>(m+k)² &gt; m²</code> ⇒ ∉ L！',
+        verdict: '矛盾！' },
+      { label: 'Case 2: 全在 b^{m²}', range: [5, 7],
+        text: '只改 b 不改 a：取 <strong>i = 2</strong> 得 <code>aᵐ b^{m²+k}</code>，<code>m²+k ≠ m²</code> ⇒ ∉ L！',
+        verdict: '矛盾！' },
+      { label: 'Case 3: 跨 aᵐb^{m²}（最难！）', range: [1, 3],
+        text: '若混合则 i=2 乱序。若 <code>v = aᵏ¹, y = bᵏ²</code>（k₁,k₂ ≥ 1, k₁+k₂ ≤ m）：<br/><strong>关键招式：取 i = 0（删掉 v 和 y）！</strong><br/>得到 <code>a^{m-k₁} b^{m²-k₂}</code>。检验：<code>(m - k₁)² ≤ (m - 1)² = m² - 2m + 1 &lt; m² - m &lt; m² - k₂</code>（因 k₂ &lt; m），所以 <code>(m-k₁)² ≠ m²-k₂</code> ⇒ ∉ L！',
+        verdict: '用 i = 0 秒杀！' },
+    ],
+    footer: '记住技巧：凡是遇到“指数是二次方/乘积”且同时抽泵两个符号，优先试 i = 0！平方差缩得比线性快得多！'
+  }
+];
+
+let curLang = 0, curCase = 0;
+function renderPump() {
+  const p = PUMP_PROBLEMS[curLang];
+  const c = p.cases[curCase];
+  document.getElementById('pump-lang-btns').innerHTML = PUMP_PROBLEMS.map((x, idx) =>
+    `<button class="btn ${idx===curLang?'on':''}" onclick="curLang=${idx};curCase=0;renderPump()">${x.name}</button>`
+  ).join('');
+  document.getElementById('pump-header').innerHTML = `<strong>目标语言</strong>：<code>${p.lang}</code> &nbsp;|&nbsp; <strong>我方选串</strong>：<code>${p.pick}</code>`;
+  let cells = '';
+  let pos = 0;
+  for (const [ch, cnt] of p.blocks) {
+    for (let k = 0; k < cnt; k++) {
+      const inW = pos >= c.range[0] && pos <= c.range[1];
+      cells += `<span class="cell ch-${ch} ${inW?'in-win':''}">${ch}</span>`;
+      pos++;
+    }
+  }
+  document.getElementById('pump-tape').innerHTML = cells;
+  document.getElementById('pump-case-btns').innerHTML = p.cases.map((x, idx) =>
+    `<button class="btn ${idx===curCase?'on':''}" onclick="curCase=${idx};renderPump()">${x.label}</button>`
+  ).join('');
+  document.getElementById('pump-analysis').innerHTML =
+    `<span class="verdict-bad">${c.verdict}</span><div style="margin-top:8px;">${c.text}</div>`;
+  document.getElementById('pump-footer').textContent = p.footer;
+}
+renderPump();
+
+// === Widget 3: Regular Closure ===
+const REG_CASES = [
+  `<div><strong>题目（HW5 Q4）</strong>：用“CFL 与正则语言的交集仍是 CFL”证明 <code>K = { aⁿbⁿ | n ≥ 0, n ≡ 1 (mod 3) }</code> 是 CFL。</div>
+   <ol style="margin-top:8px;">
+     <li><strong>选定 CFL 语言 <code>L₁</code></strong>：<code>L₁ = { aⁿbⁿ | n ≥ 0 }</code>。它由 CFG <code>S → aSb | λ</code> 生成，因此是 CFL。</li>
+     <li><strong>选定正则语言 <code>L₂</code></strong>：<code>L₂ = { a^{3k+1} b* | k ≥ 0 }</code>，对应正则表达式 <strong><code>a(aaa)*b*</code></strong>（也可写 <code>a(aaa)*b(bbb)*</code>，两者都行！前者甚至更简单！）。因为有正则表达式，<code>L₂</code> 是正则语言。</li>
+     <li><strong>严格验证 <code>L₁ ∩ L₂ = K</code>（双向包含）</strong>：
+       <ul>
+         <li><code>(⊆)</code> 若 <code>w ∈ L₁ ∩ L₂</code>，由 <code>w ∈ L₁</code> 知 <code>w = aⁿbⁿ (n ≥ 0)</code>；由 <code>w ∈ L₂</code> 知 <code>a</code> 的个数满足 <code>n = 3k + 1</code>，即 <code>n ≡ 1 (mod 3)</code>，故 <code>w ∈ K</code>。</li>
+         <li><code>(⊇)</code> 若 <code>w ∈ K</code>，则 <code>w = aⁿbⁿ</code> 且 <code>n = 3k+1 (k ≥ 0)</code>，显然同时属于 <code>L₁</code> 与 <code>a(aaa)*b* = L₂</code>，故 <code>w ∈ L₁ ∩ L₂</code>。</li>
+       </ul>
+     </li>
+     <li><strong>结论</strong>：由 CFL 对正则语言交集的封闭性，<code>K = L₁ ∩ L₂</code> 是 CFL。∎</li>
+   </ol>`,
+  `<div><strong>题目（讲义 P167–170）</strong>：证明 <code>L = { aⁿbⁿ : n ≥ 0, n ≠ 100 }</code> 是 CFL。</div>
+   <ol style="margin-top:8px;">
+     <li><code>L₁ = { aⁿbⁿ : n ≥ 0 }</code> 是 CFL。</li>
+     <li>有限语言 <code>F = { a¹⁰⁰b¹⁰⁰ }</code> 是正则语言；因为正则语言对补运算封闭，<code>L₂ = {a, b}* − { a¹⁰⁰b¹⁰⁰ }</code> 也是<strong>正则语言</strong>。</li>
+     <li><code>L = L₁ ∩ L₂</code> ⇒ 由 Regular Closure，<code>L</code> 是 CFL！</li>
+   </ol>
+   <div style="color:var(--muted);font-size:13.5px;">💡 这种“挖掉有限个串”的题如果硬写 CFG 会写到天荒地老，用 Regular Closure 三行收工！</div>`,
+  `<div><strong>题目（讲义 P171–172）</strong>：证明 <code>L = { w ∈ {a,b,c}* : nₐ(w) = n_b(w) = n_c(w) }</code> 不是 CFL。</div>
+   <ol style="margin-top:8px;">
+     <li><strong>反证假设</strong>：假设 <code>L</code> 是 CFL。</li>
+     <li>取正则语言 <code>R = L(a*b*c*)</code>（所有按 <code>a</code> 在前、<code>b</code> 在中、<code>c</code> 在后排列的串）。</li>
+     <li>求交集：<code>L ∩ R = { aⁿbⁿcⁿ : n ≥ 0 }</code>。</li>
+     <li>由 Regular Closure，若 <code>L</code> 是 CFL，则 <code>L ∩ R = {aⁿbⁿcⁿ}</code> 也必须是 CFL——与已知事实矛盾！故 <code>L</code> 不是 CFL。∎</li>
+   </ol>
+   <div style="color:var(--muted);font-size:13.5px;">💡 超级好用！只要遇到“字符乱序但数量相等”的语言，先与 <code>a*b*c*</code>（或 <code>a*b*c*d*</code>）求交，瞬间归约成排好序的已知非 CFL，连泵引理都省了！</div>`
+];
+function showReg(idx) {
+  [0,1,2].forEach(k => document.getElementById('reg-btn-' + k).classList.toggle('on', k === idx));
+  document.getElementById('reg-box').innerHTML = REG_CASES[idx];
+}
+showReg(0);
+</script>
+</body>
+</html>

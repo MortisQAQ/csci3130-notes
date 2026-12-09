@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSCI3130 Homework 1 解析</title>
+<link rel="stylesheet" href="../web-assets/katex.min.css">
+<style>
+:root{--ink:#26332e;--muted:#6e7971;--paper:#fbf8ef;--paper2:#f3eee1;--teal:#1c776b;--line:#d9d0be;--accent:#b47b35}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#e7e0d1;font-family:Cambria,'Noto Serif SC','Songti SC','Microsoft YaHei',serif;line-height:1.78}
+.top{position:sticky;top:0;z-index:20;height:54px;background:rgba(251,248,239,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 24px;backdrop-filter:blur(10px)}
+.brand{font-family:Georgia,serif;font-weight:700;letter-spacing:.04em;color:var(--teal);white-space:nowrap;flex-shrink:0;text-decoration:none}
+.nav-links{display:flex;gap:4px;font:12px/1.4 system-ui,sans-serif;overflow-x:auto;scrollbar-width:none;white-space:nowrap;flex:1;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--muted);text-decoration:none;padding:3px 7px;border-radius:4px;flex-shrink:0}
+.nav-links a:hover,.nav-links a.curr{background:#e7f0e8;color:var(--teal);font-weight:600}
+.status{font:12px/1.4 system-ui,sans-serif;color:var(--muted);margin-left:auto;white-space:nowrap;flex-shrink:0}
+.progress{position:absolute;bottom:-2px;left:0;height:2px;background:var(--accent);width:0}
+.layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:270px minmax(0,880px);gap:40px;padding:40px 28px 90px}
+.toc{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 105px);overflow:auto;font:13px/1.55 system-ui,sans-serif;padding-right:6px}
+.toc h2{font-family:Cambria,serif;font-size:18px;color:var(--teal);margin:0 0 14px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 6px;border-left:2px solid transparent;border-radius:0 4px 4px 0}
+.toc a.sub{padding-left:16px;font-size:12px}
+.toc a:hover,.toc a.active{color:var(--teal);font-weight:700;border-left-color:var(--teal);background:rgba(28,119,107,.06)}
+.page{background:var(--paper);padding:52px 68px;box-shadow:0 12px 40px rgba(52,42,26,.12);min-width:0}
+.page h1{font-size:clamp(26px,3.6vw,40px);line-height:1.22;color:#1b5e56;margin:0 0 22px;letter-spacing:-.02em}
+.page h2{border-top:1px solid var(--line);padding-top:26px;margin-top:40px;color:#24695f;font-size:25px;scroll-margin-top:70px}
+.page h3{color:#8c5a27;font-size:19.5px;margin-top:26px;scroll-margin-top:70px}
+.page h4{color:#6d5a3d;font-size:16px;margin-top:20px}
+.page a{color:#187064;overflow-wrap:anywhere}
+.page img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px;margin:10px 0}
+.page hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+.page blockquote{margin:18px 0;padding:12px 20px;border-left:4px solid #9eb8a6;background:#f2f5ed;color:#415247}
+.page table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.94em;display:block;overflow-x:auto}
+.page th{background:#e7f0e8;color:#205e54;white-space:nowrap}
+.page th,.page td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+.page tbody tr:nth-child(even){background:rgba(243,238,225,.45)}
+.page code{background:#eee9dc;border-radius:3px;padding:1px 5px;font-size:.89em;font-family:Consolas,'Cascadia Mono',monospace;overflow-wrap:anywhere}
+.page pre{background:#243530;color:#eef4e8;overflow:auto;padding:16px 18px;border-radius:5px;line-height:1.5;font:13px/1.55 Consolas,'Cascadia Mono',monospace}
+.page pre code{background:none;padding:0;overflow-wrap:normal;word-break:normal}
+.page details{margin:12px 0;padding:10px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.page details summary{cursor:pointer;color:#1b5e56;font-weight:700;padding:2px 0}
+.page details[open] summary{margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.callout{margin:18px 0;padding:13px 18px;border-radius:8px;border-left:4px solid var(--teal);background:#eff7f5;color:#23352f}
+.callout.tip{border-left-color:#1c776b;background:#eff7f5}
+.callout.note{border-left-color:#2b6cb0;background:#eef5fc}
+.callout.warn,.callout.warning{border-left-color:#c97a16;background:#fdf6e7}
+.callout-title{font-weight:700;margin-bottom:5px;font-family:system-ui,-apple-system,'Microsoft YaHei',sans-serif;font-size:14.5px;color:#1b5e56}
+.callout.note .callout-title{color:#1e4e8c}
+.callout.warn .callout-title,.callout.warning .callout-title{color:#9a5808}
+.diagram-card{margin:22px 0;padding:14px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.diagram-tools{display:flex;gap:8px;justify-content:flex-end;font:12px system-ui,sans-serif;margin-bottom:4px}
+.diagram-tools button,.source-toggle{border:1px solid #b9aa91;background:#fffaf0;color:#426058;border-radius:3px;padding:4px 9px;cursor:pointer}
+.diagram-tools button:hover,.source-toggle:hover{background:#e7f0e8}
+.diagram-svg{overflow:auto;text-align:center;padding:10px}
+.diagram-svg svg{max-width:100%;height:auto;transform-origin:top center;transition:transform .12s ease}
+.inline-svg-card svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.source{display:none;margin-top:8px}
+.source pre{margin:0;background:#303a36}
+.source.open{display:block}
+.error{color:#a43d2d;background:#f9e8df;padding:10px;border-left:3px solid #a43d2d;font:13px system-ui,sans-serif}
+.runinfo{font:12px/1.6 system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);margin-top:36px;padding-top:15px}
+@media(max-width:960px){.layout{display:block;padding:18px 10px}.toc{position:relative;top:auto;max-height:220px;margin-bottom:18px;background:var(--paper);padding:16px}.page{padding:28px 20px}.top{padding:0 14px;gap:10px}.brand{font-size:13px}.status{display:none}}
+@media print{body{background:white}.top,.toc,.diagram-tools,.source-toggle,.runinfo{display:none}.layout{display:block;padding:0}.page{box-shadow:none;padding:0}.diagram-card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../课程笔记索引.html">CSCI3130 · HW1 解析</a>
+  <nav class="nav-links" aria-label="课程笔记切换">
+    <a href="../课程笔记索引.html">总目录</a>
+    <a href="../lec1-学习笔记.html">Lec 1</a>
+    <a href="../lec2-学习笔记.html">Lec 2</a>
+    <a href="../lec3-学习笔记.html">Lec 3</a>
+    <a href="../lec4-自学教材.html">Lec 4</a>
+    <a href="../lec5-自学教材.html">Lec 5</a>
+    <a href="../lec6-自学教材.html">Lec 6</a>
+    <a href="../lec7-自学教材.html">Lec 7</a>
+    <a href="../lec8-自学教材.html">Lec 8</a>
+    <a href="../lec9-自学教材.html">Lec 9</a>
+    <a href="../lec10-自学教材.html">Lec 10</a>
+    <a href="../期中CheatSheet.html">期中CS</a>
+    <a href="../Quiz5-CheatSheet.html">Quiz5 CS</a>
+    <a href="../真题/真题精选-Quiz2.html">Quiz2真题</a>
+    <a href="../Homework2/题型总结.html">HW2总结</a>
+    <a href="../Homework4/HW4-Quiz4-Cheat-Sheet.html">HW4 CS</a>
+    <a href="../tutorials/Tutorial 8 - 复习要点.html">Tut 8</a>
+    <a href="../PastExam/期末资料与真题清单.html">真题清单</a>
+  </nav>
+  <span class="status" id="status">正在解析正文…</span>
+  <span class="progress" id="progress"></span>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="章节目录"><h2>目录</h2><div id="toc-list">生成中…</div></nav>
+  <main class="page">
+    <article id="content"></article>
+    <div class="runinfo">离线 HTML 笔记：源文件 <code>Homework1/hw1_solution_解析.md</code>，正文由本地 Marked 解析，流程图/状态图由本地 Mermaid / Viz.js 渲染，公式由本地 KaTeX 渲染（依赖 <code>web-assets/</code>）。双击 HTML 即可离线阅读与打印。</div>
+  </main>
+</div>
+<script id="source-md" type="application/json">"# CSCI3130 Homework 1 详细解析（中文）\n\n> 对应提交稿：`hw1_solution.pdf`（LaTeX 源：`hw1_solution.tex`）\n> 涉及知识点：集合证明的元素追踪法、De Morgan 定律、模运算等价类、语言幂运算、文法构造。\n>\n> 记号说明：**ᶜ 表示取补集**（即原稿的上划线 ∁ / \\overline）；∧ 表示“且”，∨ 表示“或”；⇒ 表示“推出”，⟺ 表示“当且仅当”；∉ 表示“不属于”；∈ 表示“属于”。\n\n---\n\n## Q1（25pts）第二 De Morgan 定律：(A∩B)ᶜ = Aᶜ ∪ Bᶜ\n\n### 题目\n\n设 A, B 是全集合 U 的子集，证明第二 De Morgan 定律：\n\n(A∩B)ᶜ = Aᶜ ∪ Bᶜ\n\n### 知识铺垫（为什么这么证）\n\n- **补集定义**：x ∈ Sᶜ ⟺ x ∈ U 且 x ∉ S。\n- **交/并定义**：x ∈ A∩B ⟺ “x ∈ A ∧ x ∈ B”；x ∈ A∪B ⟺ “x ∈ A ∨ x ∈ B”。\n- **集合相等证明模板（元素追踪法 / element-chasing）**：要证 X = Y，只需证双向包含 X ⊆ Y 与 Y ⊆ X；每一步“任取 x ∈ X，推出 x ∈ Y”。\n- **坑**：不要在这一步直接写 ¬(x∈A ∧ x∈B) ≡ (x∉A) ∨ (x∉B) 这种形式逻辑等价式——那等于把关键一步引用给了逻辑学里的 De Morgan（虽然命题逻辑的 De Morgan 可以先行用真值表独立证明而避免循环，但更稳妥、更“纯集合论”的写法是用反证/定义语言完成推理）。\n\n### 证明（与提交稿一致）\n\n**(1) 证 (A∩B)ᶜ ⊆ Aᶜ ∪ Bᶜ**\n\n任取 x ∈ (A∩B)ᶜ，即 x ∉ A∩B。\n\n这意味着：“x 同时属于 A 与 B”这件事不成立。于是 x ∉ A 与 x ∉ B 至少有一个成立——否则（即若 x ∈ A 且 x ∈ B）将与 x ∉ A∩B 矛盾。\n\n因此 x ∈ Aᶜ 或 x ∈ Bᶜ，也就是 x ∈ Aᶜ ∪ Bᶜ。\n\n由 x 的任意性，(A∩B)ᶜ ⊆ Aᶜ ∪ Bᶜ。\n\n**(2) 证 Aᶜ ∪ Bᶜ ⊆ (A∩B)ᶜ**\n\n任取 x ∈ Aᶜ ∪ Bᶜ，即 x ∈ Aᶜ 或 x ∈ Bᶜ，也就是 x ∉ A 或 x ∉ B。\n\n于是“x 同时属于 A 与 B”不成立，而这**恰好就是** x ∉ A∩B 的含义（交集定义的反面）。故 x ∈ (A∩B)ᶜ。\n\n由 x 的任意性，Aᶜ ∪ Bᶜ ⊆ (A∩B)ᶜ。\n\n**(3) 结论**\n\n两个包含合起来：\n\n**■ (A∩B)ᶜ = Aᶜ ∪ Bᶜ**\n\n（如需更严格，(1)/(2) 中“恰好就是不同时属于”这句也可用反证补一句：“若 x ∈ A∩B 则 x 同时属于 A, B，与已知矛盾”。）\n\n### 直观理解\n\n- 左边：“**不在 A、B 同时在场**”的元素。\n- 右边：“**至少缺席一个**”的元素。\n- 一句话：“至少缺一个” ⟺ “不都在场”——这就是 De Morgan 定律的语义内核。\n\n---\n\n## Q2（25pts）模 4 剩余的等价类划分\n\n### 题目\n\nS = {0, 1, 3, 4, 6, 7, 8, 10, 11, 13}，定义关系\n\nx R y ⟺ (x mod 4) = (y mod 4)\n\n求 R 的等价类，并把 S 写成它们的并（划分）。\n\n### 知识点\n\n- **等价类**：[a] = {x ∈ S : x R a}。\n- 整个集合被等价类**划分**：类两两不交，并为全集。\n- 模 n 的等价类按余数（0, 1, 2, 3）分组，即“拨表”。\n\n### 先检查它是不是等价关系（可选一步）\n\n对全体 x, y, z：\n\n- 自反：x mod 4 = x mod 4；\n- 对称：x mod 4 = y mod 4 ⇒ y mod 4 = x mod 4；\n- 传递：相等链可传递。\n\n故 R 是 S 上的等价关系。\n\n### 逐元素归类\n\n把 S 中每个数按 mod 4 的余数分桶：\n\n| 余数 | ≡ 0 | ≡ 1 | ≡ 2 | ≡ 3 |\n|---|---|---|---|---|\n| 元素 | 0, 4, 8 | 1, 13 | 6, 10 | 3, 7, 11 |\n\n即四个等价类：\n\n- [0] = {0, 4, 8}\n- [1] = {1, 13}\n- [2] = {6, 10}\n- [3] = {3, 7, 11}\n\n### 验证划分\n\n- **两两不交**：任两类余数不同，而每个数 mod 4 的余数唯一，所以不同类没有公共元素。✓\n- **并为 S**：{0,4,8} ∪ {1,13} ∪ {6,10} ∪ {3,7,11} = {0,1,3,4,6,7,8,10,11,13} = S ✓\n\n（数数核对技巧：|S| = 10，各类基数 3 + 2 + 2 + 3 = 10，加总数对上，漏元素/重复元素的常见错误即可自查掉。）\n\n---\n\n## Q3（25pts）求 L³，其中 L = {ab, b}\n\n### 题目\n\n设 L = {ab, b}，列出 L³ 中所有字符串。\n\n### 知识点\n\n- **语言幂**：L⁰ = {ε}，Lᵏ = Lᵏ⁻¹·L，串的“乘法”就是拼接。\n- L³ 中每个元素形如 w₁w₂w₃，其中每个 wᵢ ∈ {ab, b} 独立选取。\n- |L| = 2 ⇒ |L³| ≤ 2³ = 8；注意若出现**重复结果**需要去重（本题没有重复，恰好 8 个互异）。\n\n### 枚举（2 × 2 × 2 = 8 组合）\n\n把每个位置取 ab 或 b：\n\n| 选取 (w₁, w₂, w₃) | 拼接结果 |\n|---|---|\n| (ab)(ab)(ab) | ababab |\n| (ab)(ab)(b)  | ababb  |\n| (ab)(b)(ab)  | abbab  |\n| (ab)(b)(b)   | abbb   |\n| (b)(ab)(ab)  | babab  |\n| (b)(ab)(b)   | babb   |\n| (b)(b)(ab)   | bbab   |\n| (b)(b)(b)    | bbb    |\n\n### 结论\n\nL³ = { ababab, ababb, abbab, abbb, babab, babb, bbab, bbb }\n\n### 自查\n\n- **互异性**：8 个字符串两两不同（长度分别为 6, 5, 5, 4, 5, 4, 4, 3；等长者如 abbab 与 babab 内容也不同）。\n- **合法性**：每个串都应能切成三段，每段是 ab 或 b（如 abbb = ab‖b‖b ✓，bbb = b‖b‖b ✓）。\n\n---\n\n## Q4（25pts）构造文法生成 { aⁿb²ⁿ : n ≥ 0 }\n\n### 题目\n\n构造文法，生成语言 L = { aⁿb²ⁿ : n ≥ 0 }，即每个 a 配两个 b、所有 a 在所有 b 之前。\n\n### 知识点\n\n- 文法四元组 G = (V, Σ, P, S)：变元、终结符、产生式、起始符。\n- **每推一步同时“长出”匹配的 a 与 bb** 的技巧：产生式 S → aSbb 使 a 在左、bb 挂右端——天然保持“a 全在前、且 b 数量是 a 数量的 2 倍”。\n- 终止产生式 S → ε 负责在任意步数后停机，并给出 n = 0 时的空串。\n\n### 构造\n\nG = (V, Σ, P, S)，其中：\n\n- V = {S}\n- Σ = {a, b}\n- P：S → aSbb（生长规则）；S → ε（终止规则）\n\n### 正确性证明（两个方向都要证）\n\n**(a) L(G) ⊆ { aⁿb²ⁿ }（文法只生成合法串）**\n\n任何推导形如使用 n 次 S → aSbb 后，最后一次用 S → ε 结束：\n\nS ⇒ aSbb ⇒ … ⇒ aⁿ S b²ⁿ ⇒ aⁿb²ⁿ\n\n所以生成的所有字符串恰是 aⁿb²ⁿ 的形状。✓\n\n**要点**：由于唯一的非终结符 S 产生终结符的顺序是“左边加 a、右边加 bb”，中间不会出现交错，故形式只能是 a 长串后接 b 长串（a*, b*），且 b 的数量正好是 a 的两倍。\n\n**(b) { aⁿb²ⁿ } ⊆ L(G)（每个合法串都能被生成）**\n\n给定任意 n ≥ 0，取推导：用 n 次 S → aSbb 再用一次 S → ε：\n\nS ⇒ aSbb ⇒ … ⇒ aⁿ S b²ⁿ ⇒ aⁿb²ⁿ\n\n故所有串 aⁿb²ⁿ 都在 L(G) 中。✓\n\n### 结论\n\n**■ L(G) = { aⁿb²ⁿ : n ≥ 0 }**\n\n（n = 0 时串为空串 ε，由 S → ε 直接给出；注意空串也算。）\n\n### 易错点提醒\n\n- 若额外再加 S → aSb，会破坏 2 : 1 的比例，产生 aⁿbⁿ。\n- 证明“生成的恰好”时两个包含**都要写**，只证一个方向会被扣分（这正是 Q1 的同一思想：双向包含）。\n\n---\n\n## 全卷小结\n\n| 题 | 核心方法 | 关键动作 |\n|---|---|---|\n| Q1 | 元素追踪法 | 双向包含 + 补集/交并定义 + 只用“属于”语言（避免引用逻辑等价式） |\n| Q2 | 模 n 等价类 | 按余数分桶 + 验证两两不交且并为 S |\n| Q3 | 语言幂枚举 | 2³ 组合穷举 + 去重自查 |\n| Q4 | 文法构造 | S → aSbb ∣ ε + 双向正确性证明 |\n\n参考资料（联网检索）：De Morgan 第二定律元素追踪证明（math-only-math.com / ccssmathanswers.com 教材式证明均采用“定义+反证”的两包含思路）。\n"</script>
+<script src="../web-assets/marked.umd.js"></script>
+<script src="../web-assets/viz-global.js"></script>
+<script src="../web-assets/mermaid.min.js"></script>
+<script src="../web-assets/katex.min.js"></script>
+<script>
+(async()=>{
+  const raw = JSON.parse(document.getElementById('source-md').textContent);
+  const status = document.getElementById('status');
+  const sourceStore = [];
+  let n = 0;
+
+  function protect(s){
+    const fence = String.fromCharCode(96).repeat(3);
+    return s.replace(new RegExp('(^|\n)(' + fence + '[\s\S]*?\n' + fence + '|~~~[\s\S]*?\n~~~)', 'g'), (m, pre, block)=>{
+      const k = '@@FENCE'+n+'@@';
+      sourceStore.push(marked.parse(block, {gfm:true, breaks:false}));
+      n++;
+      return pre + k;
+    });
+  }
+
+  function protectSvg(s){
+    return s.replace(/<svg[\s\S]*?<\/svg>/g, (m)=>{
+      const k = '@@SVG'+n+'@@';
+      sourceStore.push('<section class="diagram-card inline-svg-card"><div class="diagram-svg">' + m + '</div></section>');
+      n++;
+      return '\n\n' + k + '\n\n';
+    });
+  }
+
+  function protectInlineCode(s){
+    return s.replace(/`[^`\n]+`/g, (m)=>{
+      const k = '@@CODE'+n+'@@';
+      sourceStore.push(m);
+      n++;
+      return k;
+    });
+  }
+
+  function mathPass(s){
+    s = protect(s);
+    s = protectSvg(s);
+    s = protectInlineCode(s);
+    s = s.replace(/\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$/g, (m, a, b)=>{
+      const k = '@@MATH'+n+'@@';
+      sourceStore.push({math: a || b, display: !!a});
+      n++;
+      return k;
+    });
+    s = s.replace(/@@CODE(\d+)@@/g, (_, i)=>sourceStore[+i]);
+    return s;
+  }
+
+  const prepared = mathPass(raw);
+  let html = marked.parse(prepared, {gfm: true, breaks: false});
+  html = html.replace(/@@MATH(\d+)@@/g, (_, i)=>{
+    const x = sourceStore[+i];
+    try{
+      return katex.renderToString(x.math, {displayMode: x.display, throwOnError: false, trust: false});
+    }catch(e){
+      return '<span class="error">公式错误：'+String(e.message)+'</span>';
+    }
+  });
+  html = html.replace(/(?:<p>)?@@FENCE(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+  html = html.replace(/(?:<p>)?@@SVG(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+
+  const content = document.getElementById('content');
+  content.innerHTML = html;
+
+  // Build TOC and scroll progress IMMEDIATELY before async diagram rendering
+  const headings = [...content.querySelectorAll('h2,h3')];
+  const slug = s => s.trim().toLowerCase().replace(/<[^>]+>/g,'').replace(/\s+/g,'-').replace(/[^\w\u4e00-\u9fff-]/g,'');
+  const seen = {};
+  headings.forEach(h=>{
+    const base = slug(h.textContent) || 'sec';
+    const id = seen[base] != null ? base + '-' + (++seen[base]) : (seen[base] = 0, base);
+    h.id = id;
+  });
+
+  const tocEl = document.getElementById('toc-list');
+  tocEl.innerHTML = headings.map(h=>'<a href="#'+h.id+'" class="'+(h.tagName==='H3'?'sub':'')+'">'+h.textContent+'</a>').join('');
+  const tocLinks = [...tocEl.querySelectorAll('a')];
+  tocLinks.forEach(a=>a.addEventListener('click', e=>{
+    e.preventDefault();
+    const target = document.getElementById(a.getAttribute('href').slice(1));
+    if(target) target.scrollIntoView({behavior:'smooth'});
+  }));
+
+  if('IntersectionObserver' in window && headings.length){
+    const map = new Map(tocLinks.map(a=>[a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver(entries=>{
+      for(const en of entries){
+        if(en.isIntersecting){
+          tocLinks.forEach(x=>x.classList.remove('active'));
+          const a = map.get(en.target.id);
+          if(a) a.classList.add('active');
+        }
+      }
+    }, {rootMargin: '-60px 0px -75% 0px'});
+    headings.forEach(h=>io.observe(h));
+  }
+
+  const prog = document.getElementById('progress');
+  const updateProg = ()=>{
+    const d = document.documentElement;
+    const max = d.scrollHeight - innerHeight;
+    prog.style.width = (max > 0 ? Math.min(100, Math.max(0, scrollY / max * 100)) : 0) + '%';
+  };
+  addEventListener('scroll', updateProg, {passive: true});
+  updateProg();
+
+  let diagrams = 0, mermaids = 0;
+  const inlineSvgs = content.querySelectorAll('.inline-svg-card svg').length;
+  let vizInstance = null;
+  const pres = [...content.querySelectorAll('pre')];
+  for(const pre of pres){
+    const code = pre.querySelector('code');
+    if(!code) continue;
+    const cls = code.className || '';
+    const txt = code.textContent.trim();
+    const isDot = /\blanguage-dot\b|\blanguage-graphviz\b/.test(cls) || (!/\blanguage-mermaid\b/.test(cls) && /^digraph\s|^strict\s+digraph\s|^graph\s+\w+\s*\{/.test(txt));
+    const isMermaid = /\blanguage-mermaid\b/.test(cls) || (!isDot && /^(flowchart|graph|sequenceDiagram|stateDiagram|stateDiagram-v2|erDiagram)\b/.test(txt));
+
+    if(isDot){
+      diagrams++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      card.innerHTML = '<div class="diagram-tools"><button type="button" class="zoom-in">放大</button><button type="button" class="zoom-out">缩小</button><button type="button" class="zoom-reset">重置</button><button type="button" class="source-toggle">查看 DOT 源</button></div><div class="diagram-svg"></div><div class="source"><pre></pre></div>';
+      pre.replaceWith(card);
+      card.querySelector('.source pre').textContent = txt;
+      try{
+        if(!vizInstance) vizInstance = await Viz.instance();
+        const svg = vizInstance.renderSVGElement(txt);
+        card.querySelector('.diagram-svg').append(svg);
+        let scale = 1;
+        const set = ()=>{ svg.style.transform = 'scale('+scale+')'; };
+        card.querySelector('.zoom-in').onclick = ()=>{ scale = Math.min(2, +(scale + .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-out').onclick = ()=>{ scale = Math.max(.5, +(scale - .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-reset').onclick = ()=>{ scale = 1; set(); };
+        card.querySelector('.source-toggle').onclick = ()=>card.querySelector('.source').classList.toggle('open');
+      }catch(e){
+        card.querySelector('.diagram-svg').innerHTML = '<div class="error">DOT 渲染失败：'+String(e.message)+'</div>';
+      }
+    } else if(isMermaid){
+      mermaids++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      const host = document.createElement('div');
+      host.className = 'mermaid diagram-svg';
+      host.textContent = txt;
+      card.append(host);
+      pre.replaceWith(card);
+    }
+  }
+
+  mermaid.initialize({startOnLoad: false, securityLevel: 'loose', theme: 'neutral'});
+  let mIdx = 0;
+  for(const host of content.querySelectorAll('.mermaid')){
+    try{
+      const id = 'mermaid-' + (++mIdx);
+      const r = await mermaid.render(id, host.textContent);
+      host.innerHTML = r.svg;
+    }catch(e){
+      host.innerHTML = '<div class="error">Mermaid 渲染失败：'+String(e.message)+'</div>';
+    }
+  }
+
+  const parts = ['Marked ✓'];
+  if(diagrams) parts.push(diagrams + ' DOT');
+  if(mermaids) parts.push(mermaids + ' Mermaid');
+  if(inlineSvgs) parts.push(inlineSvgs + ' SVG');
+  parts.push('本地离线');
+  status.textContent = parts.join(' · ');
+  updateProg();
+})();
+</script>
+</body>
+</html>

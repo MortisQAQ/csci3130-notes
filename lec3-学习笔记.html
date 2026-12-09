@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSCI3130 Lecture 3 完整学习笔记（正则表达式与正则文法）</title>
+<link rel="stylesheet" href="web-assets/katex.min.css">
+<style>
+:root{--ink:#26332e;--muted:#6e7971;--paper:#fbf8ef;--paper2:#f3eee1;--teal:#1c776b;--line:#d9d0be;--accent:#b47b35}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#e7e0d1;font-family:Cambria,'Noto Serif SC','Songti SC','Microsoft YaHei',serif;line-height:1.78}
+.top{position:sticky;top:0;z-index:20;height:54px;background:rgba(251,248,239,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 24px;backdrop-filter:blur(10px)}
+.brand{font-family:Georgia,serif;font-weight:700;letter-spacing:.04em;color:var(--teal);white-space:nowrap;flex-shrink:0;text-decoration:none}
+.nav-links{display:flex;gap:4px;font:12px/1.4 system-ui,sans-serif;overflow-x:auto;scrollbar-width:none;white-space:nowrap;flex:1;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav-links a{color:var(--muted);text-decoration:none;padding:3px 7px;border-radius:4px;flex-shrink:0}
+.nav-links a:hover,.nav-links a.curr{background:#e7f0e8;color:var(--teal);font-weight:600}
+.status{font:12px/1.4 system-ui,sans-serif;color:var(--muted);margin-left:auto;white-space:nowrap;flex-shrink:0}
+.progress{position:absolute;bottom:-2px;left:0;height:2px;background:var(--accent);width:0}
+.layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:270px minmax(0,880px);gap:40px;padding:40px 28px 90px}
+.toc{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 105px);overflow:auto;font:13px/1.55 system-ui,sans-serif;padding-right:6px}
+.toc h2{font-family:Cambria,serif;font-size:18px;color:var(--teal);margin:0 0 14px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:3px 6px;border-left:2px solid transparent;border-radius:0 4px 4px 0}
+.toc a.sub{padding-left:16px;font-size:12px}
+.toc a:hover,.toc a.active{color:var(--teal);font-weight:700;border-left-color:var(--teal);background:rgba(28,119,107,.06)}
+.page{background:var(--paper);padding:52px 68px;box-shadow:0 12px 40px rgba(52,42,26,.12);min-width:0}
+.page h1{font-size:clamp(26px,3.6vw,40px);line-height:1.22;color:#1b5e56;margin:0 0 22px;letter-spacing:-.02em}
+.page h2{border-top:1px solid var(--line);padding-top:26px;margin-top:40px;color:#24695f;font-size:25px;scroll-margin-top:70px}
+.page h3{color:#8c5a27;font-size:19.5px;margin-top:26px;scroll-margin-top:70px}
+.page h4{color:#6d5a3d;font-size:16px;margin-top:20px}
+.page a{color:#187064;overflow-wrap:anywhere}
+.page img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px;margin:10px 0}
+.page hr{border:0;border-top:1px solid var(--line);margin:30px 0}
+.page blockquote{margin:18px 0;padding:12px 20px;border-left:4px solid #9eb8a6;background:#f2f5ed;color:#415247}
+.page table{border-collapse:collapse;width:100%;margin:18px 0;font-size:.94em;display:block;overflow-x:auto}
+.page th{background:#e7f0e8;color:#205e54;white-space:nowrap}
+.page th,.page td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+.page tbody tr:nth-child(even){background:rgba(243,238,225,.45)}
+.page code{background:#eee9dc;border-radius:3px;padding:1px 5px;font-size:.89em;font-family:Consolas,'Cascadia Mono',monospace;overflow-wrap:anywhere}
+.page pre{background:#243530;color:#eef4e8;overflow:auto;padding:16px 18px;border-radius:5px;line-height:1.5;font:13px/1.55 Consolas,'Cascadia Mono',monospace}
+.page pre code{background:none;padding:0;overflow-wrap:normal;word-break:normal}
+.page details{margin:12px 0;padding:10px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.page details summary{cursor:pointer;color:#1b5e56;font-weight:700;padding:2px 0}
+.page details[open] summary{margin-bottom:8px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.callout{margin:18px 0;padding:13px 18px;border-radius:8px;border-left:4px solid var(--teal);background:#eff7f5;color:#23352f}
+.callout.tip{border-left-color:#1c776b;background:#eff7f5}
+.callout.note{border-left-color:#2b6cb0;background:#eef5fc}
+.callout.warn,.callout.warning{border-left-color:#c97a16;background:#fdf6e7}
+.callout-title{font-weight:700;margin-bottom:5px;font-family:system-ui,-apple-system,'Microsoft YaHei',sans-serif;font-size:14.5px;color:#1b5e56}
+.callout.note .callout-title{color:#1e4e8c}
+.callout.warn .callout-title,.callout.warning .callout-title{color:#9a5808}
+.diagram-card{margin:22px 0;padding:14px 16px;background:#f5f1e7;border:1px solid var(--line);border-radius:6px}
+.diagram-tools{display:flex;gap:8px;justify-content:flex-end;font:12px system-ui,sans-serif;margin-bottom:4px}
+.diagram-tools button,.source-toggle{border:1px solid #b9aa91;background:#fffaf0;color:#426058;border-radius:3px;padding:4px 9px;cursor:pointer}
+.diagram-tools button:hover,.source-toggle:hover{background:#e7f0e8}
+.diagram-svg{overflow:auto;text-align:center;padding:10px}
+.diagram-svg svg{max-width:100%;height:auto;transform-origin:top center;transition:transform .12s ease}
+.inline-svg-card svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.source{display:none;margin-top:8px}
+.source pre{margin:0;background:#303a36}
+.source.open{display:block}
+.error{color:#a43d2d;background:#f9e8df;padding:10px;border-left:3px solid #a43d2d;font:13px system-ui,sans-serif}
+.runinfo{font:12px/1.6 system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);margin-top:36px;padding-top:15px}
+@media(max-width:960px){.layout{display:block;padding:18px 10px}.toc{position:relative;top:auto;max-height:220px;margin-bottom:18px;background:var(--paper);padding:16px}.page{padding:28px 20px}.top{padding:0 14px;gap:10px}.brand{font-size:13px}.status{display:none}}
+@media print{body{background:white}.top,.toc,.diagram-tools,.source-toggle,.runinfo{display:none}.layout{display:block;padding:0}.page{box-shadow:none;padding:0}.diagram-card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="课程笔记索引.html">CSCI3130 · LECTURE 3</a>
+  <nav class="nav-links" aria-label="课程笔记切换">
+    <a href="课程笔记索引.html">总目录</a>
+    <a href="lec1-学习笔记.html">Lec 1</a>
+    <a href="lec2-学习笔记.html">Lec 2</a>
+    <a href="lec3-学习笔记.html" class="curr">Lec 3</a>
+    <a href="lec4-自学教材.html">Lec 4</a>
+    <a href="lec5-自学教材.html">Lec 5</a>
+    <a href="lec6-自学教材.html">Lec 6</a>
+    <a href="lec7-自学教材.html">Lec 7</a>
+    <a href="lec8-自学教材.html">Lec 8</a>
+    <a href="lec9-自学教材.html">Lec 9</a>
+    <a href="lec10-自学教材.html">Lec 10</a>
+    <a href="期中CheatSheet.html">期中CS</a>
+    <a href="Quiz5-CheatSheet.html">Quiz5 CS</a>
+    <a href="真题/真题精选-Quiz2.html">Quiz2真题</a>
+    <a href="Homework2/题型总结.html">HW2总结</a>
+    <a href="Homework4/HW4-Quiz4-Cheat-Sheet.html">HW4 CS</a>
+    <a href="tutorials/Tutorial 8 - 复习要点.html">Tut 8</a>
+    <a href="PastExam/期末资料与真题清单.html">真题清单</a>
+  </nav>
+  <span class="status" id="status">正在解析正文…</span>
+  <span class="progress" id="progress"></span>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="章节目录"><h2>目录</h2><div id="toc-list">生成中…</div></nav>
+  <main class="page">
+    <article id="content"></article>
+    <div class="runinfo">离线 HTML 笔记：源文件 <code>lec3-学习笔记.mdx</code>，正文由本地 Marked 解析，流程图/状态图由本地 Mermaid / Viz.js 渲染，公式由本地 KaTeX 渲染（依赖 <code>web-assets/</code>）。双击 HTML 即可离线阅读与打印。</div>
+  </main>
+</div>
+<script id="source-md" type="application/json">"# CSCI3130 形式语言与自动机理论 · Lecture 3 完整学习笔记\n\n> **课程**：Formal Languages and Automata Theory\n> **授课**：何宗易 Tsung-Yi Ho（tyho@cse.cuhk.edu.hk），CUHK CSE\n> **讲义来源**：`lecture/lec3.pdf`（共 104 页，对应教材 Peter Linz 第 3 章 Regular Languages and Regular Grammars）\n> **考试关联**：🎯 **Quiz 2（2026-10-06）范围 = Lecture 2 + 本讲**。本讲三大块：正则表达式 RE、RE↔自动机（Kleene 定理）、正则文法 RG。\n>\n> **阅读约定**：`Pxx` 指 `lec3.pdf` 的页码；`λ` 是空串，`Σ*` 是 Σ 上所有有限串的集合；RE 里的 `+` 是并、`·` 是连接（可省略）、`*` 是星闭包；`L(r)` 表示 RE `r` 描述的语言。\n\n***\n\n## 目录\n\n1. [描述语言的三种方式](#一描述语言的三种方式p3)\n2. [正则表达式 RE](#二正则表达式-re)\n3. [RE ↔ 正则语言：Kleene 定理](#三re--正则语言kleene-定理)\n4. [正则文法 RG](#四正则文法-rg)\n5. 四种等价描述总结（P99）\n6. [易错点清单](#六易错点清单)\n7. [自测题](#七自测题)\n8. [外部学习资源](#八外部学习资源)\n\n***\n\n## 一、描述语言的三种方式（P3）\n\n怎么\"给\"出一个语言？\n\n| 方式           | 例子                          | 适用             |\n| ------------ | --------------------------- | -------------- |\n| 穷举列举         | `L = {a, aa, aba, aca}`     | 只适合有限语言        |\n| 谓词描述         | `L = {x : n_a(x) = n_b(x)}` | 通用但不\"可操作\"      |\n| **基本语言运算组合** | `L = {aa, ab}* ∪ {b}{bb}*`  | **正则语言的标准描述法** |\n\n本讲的主角就是第三种：用 **正则表达式**（RE）这种\"代数式\"来描述正则语言。\n\n***\n\n## 二、正则表达式 RE\n\n### 2.1 记号与直觉（P4–5）\n\n正则表达式由三样东西组成：\n\n| 成分 | 写法 | 作用 |\n| --- | --- | --- |\n| 字母表上的符号串 | `a`、`b`、`011`…… | 描述具体的串 |\n| 括号 | `( )` | 改变运算顺序 |\n| 三个运算符 | `+`（并）、`·`（连接）、`*`（星闭包） | 把简单表达式组合成复杂表达式 |\n\n> ⚠️ **概念陷阱（P4）**：RE **不是语言**，它是语言的**描述**。\n> 说 \"`L = (a+b+c)*`\" 不严格；应当说 \"**L 由 (a+b+c)\\* 描述**\" 或 \"L 是 (a+b+c)\\* 表示的语言\"。\n> （考试写定义时注意这个区别。）\n\n所有**有限语言**都能用 RE 描述（P5）。例：\n\n(a + bc)\\*  描述  \\{λ, a, bc, aa, abc, bca, …\\} = (\\{a\\} ∪ \\{bc\\})\\*\n\n### 2.2 Definition 3.1：RE 的语法（P7）\n\n> **设 Σ 是给定字母表。则：**\n>\n> 1. `∅`、`λ` 以及每个 `a ∈ Σ` 都是正则表达式，称为**原始正则表达式（primitive regular expressions）**。\n> 2. 若 `r₁`、`r₂` 是正则表达式，则 `r₁ + r₂`、`r₁·r₂`、`r₁*`、`(r₁)` 也是正则表达式。\n> 3. 一个串是正则表达式**当且仅当**它能由原始正则表达式出发，经过有限次应用规则 2 得到。\n\n> 💡 规则 1 给\"原子\"（∅、λ、单个字符），规则 2 给\"组合方式\"，规则 3 说明\"除此之外一个都不算\"——这是标准的**归纳定义（inductive definition）**三段式，和 Lec 2 里 δ\\* 的递归定义同一套路。\n\n**Example 3.1（P8）**：判断下列串是否为合法 RE：\n\n| 串                    | 是否 RE | 原因                                            |\n| -------------------- | ----- | --------------------------------------------- |\n| `(a + b·c)*·(c + ∅)` | ✔ 是   | 由 `∅`、`a`、`b`、`c` 经 `+`、`·`、`*`、`( )` 有限次组合而成 |\n| `(a + b +)`          | ✘ 不是  | `+` 是二元运算，`b +` 缺少右操作数                        |\n| `aⁿ`                 | ✘ 不是  | RE 语法里没有上标幂 `ⁿ`（那是元语言记号，不是 RE 运算符）            |\n| `a⁺`                 | ✘ 不是  | RE 没有 `+` 上标；应写成 `aa*`                        |\n\n> ⚠️ 别混淆：RE 里的 `+` 表示**并（union）**，`a + b` 是\"a 或 b\"，**不是**\"一个或多个 a\"。表示\"一个或多个\"只能用 `aa*`。\n\n### 2.3 L(r)：RE 的语义（7 条规则）（P9–10）\n\n每个 RE r 表示一个语言 **L(r)**：\n\n**原始 RE（规则 1–3）**：\n\n| RE  | 语言               |\n| --- | ---------------- |\n| `∅` | `L(∅) = ∅`（空语言！） |\n| `λ` | `L(λ) = {λ}`     |\n| `a` | `L(a) = {a}`     |\n\n**组合规则（规则 4–7）**：\n\n| RE        | 语言                            |\n| --------- | ----------------------------- |\n| `r₁ + r₂` | `L(r₁+r₂) = L(r₁) ∪ L(r₂)`    |\n| `r₁ r₂`   | `L(r₁r₂) = L(r₁) L(r₂)`（语言连接） |\n| `r₁*`     | `L(r₁*) = (L(r₁))*`（星闭包）      |\n| `(r₁)`    | `L((r₁)) = L(r₁)`（括号只管分组）     |\n\n> 回顾 Lec 1：`L₁L₂ = {xy : x∈L₁, y∈L₂}`，`L* = L⁰∪L¹∪L²∪…`。RE 语义就是把语言的\"加、乘、闭包\"搬到了表达式层面。\n\n> ⚠️ **记号对照（`+`** **↔** **`|`）**：本课的并运算符 `+` 与编程语言正则的 `|` **等价**（`a + b` ⟺ `a|b`，都是\"a 或 b\"）。但编程正则里的 `+` 是\"一个或多个\"（Kleene 加），与本课的 `+` 无关——本课的\"一个或多个 a\"要写 `aa*`，没有 `a⁺` 这种写法。另外 `+` 作用于 RE，语言层面的并仍写作 `∪`（见上表 `L(r₁+r₂) = L(r₁) ∪ L(r₂)`）。\n\n**Example 3.2（P12）**：`r = (a + b)·a*`\n\nL(r) = (\\{a\\}∪\\{b\\}) · \\{a\\}\\* = \\{a, b, aa, ba, aaa, baa, …\\}\n\n### 2.4 运算优先级（P13）\n\n【\\*  >  ·  >  +】\n\n**星闭包 > 连接 > 并**。例：`r = a∙b + c` 解析为 `r₁ = a∙b, r₂ = c`：\n\nL(r) = L(a\\{·\\}b) ∪ L(c) = \\{ab, c\\} ≠ \\{ab, ac\\}\n\n> 若误把 `b + c` 先结合成 `a∙(b+c)`，就会多出 `ac`——所以 `+` 是最后才算的，要改结合顺序必须加括号。\n\n### 2.5 经典例题 3.2–3.6\n\n#### Example 3.3（P14）：`r = (a + b)*(a + bb)`\n\nL(r) = \\{a, b\\}\\* · \\{a, bb\\} = 所有以  a  或  bb  结尾的串\n\n> 套路：`Σ*` 当\"任意前缀\"，尾部放模式 → **以 … 结尾**。\n> 同理 `x(a+b)*` = 以 x 开头；中间夹模式 = 含该模式。\n\n#### Example 3.4（P15）：`r = (aa)*(bb)*b`\n\nL(r) = \\{a²ⁿb²ᵐ⁺¹ : n, m ≥ 0\\} = 偶数个 a 接奇数个 b\n\n> 套路：**偶数个 x = (xx)\\*；奇数个 x = (xx)\\*x**。\n\n#### Example 3.5（P16）：Σ = \\{0,1\\}\n\nr = (0+1)\\*00(0+1)\\*      L(r) = \\{w : w  含至少一对连续  00\\}\n\n> 套路：**含子串 s = Σ\\* s Σ\\***。\n\n#### Example 3.6（P17）：L = 所有**不含**连续 0 的串\n\nr₁ = 1\\*(011\\*)\\*(λ + 0)\n\n结构解读：一串 1 开头，后面重复若干组\"**0 后面强制跟 1**\"（011\\*），结尾可选一个孤 0——这样任何 0 的右边要么是 1、要么是串尾，永不出 `00`。\n\n**重要结论（P17）**：**同一个语言有无数个 RE 能描述它**（不同写法生成同一语言）。\n\n### 2.6 等价的正则表达式（P18–19）\n\n> **Definition**：RE r₁ 与 r₂ **等价** ⟺ `L(r₁) = L(r₂)`。\n\nP18–19 的例子：L = 不含连续 0 的串，\n\nr₁ = (1 + 01)\\* (0 + λ),      r₂ = (1\\*011\\*)\\* (0 + λ) + 1\\* (0 + λ)\n\n满足 `L(r₁) = L(r₂) = L`，故 r₁ ≡ r₂。（2.5 节写的 `1*(011*)*(λ+0)` 与这里的 r₁ 只是写法不同、语言相同——正好又是\"同一语言有无数个 RE\"的例子。）\n\n### 2.7 RE 构造套路总结（P20–24）\n\n| 语言                            | RE                                 | 套路                                 |\n| ----------------------------- | ---------------------------------- | ---------------------------------- |\n| 有限语言 `{a, aa, aba, aca}`      | `a + aa + aba + aca`               | **穷举用 + 连起来**                      |\n| 偶数长度 `{x ∈ {0,1}* : \\|x\\| 偶}` | `(00+01+10+11)*` 即 `((0+1)(0+1))*` | **成对处理**                           |\n| 不以 01 结尾                      | `λ + 0 + 1 + (0+1)*(00+10+11)`     | 补上\"太短\"的情况 λ,0,1 + 反向枚举合法结尾         |\n| 含奇数个 0                        | `1*01*(01*01*)*`                   | **每个 0 配一段**：第一段找第 1 个 0，之后 0 成对出现 |\n| 恰含一个 a（Σ=\\{a,b,c\\}）             | `(b+c)*a(b+c)*`                    | Short Quiz（P24）答案                  |\n\n> 💡 **通用心法**：把 w 拆成 `y₁ 模式 y₂ 模式 … yₖ`，用 `Σ*` 填空隙，用 `(xx)*`、`(xx)*x` 控制奇偶，用 `+` 列举分支。\n\n***\n\n## 三、RE ↔ 正则语言：Kleene 定理\n\n### 3.1 定理陈述（P27–29）\n\n> **Kleene Theorem**：正则表达式与有限自动机**等价**（能描述/接受的语言相同）：\n\nRE 描述的语言 = 正则语言 = FA 接受的语言\n\n拆成两个方向：\n\n- **Part 1（RE → NFA）**：对任意 RE `r`，都能造出一台接受 `L(r)` 的 NFA。\n- **Part 2（NFA → RE）**：对任意 NFA（也就是任意正则语言），都能写出描述它的 RE。\n\n两个方向合起来就是 Kleene 定理：**RE 描述的语言 = FA 接受的语言 = 正则语言**。\n\n### 3.2 Part 1：RE → NFA（P30–42）\n\n**对 r 的大小做归纳**。\n\n#### 归纳基础（P31）：三种原始 RE 各有一台双状态 NFA\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q1((q1))\n    q2(((q2)))\n    st --\u003e q1\n    classDef hidden fill:none,stroke:none\n```\n\n> 注：L 为空语言（q1 无出边，终态 q2 不可达）。\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q1((q1))\n    q2(((q2)))\n    st --\u003e q1\n    q1 --\u003e|λ| q2\n    classDef hidden fill:none,stroke:none\n```\n\n> 注：L 仅含空串 \\{λ\\}。\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q1((q1))\n    q2(((q2)))\n    st --\u003e q1\n    q1 --\u003e|a| q2\n    classDef hidden fill:none,stroke:none\n```\n\n> 注：L 仅含字符串 a。\n\n#### 归纳假设（P32）\n\n设 `L(r₁)`、`L(r₂)` 都是正则语言（即各有 NFA 接受它们）。\n\n#### 归纳步（P33–40）：三种组合保持正则性\n\n由 RE 语法，新 RE 只有 4 种来源；由语义定义：\n\nL(r₁ + r₂) = L(r₁) ∪ L(r₂),    L(r₁r₂) = L(r₁)L(r₂),    L(r₁\\*) = (L(r₁))\\*,    L((r₁)) = L(r₁)\n\n所以要证：**正则语言在 ∪、连接、\\* 下封闭**。证法 = **NFA 组装术**。\n\n前提（P35）：由 Exercise 2.3.7（Lec 2 §4.4），不妨设 M₁、M₂ 都**只有 1 个 final 状态**。设 M₁ 接受 L(r₁)、M₂ 接受 L(r₂)，下图方框代表整台机器：\n\n**并 Union：L(r₁) ∪ L(r₂)**（P36）\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    s((s))\n    M1[\"M1\"]\n    M2[\"M2\"]\n    st --\u003e s\n    s --\u003e|λ| M1\n    s --\u003e|λ| M2\n    classDef hidden fill:none,stroke:none\n```\n\n> 注：新初始 s，λ 分发到两台机器。\n\n（两个旧初始不再直接作初始；两台机器原样保留，各自唯一的 final 仍是 final。）\n\n**连接 Concatenation：L(r₁)L(r₂)**（P37）\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    M1[\"M1\"]\n    M2[\"M2\"]\n    st --\u003e M1\n    M1 --\u003e|λ| M2\n    classDef hidden fill:none,stroke:none\n```\n\n> 注：M1 的 final 接 λ 边指向 M2 的初始，且不再是 final。\n\n**星 Star：(L(r₁))\\***（P38）\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    s(((s)))\n    M1[\"M1\"]\n    st --\u003e s\n    s --\u003e|λ| M1\n    M1 --\u003e|λ| s\n    classDef hidden fill:none,stroke:none\n```\n\n> 注：新初始 = 新 final s；M1 的 final 沿 λ 绕回 s 重来。\n\n> λ 出口让\"零次\"也能接受（λ ∈ L(r\\*)）。\n\n**收尾（P39–40）**：由归纳假设 L(r₁)、L(r₂) 正则，正则语言对 ∪、连接、\\* 封闭 ⟹ `L(r₁+r₂)`、`L(r₁r₂)`、`L(r₁*)` 正则；`L((r₁))` 平凡。\n\n> **考试要会画**：上面三张组装图（并/连/星）是 Kleene 定理 Part 1 的全部精髓，也是简答题高频点。\n\n**Example 3.7（P42）**：`r = (a + bb)*(ba* + λ)`。\n\n组装顺序：\n\n1. `a + bb`：用并运算把\"单边 `a`\"和\"`b` 接 `b`\"两条分支并起来；\n2. 外面套 `*`：加新初态 `s`（兼新终态），`s` 用 λ 边进 M₁，M₁ 的终态用 λ 边绕回 `s`，实现\"零次或多次\"；\n3. `ba* + λ`：`b` 接 `a` 的自环，再用 λ 边提供\"零次\"分支；\n4. 两段连接：把第 2 步的出口（M₁ 终态）用 λ 边接 M₂ 的初态，M₂ 的终态接总终态。\n\n成品 NFA 见 `notes-img/lec3_page_41.png`。\n\n### 3.3 Part 2：NFA → RE（GTG 状态消去法）（P43–54）\n\n**思路（P43）**：正则语言都有 NFA（= 转移图）。要找 RE，只需找出生成\"**从 q₀ 到各 final 的所有通路标签**\"的表达式。\n\n#### 广义转移图 GTG（Generalized Transition Graph，P44–47）\n\n**GTG = 边标签允许是任意 RE 的转移图**。任何 NFA 都是 GTG（标签换成符号自身）。\n\n**Example 3.8（P45–47）**：消去中间状态 q₁。原图见 `notes-img/lec3_page_44.png` 与 `notes-img/lec3_page_45.png`。\n\n（下面是我按原图重画的结构：）\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0((q0))\n    q1((q1))\n    q2(((q2)))\n    st --\u003e q0\n    q0 --\u003e|b| q1\n    q1 --\u003e|a| q0\n    q1 --\u003e|b| q1\n    q1 --\u003e|\"a, b\"| q2\n    q2 --\u003e|b| q2\n    classDef hidden fill:none,stroke:none\n```\n\n（q₀↔q₁ 是两条反向边 a、b；自环 b 在 q₁ 上；q₁→q₂ 有 a、b 两条平行边。先把它并成 `a+b`：）\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0((q0))\n    q1((q1))\n    q2(((q2)))\n    st --\u003e q0\n    q0 --\u003e|b| q1\n    q1 --\u003e|a| q0\n    q1 --\u003e|b| q1\n    q1 --\u003e|\"a+b\"| q2\n    q2 --\u003e|b| q2\n    classDef hidden fill:none,stroke:none\n```\n\n删 q₁（k = 1）时，逐对套\"进 q₁ 的边 × q₁ 自环\\* × 出 q₁ 的边\"，并与原有直连边相加：\n\n删完只剩两个状态（q₀ 自环 `bb*a`、q₀→q₂ 标 `bb*(a+b)`、q₂ 自环 `b`）：\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    q0((q0))\n    q2(((q2)))\n    st --\u003e q0\n    q0 --\u003e|\"bb*a\"| q0\n    q0 --\u003e|\"bb*(a+b)\"| q2\n    q2 --\u003e|b| q2\n    classDef hidden fill:none,stroke:none\n```\n\n按两状态公式读出最终 RE（P47）：\n\nr = (bb\\*a)\\* bb\\*(a+b) b\\*\n\n**消去规则（核心口诀）**：删中间点 q\\_k，对每对 (q\\_i, q\\_j)：\n\nrᵢⱼ += rᵢₖ rₖₖ\\* rₖⱼ\n\n（自环用星号\"吃掉\"，直连边与绕行边相加。）\n\n**这个公式是怎么来的？**\n\n设要删的是中间点 `q_k`。删完后，新边 `q_i → q_j` 的标签应当代表**原来所有从 q\\_i 走到 q\\_j 的串**。这些串可以**不重不漏**地分成两类：\n\n```mermaid\nflowchart LR\n    A((\"q_i\")) --\u003e|\"r_ik\"| B((\"q_k\"))\n    B --\u003e|\"r_kk（q_k 自环），循环 0 次或多次 = r_kk*\"| B\n    B --\u003e|\"r_kj\"| C((\"q_j\"))\n```\n\n两类**相并**（用 `+` 连接）即得更新规则：\n\nrᵢⱼ ← rᵢⱼ + rᵢₖ rₖₖ^\\* rₖⱼ\n\n```mermaid\nflowchart LR\n    qi((\"q_i\")) --\u003e|\"① 不过 q_k：r_ij\u003cbr/>② 过 q_k：r_ik·r_kk*·r_kj\"| qj((\"q_j\"))\n```\n\n**删除前 vs 删除后**（q\\_k 被抹掉：图少一个点、多一条直连边）：\n\n```mermaid\nflowchart LR\n    subgraph before[\"删除前\"]\n        direction LR\n        qi1((\"q_i\")) --\u003e|r_ik| qk1((\"q_k\"))\n        qk1 --\u003e|r_kj| qj1((\"q_j\"))\n        qk1 --\u003e|r_kk| qk1\n    end\n    subgraph after[\"删除 q_k 后\"]\n        direction LR\n        qi2((\"q_i\")) --\u003e|\"r_ij ＋ r_ik·r_kk*·r_kj\"| qj2((\"q_j\"))\n    end\n```\n\n> **两个记忆要点**：`r_kk*` 的星号 = \"在 q\\_k 上可任意次打转，含 0 次\"；`+` = \"过 q\\_k / 不过 q\\_k 两条路都要\"。\n> 若 `q_i → q_k` 本来没有边，则 `r_ik = ∅`，而 `∅·x = x·∅ = ∅`，该项自动消失——这正是\"完全 GTG 要补 ∅ 边\"（P48）的用处。\n\n#### 完整 GTG（P48）\n\n消去前若 GTG 缺边，**补上标签为 ∅ 的边**使其完全化：\n\n> 完全 GTG 有 |V| 个顶点 ⟹ 恰 **|V|² 条边**（每对顶点各一条，含自环）。\n\n例如三状态 GTG 中 q₀→q₁ 有边、q₁→q₀ 没有边，就补一条 `q₁ →(∅) q₀`；每个状态缺的自环也补 ∅。这样消去任何一个状态时，公式 `r_ij + r_ik r_kk* r_kj` 对**所有** i、j 都有定义，不会漏项。\n\nr + ∅ = r,      r · ∅ = ∅,      ∅\\* = λ\n\n#### 两状态 / 三状态公式（P49–52）\n\n**两状态 GTG**（q\\_i 初始、q\\_f final，r₁ = q\\_i 自环、r₂ = q\\_i→q\\_f、r₃ = q\\_f→q\\_i、r₄ = q\\_f 自环）：\n\n【r = r₁\\* r₂ (r₄ + r₃ r₁\\* r₂)\\*】\n\n解读：`q_i 自环* 先打转 → 穿过去（r₂）→ 在 final 侧打转或折返再穿（括号里的循环）`。推导直觉：从 q\\_i 到 q\\_f 的通路可分成\"出发前 / 穿越 / 到达后\"三段——\n\n```mermaid\nflowchart LR\n    qi((\"q_i 初始\")) --\u003e|\"r_1（自环）\"| qi\n    qi --\u003e|\"r_2  穿到终态\"| qf((\"q_f 终态\"))\n    qf --\u003e|\"r_4（自环）\"| qf\n    qf --\u003e|\"r_3 r_1* r_2（折回 q_i 再穿回来）\"| qf\n```\n\n四项的含义：`r₁*` 是出发前在初态打转，`r₂` 是第一次穿到终态，括号里的 `r₄ + r₃r₁*r₂` 是\"在终态打转\"或\"折回初态再穿一次\"的任意次重复。\n\n**三状态消去**（Example 3.10，P50）：删 q₂ 时新增四条边：\n\n```\nq1→q1 : e + a f* b        q1→q3 : h + a f* c\nq3→q1 : i + d f* b        q3→q3 : g + d f* c\n```\n\n（a/h/i/g 是原有边标签，f 是 q₂ 的自环——正是消去规则的逐项应用。）\n\n**NFA → RE 完整流程（P51–52）**：\n\n1. 先把 NFA 化成**单 final**（Lec 2 §4.4），再转成完全 GTG，`r_ij` 记 q_i→q_j 的边标签。\n2. 若 GTG 只剩两个状态（q_i 为初态、q_j 为终态），直接套两状态公式。\n3. 若还有第三个状态 q_k，对 p, q ∈ \\{i, j\\} 新增边\n   `r_pq ← r_pq + r_pk r_kk* r_kq`，然后删掉 q_k 及其关联边。\n4. 若有四个以上状态，任选一个 q_k，对所有 i ≠ k、j ≠ k 套步骤 3；每步用\n   `r + ∅ = r`、`r·∅ = ∅`、`∅* = λ` 化简，最后删 q_k。\n5. 重复步骤 2–4，直到只剩两个状态，读出 RE。\n\n#### 3.5 Example 3.11 完整推演（P53–54）\n\n**目标**：`L = {w ∈ {a,b}* : n_a(w) 为偶数且 n_b(w) 为奇数}`。\n\n**第一步：先造 NFA**（4 状态 = a 奇偶 × b 奇偶）。\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    EE((EE))\n    OE((OE))\n    EO(((EO)))\n    OO((OO))\n    st --\u003e EE\n    EE --\u003e|a| OE\n    OE --\u003e|a| EE\n    EE --\u003e|b| EO\n    EO --\u003e|b| EE\n    OE --\u003e|b| OO\n    OO --\u003e|b| OE\n    EO --\u003e|a| OO\n    OO --\u003e|a| EO\n    classDef hidden fill:none,stroke:none\n```\n\n（EE = 偶a偶b 起点；EO = 偶a奇b 是唯一 final。每个字符翻转对应奇偶。）\n\n**第二步：消状态**。先删 OE（讲义演示步）。经过 OE 的绕行只有\n`EE -a→ OE -a→ EE`，所以\n\n```math\nr_{EE,EE} = \\emptyset + a\\,\\emptyset^*\\,a = aa,\n```\n\n同时新增 `EE→OO : ab`、`OO→EE : ba`、`OO→OO : bb`。\n\n**第三步：再删 OO**，把经过 OO 的绕行用 `(bb)*` 收掉：\n\n```math\n\\begin{aligned}\nEE\\to EE &: aa + ab(bb)^*ba, &\nEE\\to EO &: b + ab(bb)^*a,\\\\\nEO\\to EE &: b + a(bb)^*ba, &\nEO\\to EO &: a(bb)^*a.\n\\end{aligned}\n```\n\n**第四步：剩 EE（初始）、EO（final）两状态，套两状态公式**。此时\n\n```math\nr_1=aa+ab(bb)^*ba,\\quad\nr_2=b+ab(bb)^*a,\\quad\nr_3=b+a(bb)^*ba,\\quad\nr_4=a(bb)^*a,\n```\n\n故\n\n```math\nr = r_1^*\\,r_2\\,(r_4+r_3r_1^*r_2)^*\n= (aa+ab(bb)^*ba)^*\\,(b+ab(bb)^*a)\\,\n\\big(a(bb)^*a+(b+a(bb)^*ba)(aa+ab(bb)^*ba)^*(b+ab(bb)^*a)\\big)^*.\n```\n\n> 考试不要求把最后式子化到最简——**过程分**在：NFA 画对、消状态时每条新边写成 `r_ik · r_kk* · r_kj`、会用两状态公式收尾。\n\n***\n\n## 四、正则文法 RG\n\n### 4.1 文法回顾（P56–57，Lec 1 内容）\n\n> 文法 **G = (V, T, S, P)**：V 变量集、T 终结符集、S ∈ V 开始符号、P 产生式集。\n> 语言 `L(G) = {w ∈ T* : S ⇒* w}`；`S ⇒ w₁ ⇒ w₂ ⇒ … ⇒ w` 称为 w 的**推导**；中间形态称为**句型**。\n\n### 4.2 线性 / 右线性 / 左线性 / 正则文法（P58–65）\n\n**线性文法（linear）**：每条产生式右部**至多 1 个变量**。\n\n**右线性文法（right-linear）**：每条产生式形如\n\nA → xB   或   A → x      (x ∈ T\\*, B ∈ V)\n\n> 变量永远在**最右端**。例：`S → abS | a`。\n\n**左线性文法（left-linear）**：每条产生式形如\n\nA → Bx   或   A → x\n\n> 变量永远在**最左端**。例：`S → Aab, A → Aab | a`。\n\n**正则文法（regular grammar）**：**右线性 或 左线性** 的文法（二者取其一，不能混用）。\n\n| 文法                               | 语言                       | 备注               |\n| -------------------------------- | ------------------------ | ---------------- |\n| G₁: `S → abS \\| a`               | `L(G₁) = (ab)*a`         | 右线性 ✔            |\n| G₂: `S → Aab, A → Aab \\| a`      | `L(G₂) = aab(ab)*`       | 左线性 ✔（P65）       |\n| G₃: `S → A, A → aB \\| λ, B → Ab` | `L(G₃) = {aⁿbⁿ : n ≥ 0}` | 线性但**不是**正则（P64） |\n\n> ⚠️ **Observation（P64）**：正则文法生成的都是正则语言；**正则文法一定线性，但线性文法未必正则**。G₃ 的 `aB`（变量夹中间跑）能数 aⁿbⁿ——超出正则的权力。\n\n### 4.3 右线性文法 → NFA（P69–84）\n\n> **Theorem 3.3（Part 1）**：任何正则文法生成正则语言。\n\n**右线性情形的构造**：给 G 造 NFA M，`L(M) = L(G)`：\n\n- 每个变量 `V_i` 对应一个状态；另设一个**特殊终态 F**（不对应任何变量）；\n- 初态就是开始符号 S；\n- 对每条产生式 `V_i → a₁a₂…a_m V_j`，从 `V_i` 依次读 `a₁…a_m` 到达 `V_j`，中间补 `m-1` 个新状态；\n- 对每条产生式 `V_i → a₁a₂…a_m`，同样读 `a₁…a_m`，最后一步进入 F。\n\n这样一条推导 `S ⇒ … ⇒ w` 与一条从 S 到 F、标签为 w 的通路一一对应。\n\n**玩具例子（P70–78）**：`S → aA, A → aaB, B → bB | a`：\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    S((S))\n    A((A))\n    m((m))\n    B((B))\n    F(((F)))\n    st --\u003e S\n    S --\u003e|a| A\n    A --\u003e|a| m\n    m --\u003e|a| B\n    B --\u003e|b| B\n    B --\u003e|a| F\n    classDef hidden fill:none,stroke:none\n```\n\n（m 为 `A→aaB` 补出的中间状态；`B→a` 走进特殊 final F。）\n\n推导 `S ⇒ aA ⇒ aaB? …`（P77：`S ⇒ aA ⇒ aaaB ⇒ aaabB ⇒ aaaba`）与 NFA 读 `aaaba` 到 F 完全平行——**文法推导 = 自动机路径**，这正是 `L(M) = L(G)` 的直觉。\n\n**Example 3.15（P84）**：`V₀ → aV₁, V₁ → abV₀ | b` → FA：\n\n```mermaid\nflowchart LR\n    st[\" \"]:::hidden\n    V0((V0))\n    V1((V1))\n    x((x))\n    F(((F)))\n    st --\u003e V0\n    V0 --\u003e|a| V1\n    V1 --\u003e|a| x\n    x --\u003e|b| V0\n    V1 --\u003e|b| F\n    classDef hidden fill:none,stroke:none\n```\n\n`L(G) = (aab)*ab`：每绕一圈 `V₀→aV₁→abV₀` 花掉 `aab`，最后 `V₁→b` 补 `ab`……即 `((aab)*ab)`。\n\n### 4.4 左线性文法 → 右线性文法（P85–88）\n\n左线性不能直接照 4.3 造 NFA（方向反了）。**技巧：把每条产生式右部整个反转**：\n\n| 左线性 G            | 右线性 G\\_R         |\n| ---------------- | ---------------- |\n| `A → B a₁a₂…a_k` | `A → a_k…a₂a₁ B` |\n| `A → a₁a₂…a_k`   | `A → a_k…a₂a₁`   |\n\n则 `L(G_R) = L(G)^R`：把 G 的每条推导反过来读，正好是 G_R 的一条推导。因为正则语言对**反转**封闭（Lec 4），G_R 右线性 ⇒ `L(G_R)` 正则 ⇒ `L(G) = (L(G_R))^R` 也正则。∎\n\n### 4.5 NFA → 右线性文法（P89–99）\n\n> **Theorem 3.4（Part 2）**：任何正则语言都由某个正则文法生成。\n\n**构造（BFS 式逐边翻译）**：给定 NFA M，`L(M) = L`：\n\n- 每个状态 `q_i` 变成一个变量 `q_i`，初态对应的变量就是开始符号；\n- 每条转移 `δ(q_i, a) = q_j` 写成产生式 `q_i → a q_j`；\n- 每条 λ 转移 `q_i -λ→ q_j` 写成 `q_i → q_j`；\n- 每个终态 `q_f` 加一条 `q_f → λ`。\n\n得到的 G 是右线性文法，且推导与路径一一对应 ⟹ `L(G) = L(M)`。\n\n**例（P92–96）**：NFA 为\n\n```\nq0 -a-> q1\nq1 -a-> q1, q1 -b-> q2\nq2 -b-> q2, q2 -a-> q3\nq3 -a-> q1, q3 -b-> q3,  q3 是唯一终态\n```\n\n翻译出的右线性文法：\n\n```\nq0 → a q1\nq1 → a q1 | b q2\nq2 → b q2 | a q3\nq3 → a q1 | b q3 | λ\n```\n\n（q₃ 是 final 所以有 `q₃ → λ`；读一读：`q₁` 段吸 a⁺、`q₂` 段吸 b⁺、`q₃` 收尾或折返——语言为 `(a⁺b⁺)⁺`。）\n\n**完整 worked example（P103）**：10 状态 NFA（原图见讲义 P103）用 Theorem 3.4 翻译出的产生式集：\n\n```\nq0 → a q1 | b q2      q1 → a q0 | b q3      q2 → a q3 | b q4\nq3 → a q2 | b q5      q4 → a q5 | b q6      q5 → a q4 | b q7\nq6 → a q7 | b q8      q7 → a q6 | b q9\nq8 → a q9 | b q8 | λ  ← q8 是唯一 final\nq9 → a q8 | b q9\n```\n\n> 这类\"给 FA 写文法 / 给文法画 FA\"是 Quiz 的高频送分题：**边 ↔ 产生式、final ↔ λ 产生式**，逐条机械翻译即可。\n\n***\n\n## 五、四种等价描述总结（P99）\n\n至此，正则语言有了**四种完全等价的描述方式**：\n\n```mermaid\nflowchart LR\n    DFA[DFA] \u003c--\u003e|子集构造 / 反向| NFA[NFA]\n    NFA \u003c--\u003e|GTG 消去 / 组装| RE[正则表达式 RE]\n    NFA \u003c--\u003e|逐边翻译 / 变量即状态| RG[正则文法 RG]\n    RE \u003c--\u003e RG\n```\n\n| 描述        | 长项                       |\n| --------- | ------------------------ |\n| DFA / NFA | 可执行、可判定，机械运行             |\n| RE        | 代数式，简洁，程序员熟悉（grep/regex） |\n| RG        | 生成观点，衔接乔姆斯基谱系（Type-3）    |\n\n> 乔姆斯基谱系定位：正则文法 = **Type-3**，对应有限自动机；往上是 CFG/PDA（Type-2，本课下一站）。\n\n***\n\n## 六、易错点清单\n\n| #  | 易错点                 | 正确理解                                                           |\n| -- | ------------------- | -------------------------------------------------------------- |\n| 1  | `∅` vs `λ` vs `{λ}` | `L(∅)=∅`（空语言），`L(λ)={λ}`（含空串）；`∅* = {λ}`                       |\n| 2  | RE 不是语言             | RE 是**描述**；严格说\"L 由 r 描述\"，不写 `L = r`                            |\n| 3  | 优先级：`* > ∙ > +`     | `ab+c = {ab,c}`；要 `{ab,ac}` 得写 `a(b+c)`                        |\n| 4  | `a⁺` 不是合法 RE 写法     | 语法里没有 + 上标；写 `aa*`                                             |\n| 5  | 奇数个 x               | `(xx)*x`，不是 `x(xx)*` 以外随手写（两者都对，但别漏外层括号：`xx*x` 会被解析错）          |\n| 6  | \"不含子串 s\" 的 RE       | 不是简单\"划掉\"；要像 Ex 3.6 一样重构结构（0 后强制 1）                             |\n| 7  | 两状态公式方向             | `r = r₁* r₂ (r₄ + r₃ r₁* r₂)*`，r₂ 是**初始→final** 的边，别把 r₂/r₃ 写反 |\n| 8  | 消状态时自环              | 中间点若有自环 r\\_kk，必须先\"吃\"成 r\\_kk\\* 再串接：`r_ik r_kk* r_kj`            |\n| 9  | 完全 GTG              | 缺边补 **∅**（不是 λ！），边数 = \\|V\\|²                                   |\n| 10 | 右线性 vs 左线性          | 正则文法二者**选一**，不能混；判定看变量位置（最右/最左）                                |\n| 11 | 线性 ≠ 正则             | `S → aSb \\| λ` 线性但生成 aⁿbⁿ，**不是**正则文法                           |\n| 12 | RG→NFA 的 final      | 特殊 final 状态 F 不对应任何变量；`A → x` 的链**最后一跳进 F**                    |\n| 13 | NFA→RG 的 λ 产生式      | 每个 final 都要 `q_f → λ`，漏掉就把该分支语言截断了                             |\n| 14 | 左线性转右线性             | 反转的是**右部整体**（含终结符顺序），不是只挪变量                                    |\n\n***\n\n## 七、自测题\n\n1. `(b+c)*a(b+c)*a(b+c)*` 描述什么语言？\n2. 写出 Σ=\\{a,b\\} 上\"至多一个 b\"的 RE。\n3. 写出 Σ=\\{0,1\\} 上\"不含连续 1\"的 RE。\n4. 写出 Σ=\\{a,b,c\\} 上\"至少两个 a\"的 RE。\n5. `ab+c` 与 `a(b+c)` 分别描述什么语言？\n6. 两状态 GTG 的四条边为 `r₁=a, r₂=b, r₃=c, r₄=d`，写出从初态到终态的 RE。\n7. Example 3.11 删去 OE 后，EE 的自环是什么？\n8. `S → aSb | λ` 是正则文法吗？它生成什么语言？\n9. NFA 为 `q0 -a→ q1`、`q1 -b→ q2`、`q2 -a→ q1`，q2 是终态；写出对应的右线性文法。\n10. 右线性文法 `S → aaS | a` 生成什么语言？\n11. 左线性产生式 `A → Ba₁a₂…a_k` 转成右线性怎么写？\n12. `G₃: S → A, A → aB | λ, B → Ab` 为什么不是正则文法？\n\n\u003cdetails>\n\u003csummary>\u003cb>参考答案\u003c/b>（点击展开）\u003c/summary>\n\n1. 至少含两个 a 的串。\n2. `a*(b+λ)a*`。\n3. `(0+10)*(λ+1)`：每个 1 后面必须跟 0，除非它是串尾。\n4. `(b+c)*a(b+c)*a(b+c)*`。\n5. `ab+c` 按优先级解析为 `(ab)+c`，语言是 `{ab, c}`；`a(b+c)` 是 `{ab, ac}`。\n6. `a*b(d+ca*b)*`。\n7. `∅ + a∅*a = aa`。\n8. 不是正则文法。它是线性文法，但变量 `S` 夹在 `a`、`b` 中间，生成 `{aⁿbⁿ : n≥0}`，不是正则语言。\n9. `q0 → aq1`，`q1 → bq2`，`q2 → aq1 | λ`。\n10. `(aa)*a`，即长度为奇数的 a 串。\n11. `A → a_k…a₂a₁B`：把右部整体反转，变量仍放最右端。\n12. 产生式 `A → aB` 中变量 B 在终结符右边、但 `B → Ab` 中变量 A 又在终结符左边，变量位置不统一；它生成 `{aⁿbⁿ}`，不是正则语言。\n\n\u003c/details>\n\n***\n\n## 八、外部学习资源\n\n### 8.1 本讲专题精读\n\n| 资源                                                   | 链接                                                                                                                              | 说明                 |\n| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------ |\n| Cornell CS2800 — Kleene's Theorem                    | https://www.cs.cornell.edu/courses/cs2800/2017sp/lectures/lec27-kleene.html                                                   | RE↔FA 等价的整体证明地图    |\n| OpenDSA — Regular Grammars                           | https://opendsa.cs.vt.edu/OpenDSA/Books/PIFLAS22/html/RegGrammarShort.html                                                    | 右/左线性文法与 FA 互转，交互式 |\n| xFront — Convert Left-Linear to Right-Linear Grammar | https://www.xfront.com/formal-languages/left-linear-to-right-linear-grammar                                                   | 左线性转右线性逐步示例        |\n| Regular Grammar ↔ NFA Equivalence                    | https://swaminathanj.github.io/fsm/rgnfa.html                                                                                 | RG 与 NFA 等价的完整走查   |\n| CS StackExchange — RE ↔ Regular Grammar              | https://cs.stackexchange.com/questions/68575/steps-to-convert-regular-expressions-directly-to-regular-grammars-and-vice-versa | RE 直接转 RG 的步骤讨论    |\n| Stanford CS103 — Guide to the Subset Construction    | http://web.stanford.edu/class/archive/cs/cs103/cs103.1202/notes/Guide%20to%20the%20Subset%20Construction.pdf                  | 衔接 Lec 2 的自动机侧基础   |\n\n### 8.2 百科速查\n\n\u003cdetails>\n\u003csummary>\u003cb>展开全部百科链接\u003c/b>\u003c/summary>\n\n- [Regular expression — Wikipedia](https://en.wikipedia.org/wiki/Regular_expression)\n- [Regular language — Wikipedia](https://en.wikipedia.org/wiki/Regular_language)\n- [Regular grammar — Wikipedia](https://en.wikipedia.org/wiki/Regular_grammar)\n- [Nondeterministic finite automaton — Wikipedia](https://en.wikipedia.org/wiki/Nondeterministic_finite_automaton)\n- [Deterministic finite automaton — Wikipedia](https://en.wikipedia.org/wiki/Deterministic_finite_automaton)\n\n\u003c/details>\n\n### 8.3 动手工具\n\n| 工具        | 链接                       | 说明                                             |\n| --------- | ------------------------ | ---------------------------------------------- |\n| **JFLAP** | https://www.jflap.org/ | 支持 RE↔NFA↔RG 互转可视化，本讲每种转换都能验证                  |\n| Regex101  | https://regex101.com/  | 练 RE 直觉（注意：编程语言 regex 与本课 RE 记号略异：`\\|` vs `+`） |\n\n***\n\n## 附：讲义页码对照\n\n| PDF 页码    | 主题                              | 教材对应    |\n| --------- | ------------------------------- | ------- |\n| P3–P5     | 描述语言的方式、RE 记号                   | §3.1    |\n| P7–P8     | Definition 3.1、Ex 3.1           | §3.1    |\n| P9–P13    | L(r) 定义、优先级、Ex 3.2              | §3.1    |\n| P14–P19   | Ex 3.3–3.6、等价 RE                | §3.1    |\n| P20–P25   | 构造练习 + Short Quiz               | §3.1    |\n| P27–P42   | Kleene 定理 Part 1（RE→NFA，Ex 3.7） | §3.2    |\n| P43–P54   | Part 2（GTG、消去法、Ex 3.8–3.11）     | §3.2    |\n| P56–P65   | 文法回顾、线性/右/左线性/正则文法              | §3.3    |\n| P66–P89   | Theorem 3.3/3.4、RG→NFA、左转右      | §3.3    |\n| P90–P99   | NFA→RG 构造与例子                    | §3.3    |\n| P100      | 四种描述总结                          | —       |\n| P101–P103 | More Examples（10 状态文法翻译）        | §3.3 习题 |\n\n> **说明**：本文档由 `lec3.pdf` 全文（104 页）逐页提取整理而成；Ex 3.6 第二写法、Ex 3.11 最终 RE 全式等 🔧 处原图以图片为主，已截取到 `notes-img/` 并标注 PDF 页码，请点开对照。\n\n"</script>
+<script src="web-assets/marked.umd.js"></script>
+<script src="web-assets/viz-global.js"></script>
+<script src="web-assets/mermaid.min.js"></script>
+<script src="web-assets/katex.min.js"></script>
+<script>
+(async()=>{
+  const raw = JSON.parse(document.getElementById('source-md').textContent);
+  const status = document.getElementById('status');
+  const sourceStore = [];
+  let n = 0;
+
+  function protect(s){
+    const fence = String.fromCharCode(96).repeat(3);
+    return s.replace(new RegExp('(^|\n)(' + fence + '[\s\S]*?\n' + fence + '|~~~[\s\S]*?\n~~~)', 'g'), (m, pre, block)=>{
+      const k = '@@FENCE'+n+'@@';
+      sourceStore.push(marked.parse(block, {gfm:true, breaks:false}));
+      n++;
+      return pre + k;
+    });
+  }
+
+  function protectSvg(s){
+    return s.replace(/<svg[\s\S]*?<\/svg>/g, (m)=>{
+      const k = '@@SVG'+n+'@@';
+      sourceStore.push('<section class="diagram-card inline-svg-card"><div class="diagram-svg">' + m + '</div></section>');
+      n++;
+      return '\n\n' + k + '\n\n';
+    });
+  }
+
+  function protectInlineCode(s){
+    return s.replace(/`[^`\n]+`/g, (m)=>{
+      const k = '@@CODE'+n+'@@';
+      sourceStore.push(m);
+      n++;
+      return k;
+    });
+  }
+
+  function mathPass(s){
+    s = protect(s);
+    s = protectSvg(s);
+    s = protectInlineCode(s);
+    s = s.replace(/\$\$([\s\S]+?)\$\$|\$([^\n$]+?)\$/g, (m, a, b)=>{
+      const k = '@@MATH'+n+'@@';
+      sourceStore.push({math: a || b, display: !!a});
+      n++;
+      return k;
+    });
+    s = s.replace(/@@CODE(\d+)@@/g, (_, i)=>sourceStore[+i]);
+    return s;
+  }
+
+  const prepared = mathPass(raw);
+  let html = marked.parse(prepared, {gfm: true, breaks: false});
+  html = html.replace(/@@MATH(\d+)@@/g, (_, i)=>{
+    const x = sourceStore[+i];
+    try{
+      return katex.renderToString(x.math, {displayMode: x.display, throwOnError: false, trust: false});
+    }catch(e){
+      return '<span class="error">公式错误：'+String(e.message)+'</span>';
+    }
+  });
+  html = html.replace(/(?:<p>)?@@FENCE(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+  html = html.replace(/(?:<p>)?@@SVG(\d+)@@(?:<\/p>)?/g, (_, i)=>sourceStore[+i]);
+
+  const content = document.getElementById('content');
+  content.innerHTML = html;
+
+  // Build TOC and scroll progress IMMEDIATELY before async diagram rendering
+  const headings = [...content.querySelectorAll('h2,h3')];
+  const slug = s => s.trim().toLowerCase().replace(/<[^>]+>/g,'').replace(/\s+/g,'-').replace(/[^\w\u4e00-\u9fff-]/g,'');
+  const seen = {};
+  headings.forEach(h=>{
+    const base = slug(h.textContent) || 'sec';
+    const id = seen[base] != null ? base + '-' + (++seen[base]) : (seen[base] = 0, base);
+    h.id = id;
+  });
+
+  const tocEl = document.getElementById('toc-list');
+  tocEl.innerHTML = headings.map(h=>'<a href="#'+h.id+'" class="'+(h.tagName==='H3'?'sub':'')+'">'+h.textContent+'</a>').join('');
+  const tocLinks = [...tocEl.querySelectorAll('a')];
+  tocLinks.forEach(a=>a.addEventListener('click', e=>{
+    e.preventDefault();
+    const target = document.getElementById(a.getAttribute('href').slice(1));
+    if(target) target.scrollIntoView({behavior:'smooth'});
+  }));
+
+  if('IntersectionObserver' in window && headings.length){
+    const map = new Map(tocLinks.map(a=>[a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver(entries=>{
+      for(const en of entries){
+        if(en.isIntersecting){
+          tocLinks.forEach(x=>x.classList.remove('active'));
+          const a = map.get(en.target.id);
+          if(a) a.classList.add('active');
+        }
+      }
+    }, {rootMargin: '-60px 0px -75% 0px'});
+    headings.forEach(h=>io.observe(h));
+  }
+
+  const prog = document.getElementById('progress');
+  const updateProg = ()=>{
+    const d = document.documentElement;
+    const max = d.scrollHeight - innerHeight;
+    prog.style.width = (max > 0 ? Math.min(100, Math.max(0, scrollY / max * 100)) : 0) + '%';
+  };
+  addEventListener('scroll', updateProg, {passive: true});
+  updateProg();
+
+  let diagrams = 0, mermaids = 0;
+  const inlineSvgs = content.querySelectorAll('.inline-svg-card svg').length;
+  let vizInstance = null;
+  const pres = [...content.querySelectorAll('pre')];
+  for(const pre of pres){
+    const code = pre.querySelector('code');
+    if(!code) continue;
+    const cls = code.className || '';
+    const txt = code.textContent.trim();
+    const isDot = /\blanguage-dot\b|\blanguage-graphviz\b/.test(cls) || (!/\blanguage-mermaid\b/.test(cls) && /^digraph\s|^strict\s+digraph\s|^graph\s+\w+\s*\{/.test(txt));
+    const isMermaid = /\blanguage-mermaid\b/.test(cls) || (!isDot && /^(flowchart|graph|sequenceDiagram|stateDiagram|stateDiagram-v2|erDiagram)\b/.test(txt));
+
+    if(isDot){
+      diagrams++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      card.innerHTML = '<div class="diagram-tools"><button type="button" class="zoom-in">放大</button><button type="button" class="zoom-out">缩小</button><button type="button" class="zoom-reset">重置</button><button type="button" class="source-toggle">查看 DOT 源</button></div><div class="diagram-svg"></div><div class="source"><pre></pre></div>';
+      pre.replaceWith(card);
+      card.querySelector('.source pre').textContent = txt;
+      try{
+        if(!vizInstance) vizInstance = await Viz.instance();
+        const svg = vizInstance.renderSVGElement(txt);
+        card.querySelector('.diagram-svg').append(svg);
+        let scale = 1;
+        const set = ()=>{ svg.style.transform = 'scale('+scale+')'; };
+        card.querySelector('.zoom-in').onclick = ()=>{ scale = Math.min(2, +(scale + .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-out').onclick = ()=>{ scale = Math.max(.5, +(scale - .15).toFixed(2)); set(); };
+        card.querySelector('.zoom-reset').onclick = ()=>{ scale = 1; set(); };
+        card.querySelector('.source-toggle').onclick = ()=>card.querySelector('.source').classList.toggle('open');
+      }catch(e){
+        card.querySelector('.diagram-svg').innerHTML = '<div class="error">DOT 渲染失败：'+String(e.message)+'</div>';
+      }
+    } else if(isMermaid){
+      mermaids++;
+      const card = document.createElement('section');
+      card.className = 'diagram-card';
+      const host = document.createElement('div');
+      host.className = 'mermaid diagram-svg';
+      host.textContent = txt;
+      card.append(host);
+      pre.replaceWith(card);
+    }
+  }
+
+  mermaid.initialize({startOnLoad: false, securityLevel: 'loose', theme: 'neutral'});
+  let mIdx = 0;
+  for(const host of content.querySelectorAll('.mermaid')){
+    try{
+      const id = 'mermaid-' + (++mIdx);
+      const r = await mermaid.render(id, host.textContent);
+      host.innerHTML = r.svg;
+    }catch(e){
+      host.innerHTML = '<div class="error">Mermaid 渲染失败：'+String(e.message)+'</div>';
+    }
+  }
+
+  const parts = ['Marked ✓'];
+  if(diagrams) parts.push(diagrams + ' DOT');
+  if(mermaids) parts.push(mermaids + ' Mermaid');
+  if(inlineSvgs) parts.push(inlineSvgs + ' SVG');
+  parts.push('本地离线');
+  status.textContent = parts.join(' · ');
+  updateProg();
+})();
+</script>
+</body>
+</html>

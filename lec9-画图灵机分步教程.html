@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CSCI3130 Lecture 9 专题：从白纸到成图，5 步画出标准单带图灵机</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --surface: #ffffff;
+    --surface-2: #f4f3ee;
+    --ink: #1c1917;
+    --muted: #57534e;
+    --border: #e7e5e4;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --ok: #047857;
+    --ok-soft: #ecfdf5;
+    --bad: #b91c1c;
+    --bad-soft: #fef2f2;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --orange: #ea580c;
+    --orange-soft: #fff7ed;
+    --mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --serif: "Cambria", "Noto Serif SC", Georgia, serif;
+    --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.75;
+    font-size: 16px;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 860px);
+    gap: 32px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 24px 80px;
+  }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; padding: 18px 16px 64px; }
+    .toc { position: static !important; max-height: none !important; margin-bottom: 12px; }
+  }
+  .toc {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 13.5px;
+  }
+  .toc-title {
+    font-weight: 700;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .toc a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 5px 8px;
+    border-radius: 6px;
+    line-height: 1.4;
+  }
+  .toc a:hover { background: var(--surface-2); color: var(--ink); }
+  .toc .nav-links {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .toc .nav-links a { color: var(--accent); font-weight: 600; }
+
+  main { min-width: 0; }
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-bottom: 24px;
+  }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  h1 { margin: 0 0 8px; font-size: 27px; line-height: 1.3; }
+  .subtitle { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
+  .meta-box {
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: #3f3f46;
+  }
+  h2 {
+    margin: 38px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+    font-size: 21px;
+    line-height: 1.35;
+  }
+  h3 { margin: 22px 0 10px; font-size: 17px; color: #1e293b; }
+  p { margin: 10px 0; }
+  ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+  li { margin: 5px 0; }
+  code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    background: var(--surface-2);
+    padding: 1px 6px;
+    border-radius: 5px;
+    color: #1e293b;
+  }
+
+  .callout {
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 16px 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .callout-title { font-weight: 700; margin-bottom: 6px; font-size: 14.5px; }
+  .callout.tip { background: var(--ok-soft); border-color: #a7f3d0; }
+  .callout.tip .callout-title { color: var(--ok); }
+  .callout.warn { background: var(--warn-soft); border-color: #fde68a; }
+  .callout.warn .callout-title { color: var(--warn); }
+  .callout.info { background: var(--accent-soft); border-color: #bfdbfe; }
+  .callout.info .callout-title { color: var(--accent); }
+  .callout.danger { background: var(--bad-soft); border-color: #fecaca; }
+  .callout.danger .callout-title { color: var(--bad); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    background: var(--surface);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    font-size: 14.5px;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: var(--surface-2); font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+
+  .viz {
+    background: var(--surface);
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    margin: 18px 0;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .viz-head {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    padding: 11px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .viz-title { font-weight: 700; font-size: 14.5px; color: #0f172a; }
+  .viz-hint { font-size: 12.5px; color: var(--muted); }
+  .viz-body { padding: 16px; }
+  .viz-ctl {
+    padding: 10px 16px;
+    background: #f8fafc;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .viz-cap {
+    padding: 10px 16px;
+    border-top: 1px dashed var(--border);
+    font-size: 14px;
+    background: #fffdf7;
+    color: #334155;
+  }
+  .btn {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all .12s;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.orange { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  input.inp {
+    padding: 5px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    width: 150px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .card h4 { margin: 0 0 6px; font-size: 15px; }
+  .card svg, .svg-box svg { width: 100%; height: auto; display: block; }
+  .svg-box {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #fcfcfd;
+    padding: 10px 12px;
+  }
+
+  .stage-box {
+    background: var(--orange-soft);
+    border: 1px solid #fed7aa;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 14.5px;
+  }
+  .tester-box {
+    margin-top: 14px;
+    border-top: 1px dashed var(--border);
+    padding-top: 12px;
+  }
+  .tape-row { display: inline-flex; gap: 3px; flex-wrap: wrap; align-items: flex-start; margin: 6px 0; }
+  .tcell-box { display: flex; flex-direction: column; align-items: center; width: 32px; }
+  .tcell {
+    width: 30px; height: 30px;
+    border: 1.5px solid #cbd5e1; border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 14px; font-weight: 700;
+    background: #fff;
+  }
+  .tcell.blank { color: #94a3b8; background: #f8fafc; }
+  .tcell.head { border-color: var(--accent); background: #dbeafe; color: #1e3a8a; }
+  .thead-ptr { font-size: 10.5px; font-weight: 700; color: var(--accent); font-family: var(--mono); height: 14px; }
+
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+  .p-acc { background: var(--ok-soft); color: var(--ok); }
+  .p-rej { background: var(--bad-soft); color: var(--bad); }
+
+  .quiz-q {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .quiz-opts { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .qbtn {
+    text-align: left;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 7px;
+    padding: 7px 11px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .qbtn:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .qbtn.right { background: var(--ok-soft); border-color: #10b981; color: #065f46; font-weight: 600; }
+  .qbtn.wrong { background: var(--bad-soft); border-color: #ef4444; color: #991b1b; }
+  .qfb { margin-top: 8px; font-size: 13.5px; padding: 8px 10px; border-radius: 6px; display: none; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-title">画图灵机分步教程</div>
+    <a href="#s1">第 1 步：判题型与 5 步总路线</a>
+    <a href="#s2">第 2 步：选纸带套路（4 大母模式）</a>
+    <a href="#s3">第 3 步：拆 4 种原子状态积木</a>
+    <a href="#s4">第 4 步：从白纸到成图（3 题逐笔连）</a>
+    <a href="#s5">第 5 步：排雷自测与常见 Bug 表</a>
+    <div class="nav-links">
+      <a href="lec9-自学教材.html">← 回 Lec 9 自学教材与模拟器</a>
+      <a href="Quiz5-CheatSheet.html">📄 打开 Quiz 5 双面 Cheat Sheet</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <div class="badge-row">
+        <span class="badge">CSCI3130 · Lecture 9 方法论</span>
+        <span class="badge warn">考场白纸起手指南</span>
+        <span class="badge ok">零基础 5 步出图 + 实时排雷</span>
+      </div>
+      <h1>拿到一道图灵机题，怎么从白纸一步步画出来？</h1>
+      <p class="subtitle">很多人卡住是因为<strong>一上来就想硬凑状态 <code>q0, q1, q2</code></strong>。真正稳妥的做法完全反过来：<strong>先当“纸带程序员”写清纸带上怎么改字符，再把每个动词翻译成圆圈和箭头</strong>。</p>
+      <div class="meta-box">
+        记住唯一核心口诀：<strong>状态 = 脑袋里记住的事；纸带 = 无限草稿纸。每当读写头要“换个方向走”或“多记住一件事”，就新画一个圆圈！</strong>
+      </div>
+    </div>
+
+    <!-- SECTION 1 -->
+    <section id="s1">
+      <h2>1. 考场 5 步总路线 &amp; 第 1 步先判题型</h2>
+      <div class="svg-box" style="margin-bottom:14px;">
+        <svg viewBox="0 0 760 88" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="pipe-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+            </marker>
+          </defs>
+          <rect x="6" y="14" width="132" height="58" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/>
+          <text x="72" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">① 判题型定终态</text>
+          <text x="72" y="51" text-anchor="middle" font-size="10.5" fill="#334155">识别器 vs 函数机</text>
+          <text x="72" y="64" text-anchor="middle" font-size="10" fill="#64748b">看清 n≥0 还是 n≥1</text>
+
+          <line x1="138" y1="43" x2="156" y2="43" stroke="#475569" stroke-width="1.5" marker-end="url(#pipe-arr)"/>
+
+          <rect x="160" y="14" width="136" height="58" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.4"/>
+          <text x="228" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">② 选纸带算法</text>
+          <text x="228" y="51" text-anchor="middle" font-size="10.5" fill="#334155">划记 / 剥洋葱 / 立墙</text>
+          <text x="228" y="64" text-anchor="middle" font-size="10" fill="#64748b">先定辅助符号 Γ</text>
+
+          <line x1="296" y1="43" x2="314" y2="43" stroke="#475569" stroke-width="1.5" marker-end="url(#pipe-arr)"/>
+
+          <rect x="318" y="14" width="132" height="58" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+          <text x="384" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">③ 拆动作积木</text>
+          <text x="384" y="51" text-anchor="middle" font-size="10.5" fill="#334155">扫 / 记 / 退 / 清</text>
+          <text x="384" y="64" text-anchor="middle" font-size="10" fill="#64748b">换向或记忆就加圈</text>
+
+          <line x1="450" y1="43" x2="468" y2="43" stroke="#475569" stroke-width="1.5" marker-end="url(#pipe-arr)"/>
+
+          <rect x="472" y="14" width="136" height="58" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.4"/>
+          <text x="540" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">④ 先主环后收尾</text>
+          <text x="540" y="51" text-anchor="middle" font-size="10.5" fill="#334155">主循环 → 安检 → 空串</text>
+          <text x="540" y="64" text-anchor="middle" font-size="10" fill="#64748b">只用 L/R，终态无出边</text>
+
+          <line x1="608" y1="43" x2="626" y2="43" stroke="#475569" stroke-width="1.5" marker-end="url(#pipe-arr)"/>
+
+          <rect x="630" y="14" width="124" height="58" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.4"/>
+          <text x="692" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">⑤ 3 串人肉排雷</text>
+          <text x="692" y="51" text-anchor="middle" font-size="10.5" fill="#334155">最短串 + 错序串</text>
+          <text x="692" y="64" text-anchor="middle" font-size="10" fill="#64748b">查尾符与头位置</text>
+        </svg>
+      </div>
+
+      <p>动笔前先花 30 秒看清题面在要哪一类机器——两者的<strong>停机验收标准完全不同</strong>：</p>
+      <table>
+        <thead><tr><th style="width:20%">维度</th><th style="width:40%">语言识别器（Acceptor）</th><th style="width:40%">函数计算器（Transducer）</th></tr></thead>
+        <tbody>
+          <tr><td><b>常见题面</b></td><td>“Accept the language <code>L = {…}</code>”</td><td>“Compute the function <code>f(w) = …</code>”</td></tr>
+          <tr><td><b>纸带最后剩啥</b></td><td><strong>无所谓！</strong>留着 <code>xxyy</code> 也算接受。</td><td><strong style="color:var(--bad)">必须擦干净！</strong>只能剩 <code>f(w)</code>，其余全 <code>◊</code>。</td></tr>
+          <tr><td><b>读写头最后停哪</b></td><td>只要停在双圈终态 <code>q ∈ F</code> 即可，位置随意。</td><td><strong style="color:var(--bad)">必须停在 <code>f(w)</code> 最左第 1 个字符上！</strong></td></tr>
+          <tr><td><b>标准单带铁律</b></td><td colspan="2">① 方向<strong>只有 <code>L</code> 和 <code>R</code></strong>（不能写 <code>S</code>）；② <strong>禁止 <code>λ</code>-转移</strong>，同一 <code>(状态, 字符)</code> 至多一条出边；③ <strong>双圈终态绝不能有任何出边</strong>；④ 不用画陷阱态（缺边自动停机拒绝）。</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="s2">
+      <h2>2. 第 2 步：别急着画圆圈！先挑 4 大纸带套路之一</h2>
+      <p>拿到题目先用铅笔在纸带画格子里推演：<strong>“如果只有我一只手在纸带上左右改字母，我怎么完成任务？”</strong>点下面 4 个按钮对号入座：</p>
+
+      <div class="viz">
+        <div class="viz-head">
+          <span class="viz-title">四大纸带套路速选台</span>
+          <span class="viz-hint">先想纸带怎么改写，再定辅助符号 Γ</span>
+        </div>
+        <div class="viz-body">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;" id="pat-btns"></div>
+          <div id="pat-view" style="background:var(--surface-2);border-radius:9px;padding:13px 15px;font-size:14.5px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="s3">
+      <h2>3. 第 3 步：把“动词”机械翻译成 4 种原子积木</h2>
+      <div class="callout info">
+        <div class="callout-title">🧱 黄金画图法则：每当发生下面两件事之一，就必须新画一个状态圆圈</div>
+        <ul style="margin:0;">
+          <li><strong>① 读写头换了移动方向或任务目标</strong>（例如“向右跳过 <code>a</code> 找 <code>b</code>”是一个圈；“划掉 <code>b</code> 往左倒车找 <code>x</code>”是另一个圈）。</li>
+          <li><strong>② 脑袋需要短暂记住 1 个字符</strong>（例如看到 <code>0</code> 和看到 <code>1</code> 后面要写不同的字，就分叉成两个平行圆圈）。</li>
+        </ul>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4>积木 ①：扫描自环（Scan）</h4>
+          <p style="font-size:13.5px;color:var(--muted);margin:0 0 6px;">作用：跳过一串无关字符 <code>S</code>，直到撞见目标 <code>T</code> 才出圈。</p>
+          <svg viewBox="0 0 280 96" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="b1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#334155"/></marker></defs>
+            <path d="M 74 44 C 54 6, 114 6, 94 42" fill="none" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#b1)"/>
+            <text x="84" y="14" text-anchor="middle" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="#1d4ed8">a,a,R | y,y,R</text>
+            <line x1="104" y1="62" x2="196" y2="62" stroke="#334155" stroke-width="1.5" marker-end="url(#b1)"/>
+            <text x="150" y="54" text-anchor="middle" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="#334155">b, y, R/L</text>
+            <circle cx="84" cy="62" r="18" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+            <text x="84" y="66" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="700">q_scan</text>
+            <circle cx="218" cy="62" r="18" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+            <text x="218" y="66" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="700">q_next</text>
+          </svg>
+        </div>
+
+        <div class="card">
+          <h4>积木 ②：记忆分叉（Branch-Remember）</h4>
+          <p style="font-size:13.5px;color:var(--muted);margin:0 0 6px;">作用：用上下两条平行状态轨道“记住”刚才读到的是 <code>0</code> 还是 <code>1</code>。</p>
+          <svg viewBox="0 0 280 96" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="b2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#334155"/></marker></defs>
+            <line x1="56" y1="42" x2="122" y2="26" stroke="#ea580c" stroke-width="1.5" marker-end="url(#b2)"/>
+            <text x="84" y="25" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="700" fill="#ea580c">0,X,R</text>
+            <line x1="56" y1="54" x2="122" y2="70" stroke="#047857" stroke-width="1.5" marker-end="url(#b2)"/>
+            <text x="84" y="76" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="700" fill="#047857">1,X,R</text>
+            <line x1="158" y1="26" x2="222" y2="42" stroke="#334155" stroke-width="1.4" marker-end="url(#b2)"/>
+            <text x="195" y="25" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="700">◊,0,L</text>
+            <line x1="158" y1="70" x2="222" y2="54" stroke="#334155" stroke-width="1.4" marker-end="url(#b2)"/>
+            <text x="195" y="76" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="700">◊,1,L</text>
+            <circle cx="38" cy="48" r="17" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+            <text x="38" y="52" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700">q_pick</text>
+            <circle cx="140" cy="23" r="16" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+            <text x="140" y="27" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="700">q_c0</text>
+            <circle cx="140" cy="73" r="16" fill="#ecfdf5" stroke="#047857" stroke-width="1.5"/>
+            <text x="140" y="77" text-anchor="middle" font-family="var(--mono)" font-size="11" font-weight="700">q_c1</text>
+            <circle cx="240" cy="48" r="17" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+            <text x="240" y="52" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700">q_ret</text>
+          </svg>
+        </div>
+
+        <div class="card">
+          <h4>积木 ③：倒车撞墙折返（Rewind）</h4>
+          <p style="font-size:13.5px;color:var(--muted);margin:0 0 6px;">作用：左扫跳过途中符号，撞路标 <code>x / ◊</code> 后<strong>右移 1 格</strong>回起点。</p>
+          <svg viewBox="0 0 280 96" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="b3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#334155"/></marker></defs>
+            <path d="M 190 44 C 170 6, 230 6, 210 42" fill="none" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#b3)"/>
+            <text x="200" y="14" text-anchor="middle" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="#1d4ed8">a,a,L | y,y,L</text>
+            <line x1="180" y1="62" x2="86" y2="62" stroke="#b45309" stroke-width="1.6" marker-end="url(#b3)"/>
+            <text x="133" y="53" text-anchor="middle" font-family="var(--mono)" font-size="10.5" font-weight="700" fill="#b45309">x, x, R (撞路标右进1格)</text>
+            <circle cx="64" cy="62" r="18" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+            <text x="64" y="66" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="700">q0</text>
+            <circle cx="200" cy="62" r="18" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+            <text x="200" y="66" text-anchor="middle" font-family="var(--mono)" font-size="12" font-weight="700">q_back</text>
+          </svg>
+        </div>
+
+        <div class="card">
+          <h4>积木 ④：安检 / 擦除停机（Cleanup &amp; Halt）</h4>
+          <p style="font-size:13.5px;color:var(--muted);margin:0 0 6px;">作用：不同后缀段<strong>必须分状态按顺序扫</strong>；函数机撞左 <code>◊</code> 后 <code>R</code> 停首字符。</p>
+          <svg viewBox="0 0 280 96" xmlns="http://www.w3.org/2000/svg">
+            <defs><marker id="b4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#334155"/></marker></defs>
+            <path d="M 48 44 C 28 8, 88 8, 68 42" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#b4)"/>
+            <text x="58" y="15" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="700">y,y,R</text>
+            <line x1="78" y1="62" x2="128" y2="62" stroke="#334155" stroke-width="1.4" marker-end="url(#b4)"/>
+            <text x="103" y="54" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="700">z,z,R</text>
+            <path d="M 138 44 C 118 8, 178 8, 158 42" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#b4)"/>
+            <text x="148" y="15" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="700">z,z,R</text>
+            <line x1="168" y1="62" x2="216" y2="62" stroke="#047857" stroke-width="1.6" marker-end="url(#b4)"/>
+            <text x="192" y="54" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="700" fill="#047857">◊,◊,L</text>
+            <circle cx="58" cy="62" r="17" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+            <text x="58" y="66" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700">chkY</text>
+            <circle cx="148" cy="62" r="17" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+            <text x="148" y="66" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700">chkZ</text>
+            <circle cx="236" cy="62" r="17" fill="#ecfdf5" stroke="#047857" stroke-width="1.6"/>
+            <circle cx="236" cy="62" r="13.5" fill="none" stroke="#047857" stroke-width="1.2"/>
+            <text x="236" y="66" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="#047857">qf</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="s4">
+      <h2>4. 第 4 步：从白纸到成图，逐笔连出完整图灵机！</h2>
+      <p>下面选了 4 道最具代表性的考题（完整覆盖<strong>套路 A 划记魔改</strong>、<strong>套路 B 两头剥洋葱</strong>、<strong>套路 C 函数搬运</strong>、<strong>套路 D 一元染色追加</strong>）。点<strong>“下一画图步”</strong>看我怎么从空白纸一步步把圆圈和箭头加出来（<strong>橙色 = 这一步刚新画的节点与边</strong>），画完直接用下方的<strong>人肉排雷台</strong>逐帧回放！</p>
+
+      <div class="viz" id="w-builder">
+        <div class="viz-head">
+          <span class="viz-title">交互工坊：从零手画图灵机（4 道经典实战 · A/B/C/D 全覆盖）</span>
+          <span class="viz-hint">🟠 橙色 = 本步新画部分 · 🟢 双圈 = 终态（绝无出边）</span>
+        </div>
+        <div class="viz-body">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;" id="bld-probs"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px;">
+            <span style="font-size:13px;font-weight:700;color:var(--muted);">构图进度：</span>
+            <span id="bld-stage-btns" style="display:flex;flex-wrap:wrap;gap:5px;"></span>
+          </div>
+          <div class="svg-box" id="bld-svg"></div>
+          <div class="stage-box" id="bld-coach"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:8px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;">
+            <button class="btn" id="bld-prev" onclick="moveStage(-1)">← 上一画图步</button>
+            <button class="btn orange" id="bld-next" onclick="moveStage(1)">下一画图步 →</button>
+            <span style="font-size:12.5px;color:var(--muted);margin-left:auto;" id="bld-step-lbl"></span>
+          </div>
+
+          <div class="tester-box">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;">
+              <strong style="font-size:13.5px;">🧪 第 5 步 · 3 串人肉排雷台（支持逐帧回放纸带）：</strong>
+              <span id="bld-presets" style="display:flex;flex-wrap:wrap;gap:5px;"></span>
+              <input class="inp" id="bld-inp" placeholder="输入测试串" style="width:120px;" />
+              <button class="btn on" onclick="runBldTest()">运行检查</button>
+            </div>
+            <div id="bld-test-out" style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13.5px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="s5">
+      <h2>5. 第 5 步：交卷前排雷自测 &amp; 6 大画图 Bug 急救表</h2>
+      <p>考前花 1 分钟做完这 3 道“专门捉 Bug”的小题，比死背十张图都管用：</p>
+
+      <div id="quiz-host"></div>
+
+      <h3>🚨 考场 6 大常见画图 Bug 急救对照表</h3>
+      <table>
+        <thead><tr><th style="width:32%">容易画错的地方</th><th style="width:34%">会发生什么灾难</th><th style="width:34%">怎么秒改</th></tr></thead>
+        <tbody>
+          <tr><td>把串中间的 <code>b</code> 直接擦成 <code>◊</code></td><td>纸带中间裂开，右扫撞到 <code>◊</code> 提前以为结束了</td><td>中间只能改标记 <code>y</code>；只有<strong>剥最外端</strong>才可擦成 <code>◊</code></td></tr>
+          <tr><td>收尾把 <code>y,y,R</code> 和 <code>z,z,R</code> 写同一个圈</td><td>会误接受 <code>abcb</code>、<code>aabbzb</code> 等错序串</td><td>每一种后缀符号占一个独立状态，按 <code>y → z → ◊</code> 串行</td></tr>
+          <tr><td>单带 TM 方向写了 <code>S</code>（Stay）</td><td>标准单带 TM 定义只含 <code>{L, R}</code>，直接扣分</td><td>需要“原地停”时：先 <code>R</code> 到辅助态再无条件 <code>L</code> 回</td></tr>
+          <tr><td>在双圈终态上又连出了一条边</td><td>违反 <code>lec9 P25</code> 铁律（终态不能有出边）</td><td>把那条出边删掉，或者提前设一个普通过渡态</td></tr>
+          <tr><td>算函数 <code>f(w)</code> 忘擦 <code>X, #</code> 或头停末尾</td><td>不满足 <code>q₀ w ⊢* q_f f(w)</code> 定义</td><td>进终态前加清理态从左擦到头，或退到左 <code>◊</code> 再 <code>R</code> 停首格</td></tr>
+          <tr><td>忘了题目写 <code>n ≥ 0</code> 还是 <code>n ≥ 1</code></td><td>多接受或漏接受空串 <code>λ</code></td><td><code>n ≥ 0</code> 给 <code>q0</code> 加 <code>◊,◊,R→qf</code>；<code>n ≥ 1</code> 必须删掉它</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<script>
+// ==================== SECTION 2: 4 TAPE PATTERNS ====================
+const PATTERNS = [
+  {
+    name: '套路 A · 往返划记配对',
+    when: '等量、倍数、多段比较：如 aⁿbⁿ、aⁿb²ⁿ、aⁿbⁿcⁿ、nₐ=n_b',
+    symbols: '需要辅助记号（x, y, z）代替已配对的字符',
+    whyNotBlank: '不能在串中间擦成空白 ◊！因为 ◊ 是“纸带尽头”信号，中间擦空会把纸带劈断；且最左端划出的 x 是倒车折返路标。',
+    steps: [
+      '1. 从左端抓 1 个未划字符（如 a → x），右移进入找配对态。',
+      '2. 跳过中间已划记号和剩余同类字符，找到目标（如 b → y；若 1:2 就右移一格再划第 2 个 b → y）。',
+      '3. 立刻掉头左扫，跳过一切中间字符，一撞见路标 x 就右移 1 格回到主起点。',
+      '4. 主起点再也抓不到 a（直接遇到 y）时，按顺序右扫完所有 y（、z）确认无多余字符，撞 ◊ 进终态。'
+    ]
+  },
+  {
+    name: '套路 B · 两头剥洋葱',
+    when: '对称回文、首尾抵消：如 wwᴿ、m ∸ n（截断减法）',
+    symbols: '零辅助符号！只用原始输入符与空白 ◊（Γ = Σ ∪ {◊}）',
+    whyNotBlank: '为什么这次能直接擦成 ◊？因为每次只擦“最左端第 1 格”或“最右端最后 1 格”，等同于把字符串整体向内缩短，中间永远不会裂出空洞！',
+    steps: [
+      '1. 在最左端读首字符并直接擦成 ◊，同时分叉状态记住读到的是 0 还是 1。',
+      '2. 一路右跑到最右端 ◊，左退一格核对尾字符是否匹配：匹配则擦成 ◊，不匹配则缺边卡死拒绝。',
+      '3. 一路左跑到左端 ◊，右移一格回到新首字符；若直接撞到 ◊ 说明全剥光，进终态接受！'
+    ]
+  },
+  {
+    name: '套路 C · 状态当寄存器搬运',
+    when: '需要把串反转、复制或重排：如 f(w)=wᴿ、w→ww',
+    symbols: '搬走占位符 X + 原区/结果区分隔墙 #',
+    whyNotBlank: '因为函数计算最后必须擦干净所有杂质，所以给原字符改 X 占位并立一堵墙 # 隔离新旧区，搬完之后再统一用清理态从左往右把 X 和 # 全擦成 ◊。',
+    steps: [
+      '1. 先向右扫完整个原串，在末尾空白立墙 #。',
+      '2. 在 # 左侧找未搬字符，改成 X，并用平行分支状态（q_carry0 / q_carry1）记住手里拎着谁。',
+      '3. 跨越 # 和已抄出的结果区，在最右端空白写下手里拎的字符，然后左退回 # 继续抓下一个。',
+      '4. 当 # 左边全变成 X（撞到左端 ◊）时，从左向右把全部 X 和 # 擦成 ◊，右移一步刚好停在结果首字符！'
+    ]
+  },
+  {
+    name: '套路 D · 一元原地改写 / 染色',
+    when: '一元算术函数：如 f(x,y)=x+y、f(x)=2x、乘法 x×y',
+    symbols: '有时零辅助符（加法），有时仅用 1 个染色符 $（翻倍）',
+    whyNotBlank: '利用一元编码“全是一串 1”的特性，尽量不搬运整段数据：加法直接填平中间的 0；翻倍先全染成 $，每还原 1 个 $→1 就在最右补 1 个 1。',
+    steps: [
+      '• 加法 1ˣ01ʸ：把中间 0 改成 1（总数变 x+y+1）→ 跑到最右把最后 1 改回 0 → 左退撞左 ◊ 后右移停首 1。',
+      '• 翻倍 1ˣ：全染 $ → 左退找最右 $ 改回 1 → 右跑到末尾 ◊ 写 1 → 撞左 ◊ 时所有 $ 已翻倍完毕，右移停首 1。'
+    ]
+  }
+];
+let curPat = 0;
+function renderPat(i) {
+  curPat = i;
+  document.getElementById('pat-btns').innerHTML = PATTERNS.map((p, idx) =>
+    `<button class="btn ${idx===curPat?'on':''}" onclick="renderPat(${idx})">${p.name}</button>`
+  ).join('');
+  const p = PATTERNS[curPat];
+  document.getElementById('pat-view').innerHTML = `
+    <div style="margin-bottom:6px;"><strong>适用题型：</strong>${p.when}</div>
+    <div style="margin-bottom:6px;"><strong>辅助符号：</strong>${p.symbols}</div>
+    <div style="margin-bottom:8px;color:#9a3412;"><strong>关键原理：</strong>${p.whyNotBlank}</div>
+    <div><strong>纸带口述剧本：</strong><ol style="margin:4px 0 0;padding-left:20px;">${p.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
+  `;
+}
+
+// ==================== SECTION 4: STEP-BY-STEP BUILDERS ====================
+const B = '◊';
+const BUILDERS = [
+  {
+    name: '实战 1（套路 A 魔改）：aⁿb²ⁿ (n ≥ 1)',
+    vb: [620, 270],
+    R: 20,
+    start: 'q0',
+    accept: new Set(['q5']),
+    presets: [
+      { w: 'abb', tag: 'abb ✓' },
+      { w: 'aabbbb', tag: 'aabbbb ✓' },
+      { w: 'ab', tag: 'ab ✗(少b)' },
+      { w: 'abbb', tag: 'abbb ✗(多b)' },
+      { w: 'aabb', tag: 'aabb ✗(1:1)' }
+    ],
+    nodes: [
+      { id: 'q0', x: 85,  y: 132, start: true },
+      { id: 'q1', x: 230, y: 78 },
+      { id: 'q2', x: 390, y: 78 },
+      { id: 'q3', x: 535, y: 78 },
+      { id: 'q4', x: 250, y: 196 },
+      { id: 'q5', x: 430, y: 196, accept: true }
+    ],
+    edges: [
+      { id: 'e01', from: 'q0', to: 'q1', type: 'line', keys: ['q0,a'], lines: ['a, x, R'], lx: 150, ly: 96 },
+      { id: 'e11', from: 'q1', to: 'q1', type: 'loop', dir: 'top', keys: ['q1,a','q1,y'], lines: ['a, a, R', 'y, y, R'] },
+      { id: 'e12', from: 'q1', to: 'q2', type: 'line', keys: ['q1,b'], lines: ['b, y, R'], lx: 310, ly: 68 },
+      { id: 'e23', from: 'q2', to: 'q3', type: 'line', keys: ['q2,b'], lines: ['b, y, L'], lx: 462, ly: 68 },
+      { id: 'e33', from: 'q3', to: 'q3', type: 'loop', dir: 'top', keys: ['q3,a','q3,y'], lines: ['a, a, L', 'y, y, L'] },
+      { id: 'e30', from: 'q3', to: 'q0', type: 'quad', cx: 310, cy: 148, keys: ['q3,x'], lines: ['x, x, R'], lx: 315, ly: 135 },
+      { id: 'e04', from: 'q0', to: 'q4', type: 'line', keys: ['q0,y'], lines: ['y, y, R'], lx: 156, ly: 178 },
+      { id: 'e44', from: 'q4', to: 'q4', type: 'loop', dir: 'bottom', keys: ['q4,y'], lines: ['y, y, R'] },
+      { id: 'e45', from: 'q4', to: 'q5', type: 'line', keys: ['q4,◊'], lines: ['◊, ◊, L'], lx: 340, ly: 186 }
+    ],
+    delta: {
+      'q0,a':['q1','x','R'], 'q0,y':['q4','y','R'],
+      'q1,a':['q1','a','R'], 'q1,y':['q1','y','R'], 'q1,b':['q2','y','R'],
+      'q2,b':['q3','y','L'],
+      'q3,a':['q3','a','L'], 'q3,y':['q3','y','L'], 'q3,x':['q0','x','R'],
+      'q4,y':['q4','y','R'], 'q4,◊':['q5','◊','L']
+    },
+    stages: [
+      {
+        title: '① 白纸起手',
+        nodes: ['q0'], newNodes: ['q0'], edges: [], newEdges: [],
+        coach: '<strong>第 1 步（定套路 + 画起手圆圈）：</strong>题面是语言识别器且 <code>n ≥ 1</code>（不含空串，所以 <code>q0</code> 遇 <code>◊</code> 不要连终态）。比例是 1 个 <code>a</code> 配 2 个 <code>b</code>，选<strong>套路 A（往返划记）</strong>，定好辅助符号 <code>x, y</code>。先在白纸左边画出初态 <code>q0</code> 和进场箭头。'
+      },
+      {
+        title: '② 划 a 找第 1 个 b',
+        nodes: ['q0','q1'], newNodes: ['q1'], edges: ['e01','e11'], newEdges: ['e01','e11'],
+        coach: '<strong>第 2 步（抓一个 <code>a</code> 去找第 1 个 <code>b</code>）：</strong>从 <code>q0</code> 看到 <code>a</code> 划成 <code>x</code> 右移进新状态 <code>q1</code>。在到达未划的 <code>b</code> 之前，中途会路过剩下的 <code>a</code> 和之前已经划过的 <code>y</code>，所以给 <code>q1</code> 加上自环 <code>a,a,R</code> 和 <code>y,y,R</code>。'
+      },
+      {
+        title: '③ 魔改核心：连划 2 个 b',
+        nodes: ['q0','q1','q2','q3'], newNodes: ['q2','q3'], edges: ['e01','e11','e12','e23'], newEdges: ['e12','e23'],
+        coach: '<strong>第 3 步（本例最关键魔改！）：</strong>在 Ex 9.7 (<code>aⁿbⁿ</code>) 里遇到第一个 <code>b</code> 就立刻掉头 <code>L</code>；但这里要求<strong>每 1 个 <code>a</code> 配 2 个 <code>b</code></strong>，所以 <code>q1</code> 遇到 <code>b</code> 改成 <code>y</code> 后必须<strong>先继续右移 <code>R</code> 进 <code>q2</code></strong>！到了 <code>q2</code> 紧邻右格必须也是未划的 <code>b</code>（否则缺边自动拒绝像 <code>ab</code> 的奇数串），划成 <code>y</code> 后这才<strong>左移 <code>L</code></strong> 进倒车态 <code>q3</code>！'
+      },
+      {
+        title: '④ 倒车撞 x 闭环',
+        nodes: ['q0','q1','q2','q3'], newNodes: [], edges: ['e01','e11','e12','e23','e33','e30'], newEdges: ['e33','e30'],
+        coach: '<strong>第 4 步（把主循环闭合）：</strong>在 <code>q3</code> 里向左跳过途中的所有 <code>y</code> 和 <code>a</code>（加左移自环），直到撞见路标 <code>x</code>！撞见 <code>x</code> 说明右边紧挨着下一轮的起点，于是用 <code>x, x, R</code> 回到 <code>q0</code>。主循环圆满完成！'
+      },
+      {
+        title: '⑤ 退出安检接终态',
+        nodes: ['q0','q1','q2','q3','q4','q5'], newNodes: ['q4','q5'], edges: ['e01','e11','e12','e23','e33','e30','e04','e44','e45'], newEdges: ['e04','e44','e45'],
+        coach: '<strong>第 5 步（接退出安检）：</strong>当所有 <code>a</code> 都划完时，<code>q0</code> 会直接看到 <code>y</code>。从 <code>q0</code> 引出 <code>y,y,R</code> 到安检态 <code>q4</code>，把剩下全部 <code>y</code> 扫完，撞到右端空白 <code>◊</code> 再进双圈终态 <code>q5</code>！（如果尾部还多出 <code>b</code>，<code>q4</code> 没画 <code>b</code> 的边就会自动停机拒绝！）'
+      },
+      {
+        title: '⑥ 完稿与自查',
+        nodes: ['q0','q1','q2','q3','q4','q5'], newNodes: [], edges: ['e01','e11','e12','e23','e33','e30','e04','e44','e45'], newEdges: [],
+        coach: '<strong>第 6 步（交卷自查）：</strong>① 终态 <code>q5</code> 没有任何出边；② 全图只有 <code>L/R</code>；③ 用下方排雷台试试 <code>abb</code>、<code>aabbbb</code> 和反例 <code>ab</code>、<code>abbb</code>、<code>aabb</code>，确认全对！'
+      }
+    ]
+  },
+  {
+    name: '实战 2（套路 B · Lec9 P64）：wwᴿ (w ∈ {0,1}*)',
+    vb: [620, 275],
+    R: 20,
+    start: 'q0',
+    accept: new Set(['q6']),
+    presets: [
+      { w: '0110', tag: '0110 ✓' },
+      { w: '', tag: 'λ(空) ✓' },
+      { w: '010', tag: '010 ✗(奇)' },
+      { w: '01', tag: '01 ✗' },
+      { w: '0101', tag: '0101 ✗' }
+    ],
+    nodes: [
+      { id: 'q0', x: 90,  y: 118, start: true },
+      { id: 'q6', x: 90,  y: 224, accept: true },
+      { id: 'q1', x: 235, y: 66 },
+      { id: 'q3', x: 395, y: 66 },
+      { id: 'q2', x: 235, y: 172 },
+      { id: 'q4', x: 395, y: 172 },
+      { id: 'q5', x: 500, y: 118 }
+    ],
+    edges: [
+      { id: 'p06', from: 'q0', to: 'q6', type: 'line', keys: ['q0,◊'], lines: ['◊, ◊, R'], lx: 118, ly: 173 },
+      { id: 'p01', from: 'q0', to: 'q1', type: 'line', keys: ['q0,0'], lines: ['0, ◊, R'], lx: 155, ly: 82 },
+      { id: 'p11', from: 'q1', to: 'q1', type: 'loop', dir: 'top', keys: ['q1,0','q1,1'], lines: ['0,0,R | 1,1,R'] },
+      { id: 'p13', from: 'q1', to: 'q3', type: 'line', keys: ['q1,◊'], lines: ['◊, ◊, L'], lx: 315, ly: 56 },
+      { id: 'p35', from: 'q3', to: 'q5', type: 'line', keys: ['q3,0'], lines: ['0, ◊, L'], lx: 462, ly: 82 },
+      { id: 'p02', from: 'q0', to: 'q2', type: 'line', keys: ['q0,1'], lines: ['1, ◊, R'], lx: 162, ly: 158 },
+      { id: 'p22', from: 'q2', to: 'q2', type: 'loop', dir: 'bottom', keys: ['q2,0','q2,1'], lines: ['0,0,R | 1,1,R'] },
+      { id: 'p24', from: 'q2', to: 'q4', type: 'line', keys: ['q2,◊'], lines: ['◊, ◊, L'], lx: 315, ly: 162 },
+      { id: 'p45', from: 'q4', to: 'q5', type: 'line', keys: ['q4,1'], lines: ['1, ◊, L'], lx: 462, ly: 158 },
+      { id: 'p55', from: 'q5', to: 'q5', type: 'loop', dir: 'right', keys: ['q5,0','q5,1'], lines: ['0,0,L', '1,1,L'] },
+      { id: 'p50', from: 'q5', to: 'q0', type: 'line', keys: ['q5,◊'], lines: ['◊, ◊, R'], lx: 300, ly: 111 }
+    ],
+    delta: {
+      'q0,◊':['q6','◊','R'], 'q0,0':['q1','◊','R'], 'q0,1':['q2','◊','R'],
+      'q1,0':['q1','0','R'], 'q1,1':['q1','1','R'], 'q1,◊':['q3','◊','L'],
+      'q2,0':['q2','0','R'], 'q2,1':['q2','1','R'], 'q2,◊':['q4','◊','L'],
+      'q3,0':['q5','◊','L'],
+      'q4,1':['q5','◊','L'],
+      'q5,0':['q5','0','L'], 'q5,1':['q5','1','L'], 'q5,◊':['q0','◊','R']
+    },
+    stages: [
+      {
+        title: '① 选两头剥洋葱',
+        nodes: ['q0'], newNodes: ['q0'], edges: [], newEdges: [],
+        coach: '<strong>第 1 步（选套路 B · 两头剥洋葱）：</strong>每次比较并擦掉最外层一头一尾，所以<strong>可以直接擦成 <code>◊</code>、不用任何辅助符</strong>！画出起手圈 <code>q0</code>。'
+      },
+      {
+        title: '② 上轨：剥左 0 验右 0',
+        nodes: ['q0','q1','q3'], newNodes: ['q1','q3'], edges: ['p01','p11','p13'], newEdges: ['p01','p11','p13'],
+        coach: '<strong>第 2 步（先画上半边“记住 0”轨道）：</strong><code>q0</code> 读到 <code>0</code> 直接擦成 <code>◊</code> 并进 <code>q1</code>（脑袋记住刚剥的是 0）；<code>q1</code> 右扫跳过所有 <code>0,1</code> 直到撞右端 <code>◊</code>，再往左退 1 格进入 <code>q3</code> 验最后一个字符！'
+      },
+      {
+        title: '③ 镜像下轨：剥左 1 验右 1',
+        nodes: ['q0','q1','q3','q2','q4'], newNodes: ['q2','q4'], edges: ['p01','p11','p13','p02','p22','p24'], newEdges: ['p02','p22','p24'],
+        coach: '<strong>第 3 步（对称复制下半边“记住 1”轨道）：</strong>跟刚才完全镜像！<code>q0</code> 读到 <code>1</code> 擦成 <code>◊</code> 进 <code>q2</code>，扫到右端 <code>◊</code> 左退 1 格进 <code>q4</code>。对称问题这么画最省脑力！'
+      },
+      {
+        title: '④ 校验汇合 & 倒车回左',
+        nodes: ['q0','q1','q3','q2','q4','q5'], newNodes: ['q5'], edges: ['p01','p11','p13','p02','p22','p24','p35','p45','p55','p50'], newEdges: ['p35','p45','p55','p50'],
+        coach: '<strong>第 4 步（验证右端并合流倒车）：</strong><code>q3</code> 只许看见 <code>0</code>（擦成 <code>◊</code> 左移汇入 <code>q5</code>），<code>q4</code> 只许看见 <code>1</code>（擦成 <code>◊</code> 左移汇入 <code>q5</code>）。妙处在这：如果输入是奇数串如 <code>010</code>，剥到只剩 <code>1</code> 时左端擦空了，<code>q3</code> 退回来撞到 <code>◊</code> 没路可走，自动拒绝！<code>q5</code> 左扫到头撞 <code>◊</code> 右移回 <code>q0</code>。'
+      },
+      {
+        title: '⑤ 接剥光出口 q6',
+        nodes: ['q0','q1','q3','q2','q4','q5','q6'], newNodes: ['q6'], edges: ['p01','p11','p13','p02','p22','p24','p35','p45','p55','p50','p06'], newEdges: ['p06'],
+        coach: '<strong>第 5 步（空串/全部剥光出口）：</strong>当所有字符成对剥光（或初始就是空串 <code>λ</code>）时，<code>q0</code> 脚下就是 <code>◊</code>，直接 <code>◊,◊,R</code> 进双圈终态 <code>q6</code>！（注：如果题目写非空 <code>w∈{0,1}⁺</code>，再在 <code>q0</code> 前拆一个纯判首字符的起始态即可。）'
+      },
+      {
+        title: '⑥ 完稿与排雷',
+        nodes: ['q0','q1','q3','q2','q4','q5','q6'], newNodes: [], edges: ['p01','p11','p13','p02','p22','p24','p35','p45','p55','p50','p06'], newEdges: [],
+        coach: '<strong>第 6 步（排雷测试）：</strong>用下方按钮试跑 <code>0110</code>、空串 <code>λ</code>、奇数串 <code>010</code> 和错串 <code>0101</code>，看看它们都在哪一步准确停机。'
+      }
+    ]
+  },
+  {
+    name: '实战 3（套路 C · HW5 Q3）：f(w) = wᴿ',
+    vb: [680, 325],
+    R: 20,
+    start: 'q0',
+    accept: new Set(['q6']),
+    isFunc: true,
+    presets: [
+      { w: '011', tag: '011 → 110' },
+      { w: '1010', tag: '1010 → 0101' },
+      { w: '0', tag: '0 → 0' },
+      { w: '11001', tag: '11001 → 10011' }
+    ],
+    nodes: [
+      { id: 'q0', x: 85,  y: 134, start: true },
+      { id: 'q1', x: 225, y: 134 },
+      { id: 'q2', x: 390, y: 74 },
+      { id: 'q3', x: 390, y: 194 },
+      { id: 'q4', x: 555, y: 134 },
+      { id: 'q5', x: 150, y: 276 },
+      { id: 'q6', x: 305, y: 276, accept: true }
+    ],
+    edges: [
+      { id: 'r00', from: 'q0', to: 'q0', type: 'loop', dir: 'top', keys: ['q0,0','q0,1'], lines: ['0,0,R | 1,1,R'] },
+      { id: 'r01', from: 'q0', to: 'q1', type: 'line', keys: ['q0,◊'], lines: ['◊, #, L'], lx: 155, ly: 125 },
+      { id: 'r11', from: 'q1', to: 'q1', type: 'loop', dir: 'top', keys: ['q1,X'], lines: ['X, X, L'] },
+      { id: 'r12', from: 'q1', to: 'q2', type: 'line', keys: ['q1,0'], lines: ['0, X, R'], lx: 298, ly: 92 },
+      { id: 'r13', from: 'q1', to: 'q3', type: 'line', keys: ['q1,1'], lines: ['1, X, R'], lx: 298, ly: 176 },
+      { id: 'r22', from: 'q2', to: 'q2', type: 'loop', dir: 'top', keys: ['q2,X','q2,#','q2,0','q2,1'], lines: ['X,X,R | #,#,R', '0,0,R | 1,1,R'] },
+      { id: 'r33', from: 'q3', to: 'q3', type: 'loop', dir: 'bottom', keys: ['q3,X','q3,#','q3,0','q3,1'], lines: ['X,X,R | #,#,R', '0,0,R | 1,1,R'] },
+      { id: 'r24', from: 'q2', to: 'q4', type: 'line', keys: ['q2,◊'], lines: ['◊, 0, L'], lx: 482, ly: 92 },
+      { id: 'r34', from: 'q3', to: 'q4', type: 'line', keys: ['q3,◊'], lines: ['◊, 1, L'], lx: 482, ly: 176 },
+      { id: 'r44', from: 'q4', to: 'q4', type: 'loop', dir: 'right', keys: ['q4,0','q4,1'], lines: ['0,0,L', '1,1,L'] },
+      { id: 'r41', from: 'q4', to: 'q1', type: 'line', keys: ['q4,#'], lines: ['#,#,L'], lx: 390, ly: 126 },
+      { id: 'r15', from: 'q1', to: 'q5', type: 'line', keys: ['q1,◊'], lines: ['◊, ◊, R'], lx: 162, ly: 212 },
+      { id: 'r55', from: 'q5', to: 'q5', type: 'loop', dir: 'left', keys: ['q5,X'], lines: ['X, ◊, R'] },
+      { id: 'r56', from: 'q5', to: 'q6', type: 'line', keys: ['q5,#'], lines: ['#, ◊, R'], lx: 228, ly: 298 }
+    ],
+    delta: {
+      'q0,0':['q0','0','R'], 'q0,1':['q0','1','R'], 'q0,◊':['q1','#','L'],
+      'q1,X':['q1','X','L'], 'q1,0':['q2','X','R'], 'q1,1':['q3','X','R'], 'q1,◊':['q5','◊','R'],
+      'q2,X':['q2','X','R'], 'q2,#':['q2','#','R'], 'q2,0':['q2','0','R'], 'q2,1':['q2','1','R'], 'q2,◊':['q4','0','L'],
+      'q3,X':['q3','X','R'], 'q3,#':['q3','#','R'], 'q3,0':['q3','0','R'], 'q3,1':['q3','1','R'], 'q3,◊':['q4','1','L'],
+      'q4,0':['q4','0','L'], 'q4,1':['q4','1','L'], 'q4,#':['q1','#','L'],
+      'q5,X':['q5','◊','R'], 'q5,#':['q6','◊','R']
+    },
+    stages: [
+      {
+        title: '① 审函数机 + 立墙',
+        nodes: ['q0'], newNodes: ['q0'], edges: ['r00'], newEdges: ['r00'],
+        coach: '<strong>第 1 步（函数机要求 + 先立隔离墙）：</strong>因为要输出 <code>f(w)=wᴿ</code>，最后纸带只能剩 <code>wᴿ</code> 且读写头必须停在最左端。选<strong>套路 C（立墙搬运）</strong>，定辅助符号 <code>X, #</code>。先画 <code>q0</code> 自环向右跑过整个原串。'
+      },
+      {
+        title: '② 落墙 # + 左抓字符',
+        nodes: ['q0','q1'], newNodes: ['q1'], edges: ['r00','r01','r11'], newEdges: ['r01','r11'],
+        coach: '<strong>第 2 步（到末尾立墙 <code>#</code> 并折返抓字符）：</strong><code>q0</code> 撞到 <code>◊</code> 时写入分隔墙 <code>#</code> 并左退进 <code>q1</code>。<code>q1</code> 从右往左寻找“还没搬走的字符”，所以给它加自环 <code>X, X, L</code> 跳过已经搬走的占位符。'
+      },
+      {
+        title: '③ 双轨记住 0 或 1',
+        nodes: ['q0','q1','q2','q3'], newNodes: ['q2','q3'], edges: ['r00','r01','r11','r12','r13','r22','r33'], newEdges: ['r12','r13','r22','r33'],
+        coach: '<strong>第 3 步（套积木 ②：用平行状态当 1-bit 记忆）：</strong><code>q1</code> 抓到 <code>0</code> 就改 <code>X</code> 走上轨 <code>q2</code>；抓到 <code>1</code> 就改 <code>X</code> 走下轨 <code>q3</code>。两条轨道各自带着记忆往右跨过 <code>X, #, 0, 1</code> 直奔最右端空白。'
+      },
+      {
+        title: '④ 写入右侧再倒回 #',
+        nodes: ['q0','q1','q2','q3','q4'], newNodes: ['q4'], edges: ['r00','r01','r11','r12','r13','r22','r33','r24','r34','r44','r41'], newEdges: ['r24','r34','r44','r41'],
+        coach: '<strong>第 4 步（写字并倒车回墙 <code>#</code>）：</strong>上轨 <code>q2</code> 撞 <code>◊</code> 写 <code>0</code>、下轨 <code>q3</code> 撞 <code>◊</code> 写 <code>1</code>，写完都汇入 <code>q4</code> 往左退；<code>q4</code> 跳过刚写好的 <code>0,1</code>，一撞到墙 <code>#</code> 就左退 1 格回 <code>q1</code> 抓下一个字符！'
+      },
+      {
+        title: '⑤ 从左擦净 X,# 归位',
+        nodes: ['q0','q1','q2','q3','q4','q5','q6'], newNodes: ['q5','q6'], edges: ['r00','r01','r11','r12','r13','r22','r33','r24','r34','r44','r41','r15','r55','r56'], newEdges: ['r15','r55','r56'],
+        coach: '<strong>第 5 步（函数机专属清理与精准停头！）：</strong>当全部原字符都搬完后，<code>q1</code> 往左跳过 <code>X</code> 会撞到最左端空白 <code>◊</code>！这时右移一格进清理态 <code>q5</code>，把所有的 <code>X</code> 擦成 <code>◊</code> 右移，最后把墙 <code>#</code> 也擦成 <code>◊</code> 右移 1 格进双圈 <code>q6</code>——读写头<strong>正好停在 <code>wᴿ</code> 第 1 个字符上</strong>！'
+      },
+      {
+        title: '⑥ 完稿与单字符检查',
+        nodes: ['q0','q1','q2','q3','q4','q5','q6'], newNodes: [], edges: ['r00','r01','r11','r12','r13','r22','r33','r24','r34','r44','r41','r15','r55','r56'], newEdges: [],
+        coach: '<strong>第 6 步（排雷收官）：</strong>必测长度=1 的边界串 <code>0</code>！跑完正好只剩 <code>0</code> 且头指着 <code>0</code>，再测 <code>011 → 110</code> 和 <code>1010 → 0101</code>，全部干净过关！'
+      }
+    ]
+  },
+  {
+    name: '实战 4（套路 D · Lec9 Ex 9.10）：f(x) = 2x',
+    vb: [620, 260],
+    R: 20,
+    start: 'q0',
+    accept: new Set(['q3']),
+    isFunc: true,
+    presets: [
+      { w: '11', tag: '11 (2→4)' },
+      { w: '1', tag: '1 (1→2)' },
+      { w: '111', tag: '111 (3→6)' },
+      { w: '', tag: 'λ (0→0)' }
+    ],
+    nodes: [
+      { id: 'q0', x: 95,  y: 108, start: true },
+      { id: 'q1', x: 285, y: 108 },
+      { id: 'q2', x: 485, y: 108 },
+      { id: 'q3', x: 180, y: 208, accept: true }
+    ],
+    edges: [
+      { id: 'd00', from: 'q0', to: 'q0', type: 'loop', dir: 'top', keys: ['q0,1'], lines: ['1, $, R'] },
+      { id: 'd01', from: 'q0', to: 'q1', type: 'line', keys: ['q0,◊'], lines: ['◊, ◊, L'], lx: 190, ly: 96 },
+      { id: 'd11', from: 'q1', to: 'q1', type: 'loop', dir: 'top', keys: ['q1,1'], lines: ['1, 1, L'] },
+      { id: 'd12', from: 'q1', to: 'q2', type: 'line', keys: ['q1,$'], lines: ['$, 1, R'], lx: 385, ly: 96 },
+      { id: 'd22', from: 'q2', to: 'q2', type: 'loop', dir: 'top', keys: ['q2,1'], lines: ['1, 1, R'] },
+      { id: 'd21', from: 'q2', to: 'q1', type: 'quad', cx: 385, cy: 215, keys: ['q2,◊'], lines: ['◊, 1, L'], lx: 385, ly: 192 },
+      { id: 'd13', from: 'q1', to: 'q3', type: 'line', keys: ['q1,◊'], lines: ['◊, ◊, R'], lx: 205, ly: 155 }
+    ],
+    delta: {
+      'q0,1':['q0','$','R'], 'q0,◊':['q1','◊','L'],
+      'q1,1':['q1','1','L'], 'q1,$':['q2','1','R'], 'q1,◊':['q3','◊','R'],
+      'q2,1':['q2','1','R'], 'q2,◊':['q1','1','L']
+    },
+    stages: [
+      {
+        title: '① 一元全染 $',
+        nodes: ['q0'], newNodes: ['q0'], edges: ['d00'], newEdges: ['d00'],
+        coach: '<strong>第 1 步（选套路 D · 染色翻倍，来自讲义 Ex 9.10 P90–93）：</strong>输入是一元串 <code>1ˣ</code>，输出 <code>1²ˣ</code> 且头停最左。思路是先把所有输入的 <code>1</code> 染成待翻倍标记 <code>$</code>，所以 <code>q0</code> 用自环 <code>1, $, R</code> 一路扫完原串！'
+      },
+      {
+        title: '② 掉头找最右 $',
+        nodes: ['q0','q1'], newNodes: ['q1'], edges: ['d00','d01','d11'], newEdges: ['d01','d11'],
+        coach: '<strong>第 2 步（染完掉头进入主控态 <code>q1</code>）：</strong><code>q0</code> 撞到右端空白 <code>◊</code> 说明全染完了，于是 <code>◊, ◊, L</code> 左退一格进 <code>q1</code>。之后每次去末尾补完 <code>1</code> 倒车回来都会先经过新补的 <code>1</code>，所以给 <code>q1</code> 加左移自环 <code>1, 1, L</code> 跳过它们，专心寻找还没还原的最右 <code>$</code>。'
+      },
+      {
+        title: '③ 还原 $ 去末尾',
+        nodes: ['q0','q1','q2'], newNodes: ['q2'], edges: ['d00','d01','d11','d12','d22'], newEdges: ['d12','d22'],
+        coach: '<strong>第 3 步（消耗 1 个 <code>$</code>，去右边还它两个 <code>1</code>）：</strong><code>q1</code> 一旦摸到 <code>$</code>，就把它还原成 <code>1</code>（代表原来的那 1 个），同时右移进 <code>q2</code> 去末尾补第 2 个 <code>1</code>！在到达右端空白前会穿过中间所有的 <code>1</code>，所以 <code>q2</code> 加自环 <code>1, 1, R</code>。'
+      },
+      {
+        title: '④ 末尾补 1 闭环',
+        nodes: ['q0','q1','q2'], newNodes: [], edges: ['d00','d01','d11','d12','d22','d21'], newEdges: ['d21'],
+        coach: '<strong>第 4 步（在末尾空白写入第 2 个 <code>1</code> 并倒车闭环）：</strong><code>q2</code> 撞到最右端空白 <code>◊</code> 后，写下 <code>1</code> 并立刻左退回 <code>q1</code>（<code>◊, 1, L</code>）！这样每还原 1 个 <code>$→1</code> 就在最右多长出 1 个 <code>1</code>，总数自然翻倍！'
+      },
+      {
+        title: '⑤ 撞左 ◊ 精准停头',
+        nodes: ['q0','q1','q2','q3'], newNodes: ['q3'], edges: ['d00','d01','d11','d12','d22','d21','d13'], newEdges: ['d13'],
+        coach: '<strong>第 5 步（无需额外清理，一步停首字符！）：</strong>所有 <code>$</code> 都已被现场改回 <code>1</code>，纸带上零辅助符残留！当 <code>q1</code> 左扫跳过全部 <code>1</code> 撞见最左端空白 <code>◊</code> 时，只需 <code>◊, ◊, R</code> 右移 1 格进双圈终态 <code>q3</code>——读写头<strong>正好落在第一个 <code>1</code> 上</strong>！'
+      },
+      {
+        title: '⑥ 完稿与逐帧排雷',
+        nodes: ['q0','q1','q2','q3'], newNodes: [], edges: ['d00','d01','d11','d12','d22','d21','d13'], newEdges: [],
+        coach: '<strong>第 6 步（排雷收官，完全对齐 <code>lec9.pdf</code> P93 原图！）：</strong>用下面排雷台试试 <code>11 → 1111</code>、<code>1 → 11</code>，顺便试一下空串 <code>λ (0) → λ (0)</code>：因为 <code>q0</code> 撞 <code>◊</code> 退一步再被 <code>q1</code> 右移回原位，连 <code>f(0)=0</code> 也天然成立！'
+      }
+    ]
+  }
+];
+
+let curBld = 0, curStage = 0, bldTrace = null, bldFrameIdx = 0, bldTimer = null;
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function drawBuilderSvg(b, stageIdx, liveFrame) {
+  const st = b.stages[stageIdx];
+  const isComplete = (stageIdx === b.stages.length - 1);
+  const showNodes = new Set(st.nodes);
+  const newNodes = new Set(st.newNodes);
+  const showEdges = new Set(st.edges);
+  const newEdges = new Set(st.newEdges);
+  const [vw, vh] = b.vb;
+  const R = b.R;
+  const nmap = {};
+  for (const n of b.nodes) nmap[n.id] = n;
+
+  let out = `<defs>
+    <marker id="ba-def" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/></marker>
+    <marker id="ba-new" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#ea580c"/></marker>
+    <marker id="ba-st" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1e293b"/></marker>
+  </defs>`;
+
+  for (const e of b.edges) {
+    if (!showEdges.has(e.id)) continue;
+    const isNew = newEdges.has(e.id) || (isComplete && liveFrame && liveFrame.edgeKey && e.keys.includes(liveFrame.edgeKey));
+    const stroke = isNew ? '#ea580c' : '#475569';
+    const sw = isNew ? 2.4 : 1.5;
+    const mark = isNew ? 'url(#ba-new)' : 'url(#ba-def)';
+    const n1 = nmap[e.from], n2 = nmap[e.to];
+    let d = '', lx = e.lx, ly = e.ly, anchor = 'middle';
+
+    if (e.type === 'loop') {
+      const x = n1.x, y = n1.y;
+      if (e.dir === 'top') {
+        d = `M ${x - 9} ${y - R + 2} C ${x - 24} ${y - R - 34}, ${x + 24} ${y - R - 34}, ${x + 9} ${y - R - 1}`;
+        lx = x;
+        ly = y - R - 30 - (e.lines.length - 1) * 13;
+      } else if (e.dir === 'bottom') {
+        d = `M ${x - 9} ${y + R - 2} C ${x - 24} ${y + R + 34}, ${x + 24} ${y + R + 34}, ${x + 9} ${y + R + 1}`;
+        lx = x;
+        ly = y + R + 40;
+      } else if (e.dir === 'left') {
+        d = `M ${x - R + 2} ${y - 9} C ${x - R - 38} ${y - 24}, ${x - R - 38} ${y + 24}, ${x - R - 1} ${y + 9}`;
+        lx = x - R - 34;
+        ly = y + 4 - (e.lines.length - 1) * 6;
+        anchor = 'end';
+      } else {
+        d = `M ${x + R - 2} ${y - 9} C ${x + R + 38} ${y - 24}, ${x + R + 38} ${y + 24}, ${x + R + 1} ${y + 9}`;
+        lx = x + R + 34;
+        ly = y + 4 - (e.lines.length - 1) * 6;
+        anchor = 'start';
+      }
+    } else if (e.type === 'line') {
+      const dx = n2.x - n1.x, dy = n2.y - n1.y, len = Math.hypot(dx, dy) || 1;
+      const sx = n1.x + dx / len * R, sy = n1.y + dy / len * R;
+      const ex = n2.x - dx / len * (R + 5), ey = n2.y - dy / len * (R + 5);
+      d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+    } else {
+      const d1x = e.cx - n1.x, d1y = e.cy - n1.y, l1 = Math.hypot(d1x, d1y) || 1;
+      const d2x = n2.x - e.cx, d2y = n2.y - e.cy, l2 = Math.hypot(d2x, d2y) || 1;
+      const sx = n1.x + d1x / l1 * R, sy = n1.y + d1y / l1 * R;
+      const ex = n2.x - d2x / l2 * (R + 5), ey = n2.y - d2y / l2 * (R + 5);
+      d = `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${e.cx} ${e.cy} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+    }
+    out += `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${sw}" marker-end="${mark}"/>`;
+    const tc = isNew ? '#c2410c' : '#1e293b';
+    e.lines.forEach((line, idx) => {
+      out += `<text x="${lx}" y="${ly + idx * 13}" text-anchor="${anchor}" font-family="var(--mono)" font-size="11.5" font-weight="700" fill="${tc}" stroke="#fcfcfd" stroke-width="3" paint-order="stroke">${esc(line)}</text>`;
+    });
+  }
+
+  for (const n of b.nodes) {
+    if (!showNodes.has(n.id)) continue;
+    if (n.start) {
+      out += `<line x1="${n.x - R - 26}" y1="${n.y}" x2="${n.x - R - 4}" y2="${n.y}" stroke="#1e293b" stroke-width="1.6" marker-end="url(#ba-st)"/>`;
+    }
+    const isNew = newNodes.has(n.id);
+    const isLive = isComplete && liveFrame && liveFrame.st === n.id;
+    let fill = '#ffffff', stroke = '#1e293b', sw = 1.6, tf = '#0f172a';
+    if (n.accept) { fill = '#ecfdf5'; stroke = '#047857'; tf = '#047857'; }
+    if (isNew) { fill = n.accept ? '#dcfce7' : '#fff7ed'; stroke = '#ea580c'; sw = 2.4; tf = '#c2410c'; }
+    else if (isLive) {
+      sw = 2.5;
+      if (liveFrame.haltStatus === 'acc') { fill = '#dcfce7'; stroke = '#047857'; tf = '#065f46'; }
+      else if (liveFrame.haltStatus === 'rej') { fill = '#fee2e2'; stroke = '#b91c1c'; tf = '#991b1b'; }
+      else { fill = '#dbeafe'; stroke = '#1d4ed8'; tf = '#1e3a8a'; }
+    }
+    out += `<circle cx="${n.x}" cy="${n.y}" r="${R}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    if (n.accept) out += `<circle cx="${n.x}" cy="${n.y}" r="${R - 4}" fill="none" stroke="${stroke}" stroke-width="1.3"/>`;
+    out += `<text x="${n.x}" y="${n.y + 4.5}" text-anchor="middle" font-family="var(--mono)" font-size="12.5" font-weight="700" fill="${tf}">${esc(n.id)}</text>`;
+  }
+  return `<svg viewBox="0 0 ${vw} ${vh}" xmlns="http://www.w3.org/2000/svg">${out}</svg>`;
+}
+
+function simBuilder(b, rawInp) {
+  const inp = (rawInp ?? '').trim();
+  const tape = {};
+  for (let i = 0; i < inp.length; i++) tape[i] = inp[i];
+  let head = 0, st = b.start, steps = 0;
+  const frames = [{
+    t: 0,
+    tape: { ...tape },
+    head,
+    st,
+    rule: '初始配置：输入已写入纸带，读写头指在最左字符',
+    edgeKey: null,
+    haltStatus: null
+  }];
+  while (steps < 300) {
+    const sym = tape[head] || B;
+    const key = `${st},${sym}`;
+    const tr = b.delta[key];
+    if (!tr) {
+      const ok = b.accept.has(st);
+      const last = frames[frames.length - 1];
+      last.haltStatus = ok ? 'acc' : 'rej';
+      last.rule = (steps ? last.rule + ' ｜ ' : '') + (ok ? `停在终态 ${st} → ACCEPT` : `在 ${st} 读到 ${sym} 无定义边 → 停机拒绝`);
+      return { input: inp, status: ok ? 'acc' : 'rej', tape: { ...tape }, head, st, steps, frames };
+    }
+    tape[head] = tr[1];
+    const prevSt = st;
+    st = tr[0];
+    head += (tr[2] === 'R' ? 1 : -1);
+    steps++;
+    const isAcc = b.accept.has(st);
+    const ruleTxt = `δ(${prevSt}, ${sym}) = (${st}, ${tr[1]}, ${tr[2]})`;
+    frames.push({
+      t: steps,
+      tape: { ...tape },
+      head,
+      st,
+      rule: isAcc ? `经 ${ruleTxt} 进入终态 ${st} → ACCEPT` : ruleTxt,
+      edgeKey: key,
+      haltStatus: isAcc ? 'acc' : null
+    });
+    if (isAcc) {
+      return { input: inp, status: 'acc', tape: { ...tape }, head, st, steps, frames };
+    }
+  }
+  const last = frames[frames.length - 1];
+  last.haltStatus = 'rej';
+  last.rule = '超过 300 步（疑似死循环）';
+  return { input: inp, status: 'rej', tape: { ...tape }, head, st, steps, frames };
+}
+
+function bldStopPlay() {
+  if (bldTimer) { clearInterval(bldTimer); bldTimer = null; }
+}
+
+function loadBuilder(idx, stage = 0) {
+  bldStopPlay();
+  curBld = idx;
+  curStage = stage;
+  const b = BUILDERS[curBld];
+  document.getElementById('bld-inp').value = b.presets[0].w;
+  renderBuilder();
+  runBldTest(b.presets[0].w);
+}
+
+function moveStage(delta) {
+  bldStopPlay();
+  const b = BUILDERS[curBld];
+  const nx = curStage + delta;
+  if (nx >= 0 && nx < b.stages.length) {
+    curStage = nx;
+    renderBuilder();
+  }
+}
+
+function renderBuilder() {
+  const b = BUILDERS[curBld];
+  document.getElementById('bld-probs').innerHTML = BUILDERS.map((x, i) =>
+    `<button class="btn ${i===curBld?'on':''}" onclick="loadBuilder(${i}, 0)">${x.name}</button>`
+  ).join('');
+  document.getElementById('bld-stage-btns').innerHTML = b.stages.map((s, i) =>
+    `<button class="btn ${i===curStage?'orange':''}" onclick="bldStopPlay();curStage=${i};renderBuilder()">${s.title}</button>`
+  ).join('');
+  const liveFrame = bldTrace ? bldTrace.frames[bldFrameIdx] : null;
+  document.getElementById('bld-svg').innerHTML = drawBuilderSvg(b, curStage, liveFrame);
+  document.getElementById('bld-coach').innerHTML = b.stages[curStage].coach;
+  document.getElementById('bld-prev').disabled = (curStage === 0);
+  document.getElementById('bld-next').disabled = (curStage === b.stages.length - 1);
+  document.getElementById('bld-step-lbl').textContent = `构图进度：第 ${curStage + 1} / ${b.stages.length} 步`;
+  document.getElementById('bld-presets').innerHTML = b.presets.map(p =>
+    `<button class="btn" onclick="document.getElementById('bld-inp').value='${p.w}';runBldTest('${p.w}')">${p.tag}</button>`
+  ).join('');
+}
+
+function runBldTest(forceW) {
+  bldStopPlay();
+  const b = BUILDERS[curBld];
+  const w = forceW !== undefined ? forceW : document.getElementById('bld-inp').value;
+  bldTrace = simBuilder(b, w);
+  bldFrameIdx = bldTrace.frames.length - 1;
+  renderBldTape();
+}
+
+function bldStepTape(delta) {
+  bldStopPlay();
+  if (!bldTrace) return;
+  const nx = bldFrameIdx + delta;
+  if (nx >= 0 && nx < bldTrace.frames.length) {
+    bldFrameIdx = nx;
+    renderBldTape();
+  }
+}
+
+function bldJumpTape(idx) {
+  bldStopPlay();
+  if (!bldTrace) return;
+  bldFrameIdx = Math.max(0, Math.min(bldTrace.frames.length - 1, idx));
+  renderBldTape();
+}
+
+function bldTogglePlay() {
+  if (!bldTrace) return;
+  if (bldTimer) {
+    bldStopPlay();
+    renderBldTape();
+    return;
+  }
+  if (bldFrameIdx >= bldTrace.frames.length - 1) {
+    bldFrameIdx = 0;
+    renderBldTape();
+  }
+  bldTimer = setInterval(() => {
+    if (bldFrameIdx < bldTrace.frames.length - 1) {
+      bldFrameIdx++;
+      renderBldTape();
+    } else {
+      bldStopPlay();
+      renderBldTape();
+    }
+  }, 450);
+  renderBldTape();
+}
+
+function renderBldTape() {
+  if (!bldTrace) return;
+  const b = BUILDERS[curBld];
+  const f = bldTrace.frames[bldFrameIdx];
+  const lastIdx = bldTrace.frames.length - 1;
+  const keys = Object.keys(f.tape).map(Number).filter(k => f.tape[k] !== B);
+  const lo = Math.min(-1, ...keys, f.head - 1);
+  const hi = Math.max(4, ...keys, f.head + 1);
+  let cells = '';
+  for (let i = lo; i <= hi; i++) {
+    const ch = f.tape[i] || B;
+    const isH = i === f.head;
+    cells += `<div class="tcell-box"><div class="tcell ${ch===B?'blank':''} ${isH?'head':''}">${esc(ch)}</div><div class="thead-ptr">${isH ? '▲ ' + esc(f.st) : ''}</div></div>`;
+  }
+  const badge = bldTrace.status === 'acc'
+    ? '<span class="pill p-acc">最终判定：HALT &amp; ACCEPT ✓</span>'
+    : '<span class="pill p-rej">最终判定：HALT &amp; REJECT ✗</span>';
+  const outStr = keys.sort((a,c)=>a-c).map(k => f.tape[k]).join('') || '（全空白）';
+  const headCh = f.tape[f.head] || B;
+  document.getElementById('bld-test-out').innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px;">
+      <span>输入：<code>${esc(bldTrace.input || 'λ')}</code></span>
+      ${badge}
+      <span>当前帧：<b>第 ${f.t} / ${lastIdx} 步</b> · 状态：<code>${esc(f.st)}</code> · 纸带：<code>${esc(outStr)}</code>（头指 <code>${esc(headCh)}</code>）</span>
+    </div>
+    <div class="tape-row">${cells}</div>
+    <div style="font-size:12.5px;color:#334155;margin-bottom:8px;">本步动作：<code>${esc(f.rule)}</code></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+      <button class="btn" ${bldFrameIdx===0?'disabled':''} onclick="bldJumpTape(0)">⏮ 起点 (t=0)</button>
+      <button class="btn" ${bldFrameIdx===0?'disabled':''} onclick="bldStepTape(-1)">← 纸带退一步</button>
+      <button class="btn on" ${bldFrameIdx===lastIdx?'disabled':''} onclick="bldStepTape(1)">纸带前进一步 →</button>
+      <button class="btn orange" onclick="bldTogglePlay()">${bldTimer ? '⏸ 暂停' : '▶ 自动演练'}</button>
+      <button class="btn" ${bldFrameIdx===lastIdx?'disabled':''} onclick="bldJumpTape(${lastIdx})">⏭ 终态 (t=${lastIdx})</button>
+    </div>
+  `;
+  if (curStage === b.stages.length - 1) {
+    document.getElementById('bld-svg').innerHTML = drawBuilderSvg(b, curStage, f);
+  }
+}
+
+// ==================== SECTION 5: MINI TRAP QUIZ ====================
+const QUIZZES = [
+  {
+    q: 'Q1. 在画 L = { aⁿbⁿcⁿ } 收尾阶段时，能把 y,y,R 和 z,z,R 写在同一个状态的自环里吗？',
+    opts: [
+      '可以，只要 y 和 z 都是划掉的标记，一个状态全跳过就行',
+      '不行！必须先用 q4 只跳 y，见到 z 再进 q5 只跳 z，否则会误收 abcb'
+    ],
+    ans: 1,
+    exp: '如果同一自环既跳 y 又跳 z，输入 abcb 在划完 1 套 a,b,c 后变成 x y z b（或 aabbcc 错序成 a b c b 时先划 x y z），会在同一个圈里来回跨过混杂的 y 和 z！按顺序分开才能保证先全 y 后全 z。'
+  },
+  {
+    q: 'Q2. 画函数机 f(w) = wᴿ 时不允许用 Stay (S)，那怎么保证读写头最后精准停在结果最左第 1 个字符上？',
+    opts: [
+      '擦除左侧所有 X 和墙 # 后，最后用 #, ◊, R 进终态——右移 1 格恰好踏在结果首格上',
+      '在终态 q6 上自己画一条自环停在原地不动'
+    ],
+    ans: 0,
+    exp: '既要进终态又要停在结果首字符，诀窍永远是“站在它左边一格（左端空白 ◊ 或刚擦掉的墙 #），然后用 R 迈一格进终态”。且记住终态绝不能有自环或任何出边！'
+  },
+  {
+    q: 'Q3. 在构造 aⁿbⁿ 时，如果图省事把划掉的 b 直接擦成空白 ◊（而不是 y）会出什么问题？',
+    opts: [
+      '完全没问题，纸带还更干净',
+      '纸带中间会被劈出空洞 ◊，下一轮从 a 往右扫找 b 时一撞到这个 ◊ 就以为到纸带尽头了'
+    ],
+    ans: 1,
+    exp: '只有在“只剥最外端”（如回文剥洋葱、截断减法）时才能直接擦 ◊；只要要穿过已划记的符号去配对里面的符号，就必须用 y / x 等非空白辅助符占位。'
+  }
+];
+
+function renderQuizzes() {
+  document.getElementById('quiz-host').innerHTML = QUIZZES.map((item, qi) => `
+    <div class="quiz-q" id="qq-${qi}">
+      <div><strong>${item.q}</strong></div>
+      <div class="quiz-opts">
+        ${item.opts.map((op, oi) => `<button class="qbtn" onclick="pickQuiz(${qi}, ${oi})">${String.fromCharCode(65+oi)}. ${op}</button>`).join('')}
+      </div>
+      <div class="qfb" id="qfb-${qi}"></div>
+    </div>
+  `).join('');
+}
+
+function pickQuiz(qi, oi) {
+  const item = QUIZZES[qi];
+  const btns = document.querySelectorAll(`#qq-${qi} .qbtn`);
+  btns.forEach((b, idx) => {
+    b.className = 'qbtn' + (idx === item.ans ? ' right' : (idx === oi ? ' wrong' : ''));
+  });
+  const fb = document.getElementById(`qfb-${qi}`);
+  fb.style.display = 'block';
+  fb.style.background = oi === item.ans ? 'var(--ok-soft)' : 'var(--bad-soft)';
+  fb.style.color = oi === item.ans ? '#065f46' : '#991b1b';
+  fb.textContent = (oi === item.ans ? '✓ 正确！' : '✗ 再想一下：') + item.exp;
+}
+
+renderPat(0);
+loadBuilder(0, 0);
+renderQuizzes();
+</script>
+</body>
+</html>
