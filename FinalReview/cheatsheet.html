@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSCI3130 期末双面 A4 Cheat Sheet（Lec 6–10 考纲 + 示范英文答案）</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  :root {
+    --ink: #1a232b;
+    --ink-2: #36434f;
+    --muted: #5f6d78;
+    --accent: #0f5c5c;
+    --accent-soft: #edf6f6;
+    --warn: #b33224;
+    --warn-soft: #fdf2f0;
+    --ans: #1d4e89;
+    --ans-soft: #f2f6fc;
+    --rule: #d4dce2;
+    --bg-code: #eff3f6;
+    --fs: 6.85pt;
+    --lh: 1.21;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #e3e6e8;
+    color: var(--ink);
+    font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    overflow-x: auto;
+  }
+  .toolbar {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 20px;
+    background: rgba(24, 34, 41, .95); color: #eef3f5;
+    font-size: 13px; backdrop-filter: blur(8px);
+    box-shadow: 0 3px 14px rgba(0, 0, 0, .18);
+  }
+  .toolbar-left { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+  .toolbar-title { font-weight: 700; }
+  .toolbar-hint { font-size: 12px; color: #a7bac2; }
+  .toolbar-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .tb-btn {
+    border: 1px solid #48606b; background: #23333d; color: #eef4f7;
+    border-radius: 6px; padding: 4px 11px; font-size: 12px; cursor: pointer; text-decoration: none;
+  }
+  .tb-btn:hover { background: #2f4552; }
+  .tb-btn.primary { background: #0f6b6b; border-color: #1c8c8c; font-weight: 700; }
+  .tb-btn.active { background: #c07428; border-color: #d98e40; color: #fff; }
+
+  .sheets-wrap { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 20px 14px 36px; zoom: var(--zoom, 1); transform-origin: top center; }
+  .zoom-group { display: inline-flex; align-items: center; gap: 4px; background: #19252d; border: 1px solid #48606b; border-radius: 6px; padding: 2px 6px; }
+  .zoom-group .tb-btn { border: none; background: transparent; padding: 2px 7px; font-weight: 700; }
+  .zoom-group .tb-btn:hover { background: #2f4552; }
+  .zoom-val { min-width: 42px; text-align: center; font-size: 12px; font-weight: 700; color: #dbe7ec; cursor: pointer; font-variant-numeric: tabular-nums; }
+  .zoom-slider { width: 88px; accent-color: #1c8c8c; cursor: pointer; vertical-align: middle; }
+  .sheet {
+    width: 210mm; height: 297mm;
+    background: #fff;
+    padding: 4.8mm 5.6mm 4.5mm;
+    box-shadow: 0 12px 34px rgba(15, 25, 35, .14);
+    border-radius: 2px;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    page-break-after: always; break-after: page;
+  }
+  .sheet:last-child { page-break-after: auto; break-after: auto; }
+
+  .sheet-hdr {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    border-bottom: 1.35pt solid var(--ink);
+    padding-bottom: 1mm; margin-bottom: 1.8mm; flex-shrink: 0;
+  }
+  .sheet-hdr .title { font-size: 9.4pt; font-weight: 800; color: var(--ink); }
+  .sheet-hdr .title span { color: var(--accent); font-weight: 700; }
+  .sheet-hdr .meta { font-size: 6.7pt; color: var(--muted); font-weight: 600; white-space: nowrap; }
+
+  .cols {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4.4mm; flex: 1; min-height: 0; position: relative;
+  }
+  .cols::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+    width: 0.45pt; background: var(--rule); transform: translateX(-50%);
+  }
+  .col {
+    display: flex; flex-direction: column; gap: 1.55mm;
+    min-width: 0; min-height: 0; font-size: var(--fs); line-height: var(--lh);
+  }
+  #page-2 .col { font-size: 6.45pt; line-height: 1.16; gap: 1.05mm; }
+  #page-2 .ans { font-size: 6.35pt; line-height: 1.16; padding: 0.65mm 1.15mm; }
+  #page-2 .thm, #page-2 .note, #page-2 .tip { font-size: 6.35pt; line-height: 1.16; padding: 0.55mm 1.1mm; }
+  #page-2 table { font-size: 6.1pt; line-height: 1.13; margin: 0.35mm 0 0.45mm; }
+  #page-2 th, #page-2 td { padding: 0.3mm 0.6mm; }
+  #page-2 code { font-size: 6.15pt; }
+  #page-2 .sub { font-size: 6.95pt; margin: 0.75mm 0 0.25mm; }
+
+  .mod { display: flex; flex-direction: column; min-width: 0; }
+  .mod-h {
+    display: flex; align-items: center; justify-content: space-between; gap: 5px;
+    border-bottom: 0.95pt solid var(--accent); padding-bottom: 0.55mm; margin-bottom: 0.8mm;
+  }
+  .mod-h.hot { border-bottom-color: var(--warn); }
+  .mod-title { display: inline-flex; align-items: center; gap: 4.5px; font-size: 8pt; font-weight: 800; color: var(--ink); }
+  .mod-num {
+    display: inline-block; font-size: 6.3pt; font-weight: 800; color: #fff;
+    background: var(--accent); padding: 0.25mm 1.2mm; border-radius: 2px; letter-spacing: .03em;
+  }
+  .mod-h.hot .mod-num { background: var(--warn); }
+  .mod-wt { font-size: 6.3pt; font-weight: 700; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+  .mod-h.hot .mod-wt { color: var(--warn); }
+
+  .sub { font-size: 7.15pt; font-weight: 800; color: var(--accent); margin: 0.95mm 0 0.3mm; }
+  .mod-h + .sub { margin-top: 0.1mm; }
+  .sub.warn { color: var(--warn); }
+  .sub.en { color: var(--ans); }
+
+  ul, ol { margin: 0.2mm 0 0.4mm; padding-left: 3.1mm; }
+  li { margin: 0.28mm 0; }
+  p { margin: 0.3mm 0; }
+  code {
+    font-family: Consolas, 'Cascadia Mono', monospace; font-size: 6.55pt;
+    background: var(--bg-code); color: #163242; padding: 0 0.45mm; border-radius: 2px;
+  }
+  sub, sup { font-size: 76%; line-height: 0; position: relative; vertical-align: baseline; }
+  sup { top: -0.35em; }
+  sub { bottom: -0.2em; }
+  table { width: 100%; border-collapse: collapse; margin: 0.45mm 0 0.6mm; font-size: 6.45pt; line-height: 1.16; }
+  thead tr, tr:first-child { border-top: 0.8pt solid var(--ink-2); border-bottom: 0.5pt solid var(--ink-2); }
+  tr:last-child { border-bottom: 0.7pt solid var(--ink-2); }
+  th, td { padding: 0.38mm 0.7mm; text-align: left; vertical-align: top; border-bottom: 0.3pt solid #e4eaee; }
+  th { background: #f4f7f9; color: var(--ink); font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+
+  .thm {
+    background: var(--accent-soft); border-left: 2pt solid var(--accent);
+    padding: 0.65mm 1.25mm; margin: 0.45mm 0; border-radius: 0 3px 3px 0; font-size: 6.6pt; line-height: 1.19;
+  }
+  .note {
+    background: var(--warn-soft); border-left: 2pt solid var(--warn);
+    padding: 0.6mm 1.25mm; margin: 0.45mm 0; border-radius: 0 3px 3px 0; font-size: 6.6pt; line-height: 1.19;
+  }
+  .tip {
+    background: #f5f8f7; border-left: 1.8pt solid #5c8a85;
+    padding: 0.5mm 1.15mm; margin: 0.35mm 0; border-radius: 0 3px 3px 0; font-size: 6.5pt; line-height: 1.17;
+  }
+  .ans {
+    background: var(--ans-soft); border-left: 2pt solid var(--ans);
+    padding: 0.75mm 1.3mm; margin: 0.5mm 0; border-radius: 0 3px 3px 0;
+    font-family: 'Segoe UI', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    font-size: 6.6pt; line-height: 1.2;
+  }
+  .ans-tag {
+    display: inline-block; font-size: 5.9pt; font-weight: 800; color: #fff;
+    background: var(--ans); padding: 0.12mm 1.05mm; border-radius: 2px; margin-right: 3px; vertical-align: 0.5px;
+  }
+  .hl { color: var(--warn); font-weight: 700; }
+  .ok { color: var(--accent); font-weight: 700; }
+  .em { color: var(--ans); font-weight: 700; }
+
+  .cyk-pair { display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 1.8mm; margin: 0.55mm 0; align-items: start; }
+  .cyk-box { border: 0.6pt solid #c9d5dd; border-radius: 3px; background: #fbfcfd; padding: 0.7mm 0.9mm; }
+  .cyk-cap { font-size: 6pt; font-weight: 700; color: var(--ink); margin-bottom: 0.4mm; line-height: 1.15; }
+  .cyk-tbl { width: 100%; border-collapse: collapse; margin: 0; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 5.75pt; line-height: 1.1; table-layout: fixed; }
+  .cyk-tbl th, .cyk-tbl td { border: 0.45pt solid #cfd8df; padding: 0.35mm 0.25mm; text-align: center; vertical-align: middle; }
+  .cyk-tbl th { background: #edf3f7; color: #1d3c4d; font-weight: 700; }
+  .cyk-tbl td.empty { color: #95a2ab; background: #f8fafb; }
+  .cyk-tbl td.acc { background: #e3f3ec; color: #0f5c43; font-weight: 800; border-color: #7ab89f; }
+  .cyk-tbl td.blank { background: #f2f4f6; color: #c0c8ce; }
+
+  .svg-card { border: 0.6pt solid #c9d5dd; border-radius: 3px; background: #fbfcfd; padding: 0.7mm 0.9mm; margin: 0.5mm 0; }
+  .svg-card .svg-cap { font-size: 6pt; font-weight: 700; color: var(--ink); margin-bottom: 0.35mm; line-height: 1.15; }
+  .svg-card svg { display: block; width: 100%; height: auto; }
+
+  .guard-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8mm 2.6mm; margin-top: 1.1mm; flex-shrink: 0;
+    background: var(--accent-soft); border-left: 2.2pt solid var(--accent);
+    padding: 0.85mm 1.4mm; border-radius: 0 3px 3px 0; font-size: 6.2pt; line-height: 1.15;
+  }
+  body.compact { --fs: 6.45pt; --lh: 1.16; }
+  body.large { --fs: 7.2pt; --lh: 1.25; }
+
+  @media screen and (min-width: 1680px) {
+    .sheets-wrap { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 24px; }
+  }
+  @media print {
+    html, body { background: #fff; overflow: visible !important; }
+    .toolbar { display: none !important; }
+    .sheets-wrap { display: block; padding: 0; gap: 0; zoom: 1 !important; }
+    .sheet { box-shadow: none; border-radius: 0; margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div class="toolbar-left">
+    <span class="toolbar-title">📄 CSCI3130 期末双面 A4 Cheat Sheet（100% Lec 6–10 考纲 · 含示范英文答案 · 严格 2 页）</span>
+    <span class="toolbar-hint">蓝色卡片 [EN MODEL] 可直接按英文骨架誊抄到 1 张双面 A4 手写纸；打印请选 A4 竖向 · 无边距 · 勾选背景图形</span>
+  </div>
+  <div class="toolbar-actions">
+    <a class="tb-btn" href="index.html">← 返回总控台</a>
+    <a class="tb-btn" href="近三年期末真题答案.html">📝 三年真题答案</a>
+    <div class="zoom-group" title="缩放 Cheat Sheet（支持 Ctrl+滚轮 或 快捷键 +/-/0）">
+      <button type="button" class="tb-btn" id="zoom-out" title="缩小 (-)">−</button>
+      <input type="range" class="zoom-slider" id="zoom-slider" min="50" max="250" step="5" value="100" aria-label="缩放比例">
+      <span class="zoom-val" id="zoom-val" title="点击重置为 100%">100%</span>
+      <button type="button" class="tb-btn" id="zoom-in" title="放大 (+)">+</button>
+      <button type="button" class="tb-btn" id="zoom-fit" title="适配当前窗口宽度">适屏</button>
+    </div>
+    <button type="button" class="tb-btn" data-size="compact">紧凑字号</button>
+    <button type="button" class="tb-btn active" data-size="normal">标准字号</button>
+    <button type="button" class="tb-btn" data-size="large">宽松字号</button>
+    <button type="button" class="tb-btn primary" onclick="window.print()">🖨️ 打印 / 导出 2 页 PDF</button>
+  </div>
+</div>
+
+<div class="sheets-wrap">
+
+<!-- ==================== PAGE 1 (FRONT / A 面：Lec 6 CFG/CNF/CYK + Lec 7 PDA/DPDA/LL CFG→NPDA) ==================== -->
+<section class="sheet" id="page-1">
+  <header class="sheet-hdr">
+    <div class="title">CSCI3130 Final Cheat Sheet · <span>A 面（Lec 6 CFG / CNF / CYK ＋ Lec 7 NPDA / DPDA / LL CFG→NPDA）</span></div>
+    <div class="meta">CUHK 2026–27 Final (100% Lec 6–10) · Peter Linz Ch. 6–10 · 1 Double-Sided Handwritten A4</div>
+  </header>
+
+  <div class="cols">
+    <!-- A 面左栏：Lec 6 CFG 化简、CNF/GNF、CYK + 示范英文答案 -->
+    <div class="col">
+      <div class="mod">
+        <div class="mod-h hot">
+          <span class="mod-title"><span class="mod-num">LEC 6</span>CFG 化简、CNF/GNF 与 CYK 算法</span>
+          <span class="mod-wt">10–20 pts · Q1 高频</span>
+        </div>
+
+        <div class="thm">
+          <b>CNF Formal Definition (lec6 p.33):</b> Every production has the form <b><code>A → BC</code></b> (<code>B, C ∈ V</code>) or <b><code>A → a</code></b> (<code>a ∈ T</code>) (for <code>L(G)−{λ}</code>). In CNF, every <code>w∈L(G)</code> of length <code>n≥1</code> takes exactly <b><code>2n−1</code></b> derivation steps.
+        </div>
+
+        <div class="sub warn">1. 化简 → CNF 铁律 5 步（绝不按题面打乱的英文词序做！）</div>
+        <ol>
+          <li><b>Remove λ-productions</b>：求可空变量集 <code>N</code>（含传递：<code>A→BC, B,C∈N ⇒ A∈N</code>）；枚举每条右部可空变量的保留/删除组合，再删所有 <code>X→λ</code>。<b class="hl">⚠️ 会催生新单位规则（如 S→AB, A∈N ⇒ S→B）！</b></li>
+          <li><b>Remove unit productions (<code>A→B</code>)</b>：对每变量求单位闭包 <code>U(A)</code>，将所有 <code>B∈U(A)</code> 的<b>非单位</b>产生式复制给 <code>A</code>，删全部 <code>A→B</code>。</li>
+          <li><b>Remove useless symbols</b>：<b class="hl">① 先求生成集 G</b>（能推纯终结串，删非生成变量及含它们的规则）→ <b class="hl">② 后求可达集 R</b>（从 <code>S</code> BFS，删不可达变量）。<i>反序会漏死规则！</i></li>
+          <li><b>Purify terminals</b>：<b>仅对右部长 ≥ 2</b> 的规则把终结符换成 <code>T<sub>a</sub>→a</code>。<b class="hl">单终结符规则 <code>A→a</code> 原样保留！</b></li>
+          <li><b>Binarize RHS len ≥ 3</b>：<code>A→B₁B₂…B<sub>k</sub></code> 拆成 <code>A→B₁D₁, D₁→B₂D₂, …, D<sub>k−2</sub>→B<sub>k−1</sub>B<sub>k</sub></code>（可复用公共后缀如 <code>V₁→T<sub>b</sub>T<sub>b</sub></code>）。</li>
+        </ol>
+
+        <div class="sub en">2. 示范英文答案 · CNF 转换（2025–26 Q1 &amp; 2023–24 Q1）</div>
+        <div class="ans">
+          <span class="ans-tag">EN MODEL</span><b>2025–26 Q1: Convert <code>S→AB|aB, A→abb|λ, B→bbA</code> to CNF.</b><br>
+          <b>Step 1 (Remove λ-prod.):</b> Nullable set <code>N={A}</code>. Substituting <code>A→λ</code> and deleting <code>A→λ</code> gives: <code>S→AB|B|aB</code>, <code>A→abb</code>, <code>B→bbA|bb</code>.<br>
+          <b>Step 2 (Remove unit prod.):</b> Only unit rule is <code>S→B</code> (<code>U(S)={S,B}</code>). Copy non-unit rules of <code>B</code> to <code>S</code> and delete <code>S→B</code>: <code>S→AB|aB|bbA|bb</code>, <code>A→abb</code>, <code>B→bbA|bb</code>.<br>
+          <b>Step 3 (Useless check):</b> Generating <code>G={S,A,B}</code>; Reachable <code>R={S,A,B}</code>. No useless symbols.<br>
+          <b>Step 4 (Replace terminals in RHS len ≥ 2):</b> Introduce <code>T<sub>a</sub>→a, T<sub>b</sub>→b</code>: <code>S→AB|T<sub>a</sub>B|T<sub>b</sub>T<sub>b</sub>A|T<sub>b</sub>T<sub>b</sub></code>, <code>A→T<sub>a</sub>T<sub>b</sub>T<sub>b</sub></code>, <code>B→T<sub>b</sub>T<sub>b</sub>A|T<sub>b</sub>T<sub>b</sub></code>.<br>
+          <b>Step 5 (Binarize len ≥ 3):</b> Introduce <code>V₁→T<sub>b</sub>T<sub>b</sub></code>. <b>Final CNF:</b> <code>S→AB|T<sub>a</sub>B|V₁A|T<sub>b</sub>T<sub>b</sub></code>, <code>A→T<sub>a</sub>V₁</code>, <code>B→V₁A|T<sub>b</sub>T<sub>b</sub></code>, <code>V₁→T<sub>b</sub>T<sub>b</sub></code>, <code>T<sub>a</sub>→a</code>, <code>T<sub>b</sub>→b</code>. ✓
+        </div>
+        <div class="ans">
+          <span class="ans-tag">EN MODEL</span><b>2023–24 Q1: Simplify &amp; CNF <code>S→aA|aBB, A→aaA|λ, B→bB|bbC, C→B</code>.</b><br>
+          <b>1) λ-removal (<code>N={A}</code>):</b> <code>S→aA|a|aBB, A→aaA|aa, B→bB|bbC, C→B</code>.<br>
+          <b>2) Unit removal (<code>C→B</code>):</b> <code>C→bB|bbC</code>.<br>
+          <b>3) Useless (G then R):</b> Generating <code>G={S,A}</code> (since <code>B,C</code> never derive terminals; remove <code>B,C</code> and <code>S→aBB</code>). Reachable <code>R={S,A}</code>. Reduced: <code>S→aA|a, A→aaA|aa</code>.<br>
+          <b>4–5) CNF:</b> Let <code>T<sub>a</sub>→a</code> (<b>keep <code>S→a</code>!</b>) &amp; <code>D₁→T<sub>a</sub>A</code> ⇒ <code>S→T<sub>a</sub>A|a, A→T<sub>a</sub>D₁|T<sub>a</sub>T<sub>a</sub>, D₁→T<sub>a</sub>A, T<sub>a</sub>→a</code>. ✓
+        </div>
+
+        <div class="sub">3. CYK 算法（Linz 记号）、GNF、二义性与 s-grammar</div>
+        <div class="thm">
+          <b>CYK Algorithm (<code>O(n³)</code>, CNF required, Linz Ch. 6):</b> For <code>w=w₁…w<sub>n</sub></code>, define <code>V[i,j]={A∈V : A⇒*w[i..j]}</code>.<br>
+          • <b>Base (<code>i=j</code>):</b> <code>V[i,i] = {A : A→w<sub>i</sub> ∈ P}</code>.<br>
+          • <b>Recurrence (<code>i &lt; j</code>):</b> <code>V[i,j] = {A : ∃k∈[i,j−1], B∈V[i,k], C∈V[k+1,j], A→BC ∈ P}</code> (<b class="hl">AB ≠ BA!</b>).<br>
+          • <b>Decision:</b> <code>w∈L(G) ⇔ S∈V[1,n]</code> (右上角！check <code>λ</code> separately via original grammar). <i>沿主对角线往右上逐斜线填！</i>
+        </div>
+        <div class="cyk-pair">
+          <div class="cyk-box">
+            <div class="cyk-cap">📊 Lec 6 标准例 <code>baaba</code>（<code>S→AB|BC, A→BA|a, B→CC|b, C→AB|a</code>）</div>
+            <table class="cyk-tbl">
+              <tr><th>i\j</th><th>1(b)</th><th>2(a)</th><th>3(a)</th><th>4(b)</th><th>5(a)</th></tr>
+              <tr><th>i=1</th><td>{B}</td><td>{S,A}</td><td class="empty">∅</td><td class="empty">∅</td><td class="acc">{S,A,C}</td></tr>
+              <tr><th>i=2</th><td class="blank">—</td><td>{A,C}</td><td>{B}</td><td>{B}</td><td>{S,A,C}</td></tr>
+              <tr><th>i=3</th><td class="blank">—</td><td class="blank">—</td><td>{A,C}</td><td>{S,C}</td><td>{B}</td></tr>
+              <tr><th>i=4</th><td class="blank">—</td><td class="blank">—</td><td class="blank">—</td><td>{B}</td><td>{S,A}</td></tr>
+              <tr><th>i=5</th><td class="blank">—</td><td class="blank">—</td><td class="blank">—</td><td class="blank">—</td><td>{A,C}</td></tr>
+            </table>
+          </div>
+          <div class="cyk-box">
+            <div class="cyk-cap">📝 Quiz 4 / Tut 8 <code>cab</code>（<code>S→TX, X→AB, T→c, A→a, B→b</code>）</div>
+            <table class="cyk-tbl">
+              <tr><th>i\j</th><th>1(c)</th><th>2(a)</th><th>3(b)</th></tr>
+              <tr><th>i=1</th><td>{T}</td><td class="empty">∅</td><td class="acc">{S}</td></tr>
+              <tr><th>i=2</th><td class="blank">—</td><td>{A}</td><td>{X}</td></tr>
+              <tr><th>i=3</th><td class="blank">—</td><td class="blank">—</td><td>{B}</td></tr>
+            </table>
+            <div style="font-size:5.6pt;color:var(--muted);margin-top:0.5mm;line-height:1.15">
+              右上角 <code>V[1,5]∋S</code> / <code>V[1,3]∋S</code> ⇒ 接受 ✓；<code>baab</code> 查 <code>V[1,4]=∅</code> ⇒ 拒绝。
+            </div>
+          </div>
+        </div>
+        <ul>
+          <li><b>GNF (<code>A→ax</code>, <code>a∈T, x∈V*</code>)</b>：首变量代换；<b>消直接左递归</b> <code>A→Aα|β ⇒ A→β|βZ, Z→α|αZ</code>。</li>
+          <li><b>s-grammar 三限制</b>：① <code>A→ax</code>；② 无 <code>λ</code>；③ 同 <code>(A,a)</code> 至多 1 条（撞车提左公因子）。</li>
+        </ul>
+        <div class="ans">
+          <span class="ans-tag">EN MODEL</span><b>Ambiguity Proof (e.g., <code>S→SS|d</code>):</b> Pick <code>w=ddd∈L(G)</code>. Two distinct leftmost derivations: (1) <code>S⇒SS⇒SSS⇒dSS⇒ddS⇒ddd</code>; (2) <code>S⇒SS⇒dS⇒dSS⇒ddS⇒ddd</code> (differing at step 2), corresponding to two distinct derivation trees. Hence <code>G</code> is ambiguous.
+        </div>
+        <div class="svg-card">
+          <div class="svg-cap">🌳 例题图示 · CFG 二义性推导树对照（<code>S → SS | d</code> 生成 <code>w = ddd</code> 的两棵不同推导树）</div>
+          <svg viewBox="0 0 360 76" xmlns="http://www.w3.org/2000/svg" style="font-family:Consolas,monospace">
+            <!-- Tree 1 -->
+            <line x1="76" y1="14" x2="46" y2="33" stroke="#48606b" stroke-width="1"/>
+            <line x1="76" y1="14" x2="106" y2="33" stroke="#48606b" stroke-width="1"/>
+            <line x1="46" y1="36" x2="26" y2="54" stroke="#48606b" stroke-width="1"/>
+            <line x1="46" y1="36" x2="66" y2="54" stroke="#48606b" stroke-width="1"/>
+            <line x1="26" y1="56" x2="26" y2="68" stroke="#0f5c5c" stroke-width="1"/>
+            <line x1="66" y1="56" x2="66" y2="68" stroke="#0f5c5c" stroke-width="1"/>
+            <line x1="106" y1="36" x2="106" y2="68" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="76" cy="12" r="7" fill="#edf6f6" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="46" cy="34" r="7" fill="#edf6f6" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="106" cy="34" r="7" fill="#edf6f6" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="26" cy="54" r="7" fill="#edf6f6" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="66" cy="54" r="7" fill="#edf6f6" stroke="#0f5c5c" stroke-width="1"/>
+            <text x="76" y="15" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f5c5c">S</text>
+            <text x="46" y="37" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f5c5c">S</text>
+            <text x="106" y="37" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f5c5c">S</text>
+            <text x="26" y="57" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f5c5c">S</text>
+            <text x="66" y="57" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f5c5c">S</text>
+            <text x="26" y="74" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b33224">d</text>
+            <text x="66" y="74" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b33224">d</text>
+            <text x="106" y="74" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b33224">d</text>
+            <!-- Divider -->
+            <text x="165" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#b33224">≠</text>
+            <text x="165" y="55" text-anchor="middle" font-size="6.8" fill="#5f6d78">结构不同</text>
+            <!-- Tree 2 -->
+            <line x1="254" y1="14" x2="224" y2="33" stroke="#48606b" stroke-width="1"/>
+            <line x1="254" y1="14" x2="284" y2="33" stroke="#48606b" stroke-width="1"/>
+            <line x1="224" y1="36" x2="224" y2="68" stroke="#0f5c5c" stroke-width="1"/>
+            <line x1="284" y1="36" x2="264" y2="54" stroke="#48606b" stroke-width="1"/>
+            <line x1="284" y1="36" x2="304" y2="54" stroke="#48606b" stroke-width="1"/>
+            <line x1="264" y1="56" x2="264" y2="68" stroke="#0f5c5c" stroke-width="1"/>
+            <line x1="304" y1="56" x2="304" y2="68" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="254" cy="12" r="7" fill="#edf6f6" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="224" cy="34" r="7" fill="#edf6f6" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="284" cy="34" r="7" fill="#edf6f6" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="264" cy="54" r="7" fill="#edf6f6" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="304" cy="54" r="7" fill="#edf6f6" stroke="#0f5c5c" stroke-width="1"/>
+            <text x="254" y="15" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f5c5c">S</text>
+            <text x="224" y="37" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f5c5c">S</text>
+            <text x="284" y="37" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f5c5c">S</text>
+            <text x="264" y="57" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f5c5c">S</text>
+            <text x="304" y="57" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f5c5c">S</text>
+            <text x="224" y="74" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b33224">d</text>
+            <text x="264" y="74" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b33224">d</text>
+            <text x="304" y="74" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b33224">d</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- A 面右栏：Lec 7 NPDA / DPDA / LL CFG→NPDA + 示范英文答案 -->
+    <div class="col">
+      <div class="mod">
+        <div class="mod-h hot">
+          <span class="mod-title"><span class="mod-num">LEC 7</span>NPDA、DPDA 与 LL 构造 CFG→NPDA</span>
+          <span class="mod-wt">20–30 pts ★ 年年必考</span>
+        </div>
+
+        <div class="thm">
+          <b>NPDA Formal Def:</b> <code>M=(Q,Σ,Γ,δ,q₀,z,F)</code>, <code>δ: Q×(Σ∪{λ})×Γ → 2<sup>Q×Γ*</sup></code>. Edge <code>a, X → w</code>: read <code>a</code>, pop <code>X</code>, push <code>w</code> (<b>leftmost char of <code>w</code> is new stack top</b>).<br>
+          • <b>Acceptance by Final State (default):</b> <code>L(M)={w : (q₀,w,z) ⊢* (q<sub>f</sub>,λ,s), q<sub>f</sub>∈F}</code> (stack <code>s</code> arbitrary!).<br>
+          • <b>Hard Rules:</b> Keep <code>z</code> (write <code>a,z→Az</code>, <b class="hl">NEVER <code>a,z→A</code>!</b>); NO trap states; Final state ≡ Empty stack ≡ CFG.
+        </div>
+
+        <div class="sub en">1. 示范英文答案 · LL 构造 CFG → 3 态 NPDA（2024–25 Q2 &amp; 2023–24 Q3）</div>
+        <div class="ans">
+          <span class="ans-tag">EN MODEL</span><b>General LL (Top-Down) 3-State Construction (works for ANY CFG, no GNF needed! lec7 p.103–112):</b><br>
+          Given CFG <code>G=(V,T,S,P)</code>, define <code>M=({q₀,q₁,q₂}, T, V∪T∪{z}, δ, q₀, z, {q₂})</code> simulating leftmost derivations:<br>
+          1) <b>Init:</b> <code>δ(q₀, λ, z) = {(q₁, Sz)}</code> (push start symbol <code>S</code> onto <code>z</code>).<br>
+          2) <b>Expand (Predict) at <code>q₁</code>:</b> For every production <code>A→α ∈ P</code>, add <code>(q₁, α) ∈ δ(q₁, λ, A)</code> (if <code>A→λ</code>, write <code>λ, A → λ</code>).<br>
+          3) <b>Match at <code>q₁</code>:</b> For every terminal <code>t ∈ T</code>, add <code>δ(q₁, t, t) = {(q₁, λ)}</code>.<br>
+          4) <b>Accept:</b> <code>δ(q₁, λ, z) = {(q₂, z)}</code>.<br>
+          <span class="em">Worked 2024–25 Q2</span> (<code>S→aABB|aAA, A→aBB|b, B→bBB|A</code>): <code>Q={q₀,q₁,q₂}, Γ={S,A,B,a,b,z}, F={q₂}</code>:<br>
+          • <code>q₀→q₁</code>: <code>λ,z→Sz</code> &nbsp;|&nbsp; <code>q₁→((q₂))</code>: <code>λ,z→z</code><br>
+          • <code>q₁</code> self-loop: <code>λ,S→aABB</code>; <code>λ,S→aAA</code>; <code>λ,A→aBB</code>; <code>λ,A→b</code>; <code>λ,B→bBB</code>; <code>λ,B→A</code>; <code>a,a→λ</code>; <code>b,b→λ</code>.<br>
+          <i>(GNF shortcut if already GNF like 2023–24 Q3 <code>S→aAA, A→aS|bS|a</code>: replace expand+match with <code>a,S→AA; a,A→S; b,A→S; a,A→λ</code>, <code>Γ={S,A,z}</code>. Both 3-state versions are 100% valid!)</i>
+        </div>
+
+        <div class="sub warn">2. DPDA 两条硬准则 + 示范英文答案 · 证 DCFL（2024–25 Q3 / 2023–24 Q5）</div>
+        <div class="note">
+          <b>DPDA Conditions (lec7 p.149):</b> (i) <code>|δ(q,a,b)| ≤ 1</code> ∀<code>q∈Q, a∈Σ∪{λ}, b∈Γ</code>; (ii) If <code>δ(q,λ,b) ≠ ∅</code>, then <code>δ(q,c,b) = ∅</code> ∀<code>c∈Σ</code>.<br>
+          ⚠️ <b><code>Reg ⊊ DCFL ⊊ CFL</code></b> (<code>{wwᴿ}</code>, <code>{aⁿbⁿ}∪{aⁿb²ⁿ}</code> ∉ DCFL). <b>证 DCFL 必造 DPDA + 验证双准则</b>，只写 CFG 0 分！
+        </div>
+        <div class="ans">
+          <span class="ans-tag">EN MODEL</span><b>2024–25 Q3: Show <code>L={aⁿbᵐ : n &lt; m}</code> is DCFL (3-state DPDA, <code>F={q₂}</code>):</b><br>
+          Construct <code>M=({q₀,q₁,q₂},{a,b},{A,z},δ,q₀,z,{q₂})</code>: <code>q₀</code>: <code>a,z→Az; a,A→AA; b,A→λ→q₁; b,z→z→((q₂))</code> | <code>q₁</code>: <code>b,A→λ; b,z→z→((q₂))</code> | <code>((q₂))</code>: <code>b,z→z</code>.<br>
+          <b>Justification:</b> <i>"<code>M</code> has no <code>λ</code>-transitions (Condition 2 holds vacuously) and <code>|δ(q,c,X)|≤1</code> for all <code>(q,c,X)</code> (Condition 1 holds). Since <code>M</code> pushes <code>A</code> for each <code>a</code>, pops <code>A</code> for each <code>b</code>, and enters <code>q₂</code> iff at least one extra <code>b</code> is read on stack top <code>z</code>, <code>L(M)=L</code>; thus <code>L</code> is a DCFL."</i>
+        </div>
+        <div class="ans">
+          <span class="ans-tag">EN MODEL</span><b>2023–24 Q5: Show <code>L={aⁿbᵐ : n &gt; m}</code> is DCFL (Delayed-Push 3-state DPDA, <code>F={q₁,q₂}</code>):</b><br>
+          <b>Trick:</b> 1st <code>a</code> does NOT push (stores surplus 1 in state <code>q₁</code>); zero <code>λ</code>-moves!<br>
+          <code>q₀</code>: <code>a,z→z→((q₁))</code> | <code>((q₁))</code>: <code>a,z→Az; a,A→AA; b,A→λ→((q₂))</code> | <code>((q₂))</code>: <code>b,A→λ</code>. (No <code>b,z</code> edge ⇒ rejects <code>n≤m</code>!).<br>
+          <b>Justification:</b> <i>"No <code>λ</code>-transitions exist and every <code>(q,c,X)</code> has at most one transition; hence <code>M</code> is a DPDA accepting <code>L</code>, so <code>L</code> is a DCFL."</i>
+        </div>
+
+        <div class="sub">3. 期末高频 NPDA 构造速查（2023–26 真题 + HW4）</div>
+        <table>
+          <tr><th>语言 / 题源</th><th>完整转移（初态 <code>q₀</code>，双圈终态）</th><th>关键防坑</th></tr>
+          <tr><td><b>正则借壳 NPDA</b><br><i>2025–26 Q2a/b</i></td><td>先画 DFA/NFA，<b>每条边标 <code>x, z → z</code></b>（栈不动！）<br>• <b>Q2a (含<code>aaa</code>且结尾<code>ab</code>, 6态)</b>: <code>q₀(a/b→q₀; a→q₁)→q₁(a)→q₂(a)→q₃</code>；<code>q₃</code>: <code>a→q₃, b→((q₅))</code>；<code>((q₅))</code>: <code>a→q₃, b→q₄</code>；<code>q₄</code>: <code>a→q₃, b→q₄</code><br>• <b>Q2b (<code>3∤n<sub>b</sub></code>, 3态)</b>: <code>q₀(a→q₀,b→q₁)</code>, <code>((q₁))(a→q₁,b→q₂)</code>, <code>((q₂))(a→q₂,b→q₀)</code></td><td>绝不漏写 <code>, z→z</code>；<code>q₃→q₅</code> 兼容 <code>aaab</code></td></tr>
+          <tr><td><b><code>aⁿbⁿ⁺ᵐcᵐ</code></b><br><i>24–25 Q1.2 (n≥0,m≥1)</i></td><td><code>q₀(a压A)</code> <code>λ,z/A→z/A</code>→<code>q₁(b,A→λ)</code> <code>b,z→Bz</code>→<code>q₂(b,B→BB)</code> <code>λ,B→B</code>→<code>q₃(c,B→λ)</code> <code>λ,z→z</code>→<code>((q₄))</code></td><td><code>b,z→Bz</code> 换币种并强制 <code>m≥1</code></td></tr>
+          <tr><td><code>aⁿb³ⁿ (n≥0)</code><br><code>0ⁿ1²ⁿ (n≥1)</code></td><td><code>aⁿb³ⁿ(n≥0)</code>: <code>q₀: a,z→AAAz; a,A→AAAA; λ,z/A→z/A→q₁</code> | <code>q₁: b,A→λ; λ,z→z→((q₂))</code><br><code>0ⁿ1²ⁿ(n≥1)</code>: <code>q₀: 0,z→XXz; 0,X→XXX; 1,X→λ→q₁</code> | <code>q₁: 1,X→λ; λ,z→z→((q₂))</code></td><td><code>n≥1</code> 禁 <code>λ,z→z</code> 离开初态！</td></tr>
+          <tr><td><code>aⁿcbⁿ (n≥0)</code><br><code>wwᴿ</code> / <code>n<sub>a</sub>=n<sub>b</sub></code></td><td><code>aⁿcbⁿ</code>: <code>q₀(a压A)→q₁(c,z/A→z/A)→q₁(b弹A)→((q₂))</code><br><code>wwᴿ</code>: <code>q₀(a/b压a/b)→q₁(λ,X→X 猜中点)→q₁(a,a/b,b→λ)→((q₂))</code><br><code>n<sub>a</sub>=n<sub>b</sub></code>: <code>q₀</code>(见<code>z</code>压<code>A/B</code>, 同压异弹)→<code>((q<sub>f</sub>))(λ,z→z)</code></td><td><code>q₀</code> 不可直标终态（须 <code>λ,z→z</code> 验底）</td></tr>
+        </table>
+        <div class="svg-card">
+          <div class="svg-cap">🔀 例题状态转移图 · <b>2024–25 Q2 CFG → 3 态 NPDA</b>（上）与 <b>2024–25 Q3 DPDA <code>{aⁿbᵐ:n&lt;m}</code></b>（下）</div>
+          <svg viewBox="0 0 368 160" xmlns="http://www.w3.org/2000/svg" style="font-family:Consolas,monospace">
+            <defs>
+              <marker id="cs-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#36434f"/></marker>
+            </defs>
+            <!-- Top: 2024-25 Q2 CFG -> 3-state NPDA -->
+            <text x="4" y="11" font-size="7.5" font-weight="700" fill="#1d4e89">① CFG→NPDA (24–25 Q2):</text>
+            <line x1="12" y1="54" x2="32" y2="54" stroke="#36434f" stroke-width="1.1" marker-end="url(#cs-arr)"/>
+            <circle cx="44" cy="54" r="10.5" fill="#fff" stroke="#1a232b" stroke-width="1"/>
+            <text x="44" y="57" text-anchor="middle" font-size="8.5" font-weight="700">q₀</text>
+            <line x1="55" y1="54" x2="148" y2="54" stroke="#36434f" stroke-width="1.1" marker-end="url(#cs-arr)"/>
+            <text x="102" y="49" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0f5c5c">λ, z → Sz</text>
+            <circle cx="160" cy="54" r="10.5" fill="#fff" stroke="#1a232b" stroke-width="1"/>
+            <text x="160" y="57" text-anchor="middle" font-size="8.5" font-weight="700">q₁</text>
+            <path d="M153,45 C135,14 185,14 167,43" fill="none" stroke="#36434f" stroke-width="1" marker-end="url(#cs-arr)"/>
+            <rect x="180" y="3" width="184" height="39" rx="3" fill="#f2f6fc" stroke="#b9cce3" stroke-width="0.7"/>
+            <text x="185" y="13" font-size="7" fill="#1d4e89">λ,S→aABB | λ,S→aAA | λ,A→aBB | λ,A→b</text>
+            <text x="185" y="24" font-size="7" fill="#1d4e89">λ,B→bBB  | λ,B→A   | a,a→λ   | b,b→λ</text>
+            <text x="185" y="35" font-size="6.8" fill="#5f6d78">(23–24 Q3 GNF: a,S→AA; a,A→S|λ; b,A→S)</text>
+            <line x1="171" y1="54" x2="296" y2="54" stroke="#36434f" stroke-width="1.1" marker-end="url(#cs-arr)"/>
+            <text x="234" y="50" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0f5c5c">λ, z → z</text>
+            <circle cx="310" cy="54" r="11.5" fill="#e3f3ec" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="310" cy="54" r="8.8" fill="none" stroke="#0f5c5c" stroke-width="0.9"/>
+            <text x="310" y="57" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f5c5c">q₂</text>
+            <line x1="4" y1="73" x2="364" y2="73" stroke="#d4dce2" stroke-width="0.7" stroke-dasharray="3,2"/>
+            <!-- Bottom: 2024-25 Q3 DPDA -->
+            <text x="4" y="84" font-size="7.5" font-weight="700" fill="#b33224">② DPDA {aⁿbᵐ : n&lt;m} (24–25 Q3):</text>
+            <line x1="12" y1="125" x2="32" y2="125" stroke="#36434f" stroke-width="1.1" marker-end="url(#cs-arr)"/>
+            <circle cx="44" cy="125" r="10.5" fill="#fff" stroke="#1a232b" stroke-width="1"/>
+            <text x="44" y="128" text-anchor="middle" font-size="8.5" font-weight="700">q₀</text>
+            <path d="M38,116 C28,99 60,99 50,114" fill="none" stroke="#36434f" stroke-width="1" marker-end="url(#cs-arr)"/>
+            <text x="48" y="98" text-anchor="middle" font-size="6.8" fill="#1a232b">a,z→Az | a,A→AA</text>
+            <line x1="55" y1="125" x2="148" y2="125" stroke="#36434f" stroke-width="1.1" marker-end="url(#cs-arr)"/>
+            <text x="102" y="120" text-anchor="middle" font-size="7.3" fill="#0f5c5c">b, A → λ</text>
+            <circle cx="160" cy="125" r="10.5" fill="#fff" stroke="#1a232b" stroke-width="1"/>
+            <text x="160" y="128" text-anchor="middle" font-size="8.5" font-weight="700">q₁</text>
+            <path d="M154,116 C144,99 176,99 166,114" fill="none" stroke="#36434f" stroke-width="1" marker-end="url(#cs-arr)"/>
+            <text x="160" y="98" text-anchor="middle" font-size="7" fill="#1a232b">b, A → λ</text>
+            <line x1="171" y1="125" x2="296" y2="125" stroke="#36434f" stroke-width="1.1" marker-end="url(#cs-arr)"/>
+            <text x="234" y="120" text-anchor="middle" font-size="7.3" font-weight="700" fill="#0f5c5c">b, z → z</text>
+            <path d="M51,133 C110,149 244,149 302,134" fill="none" stroke="#36434f" stroke-width="1" marker-end="url(#cs-arr)"/>
+            <text x="176" y="156" text-anchor="middle" font-size="7" fill="#0f5c5c">b, z → z (n=0 时直接进 q₂)</text>
+            <circle cx="310" cy="125" r="11.5" fill="#e3f3ec" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="310" cy="125" r="8.8" fill="none" stroke="#0f5c5c" stroke-width="0.9"/>
+            <text x="310" y="128" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f5c5c">q₂</text>
+            <path d="M304,115 C294,98 326,98 316,113" fill="none" stroke="#36434f" stroke-width="1" marker-end="url(#cs-arr)"/>
+            <text x="310" y="97" text-anchor="middle" font-size="7" fill="#0f5c5c">b, z → z</text>
+          </svg>
+        </div>
+        <div class="svg-card">
+          <div class="svg-cap">🔁 补充例题图 · <b>③ 23–24 Q3 LL(GNF)→NPDA</b>（左）与 <b>④ 25–26 Q2b DFA 借壳变 NPDA</b>（右）</div>
+          <svg viewBox="0 0 368 96" xmlns="http://www.w3.org/2000/svg" style="font-family:Consolas,monospace">
+            <!-- Left: 2023-24 Q3 LL(GNF) -> 3-state NPDA -->
+            <text x="3" y="10" font-size="7" font-weight="700" fill="#1d4e89">③ 23–24 Q3 LL(GNF)→NPDA:</text>
+            <line x1="5" y1="48" x2="16" y2="48" stroke="#36434f" stroke-width="1" marker-end="url(#cs-arr)"/>
+            <circle cx="26" cy="48" r="8.5" fill="#fff" stroke="#1a232b" stroke-width="1"/>
+            <text x="26" y="51" text-anchor="middle" font-size="7.6" font-weight="700">q₀</text>
+            <line x1="35" y1="48" x2="74" y2="48" stroke="#36434f" stroke-width="1" marker-end="url(#cs-arr)"/>
+            <text x="54" y="44" text-anchor="middle" font-size="6.6" font-weight="700" fill="#0f5c5c">λ,z→Sz</text>
+            <circle cx="84" cy="48" r="8.5" fill="#fff" stroke="#1a232b" stroke-width="1"/>
+            <text x="84" y="51" text-anchor="middle" font-size="7.6" font-weight="700">q₁</text>
+            <path d="M78,40 C69,26 99,26 90,39" fill="none" stroke="#36434f" stroke-width="0.95" marker-end="url(#cs-arr)"/>
+            <text x="88" y="23" text-anchor="middle" font-size="6.4" fill="#1d4e89">a,S→AA | a,A→S|λ | b,A→S</text>
+            <line x1="93" y1="48" x2="138" y2="48" stroke="#36434f" stroke-width="1" marker-end="url(#cs-arr)"/>
+            <text x="115" y="44" text-anchor="middle" font-size="6.6" font-weight="700" fill="#0f5c5c">λ,z→z</text>
+            <circle cx="148" cy="48" r="9.5" fill="#e3f3ec" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="148" cy="48" r="7.2" fill="none" stroke="#0f5c5c" stroke-width="0.9"/>
+            <text x="148" y="51" text-anchor="middle" font-size="7.6" font-weight="700" fill="#0f5c5c">q₂</text>
+            <text x="4" y="74" font-size="6.3" fill="#36434f">通用LL: λ,S→aAA; λ,A→aS|bS|a; a,a/b,b→λ</text>
+            <text x="4" y="87" font-size="6.4" font-weight="700" fill="#0f5c5c">验 aaa: Sz ⊢ AAz ⊢ Az ⊢ z → q₂ ✔</text>
+            <!-- Divider -->
+            <line x1="181" y1="3" x2="181" y2="93" stroke="#d4dce2" stroke-width="0.7" stroke-dasharray="3,2"/>
+            <!-- Right: 2025-26 Q2b DFA -> NPDA (3 not divides n_b) -->
+            <text x="187" y="10" font-size="7" font-weight="700" fill="#b33224">④ 25–26 Q2b DFA→NPDA (3∤n_b):</text>
+            <line x1="190" y1="62" x2="205" y2="62" stroke="#36434f" stroke-width="1" marker-end="url(#cs-arr)"/>
+            <circle cx="215" cy="62" r="8.5" fill="#fff" stroke="#1a232b" stroke-width="1"/>
+            <text x="215" y="65" text-anchor="middle" font-size="7.6" font-weight="700">q₀</text>
+            <circle cx="276" cy="34" r="9.2" fill="#e3f3ec" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="276" cy="34" r="7" fill="none" stroke="#0f5c5c" stroke-width="0.9"/>
+            <text x="276" y="37" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0f5c5c">q₁</text>
+            <circle cx="336" cy="62" r="9.2" fill="#e3f3ec" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="336" cy="62" r="7" fill="none" stroke="#0f5c5c" stroke-width="0.9"/>
+            <text x="336" y="65" text-anchor="middle" font-size="7.5" font-weight="700" fill="#0f5c5c">q₂</text>
+            <line x1="223" y1="57" x2="266" y2="38" stroke="#36434f" stroke-width="1" marker-end="url(#cs-arr)"/>
+            <text x="236" y="43" text-anchor="middle" font-size="6.4">b,z→z</text>
+            <line x1="285" y1="38" x2="327" y2="57" stroke="#36434f" stroke-width="1" marker-end="url(#cs-arr)"/>
+            <text x="315" y="43" text-anchor="middle" font-size="6.4">b,z→z</text>
+            <line x1="326" y1="62" x2="225" y2="62" stroke="#36434f" stroke-width="1" marker-end="url(#cs-arr)"/>
+            <text x="276" y="71" text-anchor="middle" font-size="6.4">b,z→z</text>
+            <!-- Self loops a, z -> z -->
+            <path d="M210,70 C200,82 222,84 218,71" fill="none" stroke="#36434f" stroke-width="0.9" marker-end="url(#cs-arr)"/>
+            <text x="202" y="88" text-anchor="middle" font-size="6.2" fill="#0f5c5c">a,z→z</text>
+            <path d="M271,25 C265,13 287,13 281,24" fill="none" stroke="#36434f" stroke-width="0.9" marker-end="url(#cs-arr)"/>
+            <text x="303" y="21" text-anchor="middle" font-size="6.2" fill="#0f5c5c">a,z→z</text>
+            <path d="M333,71 C330,84 351,82 341,70" fill="none" stroke="#36434f" stroke-width="0.9" marker-end="url(#cs-arr)"/>
+            <text x="349" y="88" text-anchor="middle" font-size="6.2" fill="#0f5c5c">a,z→z</text>
+            <text x="276" y="93" text-anchor="middle" font-size="6.2" fill="#5f6d78">DFA 每边标 ,z→z 即得 NPDA</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2 (BACK / B 面：Lec 8 CFL 泵引理与闭包 + Lec 9 标准 TM 与伪代码 + Lec 10 变体与可数性) ==================== -->
+<section class="sheet" id="page-2">
+  <header class="sheet-hdr">
+    <div class="title">CSCI3130 Final Cheat Sheet · <span>B 面（Lec 8 CFL 泵引理/证 CFL ＋ Lec 9 标准 TM/伪代码 ＋ Lec 10 变体/UTM/可数性）★ 占分 60%+</span></div>
+    <div class="meta">CUHK 2026–27 Final · 2023–26 Past Finals &amp; HW5 · Full Copy-Ready English Model Proofs</div>
+  </header>
+
+  <div class="cols">
+    <!-- B 面左栏：Lec 8 CFL 泵引理完整定理 + 示范英文证明 + 证 CFL + 闭包/判定 -->
+    <div class="col">
+      <div class="mod">
+        <div class="mod-h hot">
+          <span class="mod-title"><span class="mod-num">LEC 8</span>CFL 泵引理（完整定理 + 英文示范）与证 CFL</span>
+          <span class="mod-wt">30 pts ★ 年年最大头</span>
+        </div>
+
+        <div class="thm">
+          <b>Theorem — Pumping Lemma I for CFLs (lec8 p.43):</b> For any infinite CFL <code>L</code>, <b>∃m ≥ 1</b> s.t. <b>∀w ∈ L</b> with <b>|w| ≥ m</b>, <b>∃u,v,x,y,z</b> with <code>w = uvxyz</code>, <b><code>|vxy| ≤ m</code></b> (sliding window!), <b><code>|vy| ≥ 1</code></b>, and <b><code>∀i ≥ 0, uvⁱxyⁱz ∈ L</code></b>.<br>
+          <b>Pumping Lemma II for Linear Languages (lec8 p.130):</b> Same, except <b><code>|uvyz| ≤ m</code></b> (locks <code>v,y</code> to both ends!).<br>
+          <b>Adversary Game (Contradiction):</b> Assume CFL (unknown <code>m</code>; <b class="hl">rename to <code>p</code> if <code>m</code> is in L!</b>) → <b>WE</b> pick ONE <code>w∈L</code> (<code>|w|≥m</code>) → Opponent picks <b>ANY</b> legal <code>uvxyz</code> (must cover ALL cases!) → <b>WE</b> pick ONE <code>i≥0</code> per case s.t. <code>uvⁱxyⁱz ∉ L</code> → Contradiction!
+        </div>
+
+        <div class="sub en">1. 示范英文答案 · CFL 泵引理标准证明骨架 + 两大真题母版</div>
+        <div class="ans">
+          <span class="ans-tag">EN MODEL</span><b>Universal Opening &amp; Two-Cut Structure (copy verbatim!):</b><br>
+          <i>"Assume for contradiction that <code>L</code> is a CFL. By the Pumping Lemma for CFLs, there exists an integer <code>m ≥ 1</code> such that any <code>w ∈ L</code> with <code>|w| ≥ m</code> can be decomposed as <code>w = uvxyz</code> with <code>|vxy| ≤ m</code>, <code>|vy| ≥ 1</code>, and <code>uvⁱxyⁱz ∈ L</code> for all <code>i ≥ 0</code>. Choose <code>w = [___] ∈ L</code> (clearly <code>|w| ≥ m</code>). Let <code>w = uvxyz</code> be any valid decomposition.<br>
+          • <b>Case 1 (<code>v</code> or <code>y</code> contains ≥2 distinct symbols):</b> Take <code>i = 2</code>. Then <code>uv²xy²z</code> breaks the symbol order of <code>L</code>, so <code>uv²xy²z ∉ L</code>.<br>
+          • <b>Case 2 (each of <code>v, y</code> has ≤1 symbol type):</b> Since <code>|vxy| ≤ m</code>, <code>vxy</code> spans at most two adjacent blocks..."</i><br>
+          <b>[Worked A · 2024–25 Q4(1): <code>L={aⁿbʲcᵏ : n&lt;j, n≤k≤j}</code>]</b> Choose <b><code>w = aᵐbᵐ⁺¹cᵐ⁺¹ ∈ L</code></b>.<br>
+          – <b>Case 2a (<code>vy</code> contains at least one <code>b</code> — pure <code>b</code>, cross <code>ab</code>, or cross <code>bc</code>):</b> Take <b><code>i = 0</code></b>. Since <code>|vxy|≤m</code> and <code>bᵐ⁺¹</code> separates <code>aᵐ</code> and <code>cᵐ⁺¹</code>, <code>vy</code> cannot contain both <code>a</code> and <code>c</code>. Also <code>#<sub>b</sub>(w₀) ≤ m</code>. If <code>vy</code> has no <code>a</code>, then <code>#<sub>b</sub>(w₀) ≤ m = #<sub>a</sub>(w₀)</code> (violates <code>n&lt;j</code>); if <code>vy</code> has no <code>c</code>, then <code>#<sub>b</sub>(w₀) ≤ m &lt; m+1 = #<sub>c</sub>(w₀)</code> (violates <code>k≤j</code>). Thus <code>w₀ ∉ L</code>.<br>
+          – <b>Case 2b (<code>vy</code> is pure <code>a</code> or pure <code>c</code>):</b> Take <b><code>i = 2</code></b>. Pure <code>a</code> gives <code>#<sub>a</sub>(w₂) ≥ m+1 = #<sub>b</sub>(w₂)</code> (breaks <code>n&lt;j</code>); pure <code>c</code> gives <code>#<sub>c</sub>(w₂) ≥ m+2 &gt; #<sub>b</sub>(w₂)</code> (breaks <code>k≤j</code>). Thus <code>w₂ ∉ L</code>. Contradiction! ∎<br>
+          <b>[Worked B · 2025–26 Q3(a): <code>L={aⁿbʲ : n = j²}</code>]</b> Let <b><code>q = max(m, 2)</code></b>, choose <b><code>w = a<sup>q²</sup>b<sup>q</sup> ∈ L</code></b>.<br>
+          – Mixed / pure <code>a</code> / pure <code>b</code>: take <code>i = 2</code> (breaks order or changes only one side of <code>n=j²</code>).<br>
+          – <b>Cross <code>ab</code> (<code>v=a<sup>k₁</sup>, y=b<sup>k₂</sup></code>, <code>k₁,k₂≥1, k₁+k₂≤m≤q</code>):</b> Take <b><code>i = 0</code></b>: <code>w₀ = a<sup>q²−k₁</sup>b<sup>q−k₂</sup></code>. Since <code>k₂≥1, k₁&lt;q, q≥2</code>: <b><code>(q−k₂)² ≤ (q−1)² = q²−2q+1 &lt; q²−q &lt; q²−k₁</code></b> ⇒ <code>(#<sub>b</sub>)² &lt; #<sub>a</sub></code> ⇒ <code>w₀ ∉ L</code>. Contradiction! ∎<br>
+          <b>[Worked C · 2025–26 Q3(b): <code>L={aᵖ : p prime}</code>]</b> Pick prime <code>p ≥ max(m, 2)</code>, <code>w = aᵖ</code>, let <code>|vy|=t∈[1,m]</code>. Take <b><code>i = p+1</code></b>: <code>|uv<sup>p+1</sup>xy<sup>p+1</sup>z| = p + pt = p(1+t)</code> (composite since <code>p≥2, 1+t≥2</code>) ⇒ <code>w<sub>p+1</sub> ∉ L</code>. ∎
+        </div>
+
+        <div class="sub">2. 其余高频非 CFL / 非 Linear 选串与击杀 <code>i</code> 速查</div>
+        <table>
+          <tr><th>题源 / 语言 L</th><th>选串 w</th><th>击杀 i 与核心一句（混序先用 i=2）</th></tr>
+          <tr><td><b>HW5 Q1</b> <code>aⁿbᵐcⁿdᵐ</code></td><td><b><code>aᵖbᵖcᵖdᵖ</code></b></td><td><b><code>i=2</code></b>: 窗口跨 ≤2 块，永不同碰 <code>(a,c)/(b,d)</code></td></tr>
+          <tr><td><b>23–25 Q4/6</b> <code>aⁿb²ⁿaⁿ</code></td><td><code>aᵐb²ᵐaᵐ</code></td><td><b><code>i=2</code></b>: <code>b²ᵐ</code> 隔开前后两段 <code>a</code></td></tr>
+          <tr><td><b>23–24 Q6b</b> <code>0ᵃ1ᵇ2ᶜ(a&lt;b&lt;c)</code></td><td><code>0ᵐ1ᵐ⁺¹2ᵐ⁺²</code></td><td>不含 <code>2</code> 用 <b><code>i=2</code></b>；含 <code>2</code> (无<code>0</code>) 用 <b><code>i=0</code></b></td></tr>
+          <tr><td>Quiz(d) <code>n<sub>a</sub>&lt;n<sub>b</sub>&lt;n<sub>c</sub></code></td><td><code>bᵐ⁺¹aᵐcᵐ⁺²</code></td><td><code>aᵐ</code> 隔开 <code>b,c</code>；无 <code>c</code> 用 <code>i=2</code>，含 <code>c</code> 用 <code>i=0</code></td></tr>
+          <tr><td>Ex8.2 <code>{vv}</code> / Ex8.3 <code>{aⁿ!}</code></td><td><code>aᵐbᵐaᵐbᵐ</code> / <code>a<sup>k!</sup></code></td><td><b><code>i=2</code></b> (<code>k=max(m,2)</code>, <code>k!&lt;k!+t&lt;(k+1)!</code>)</td></tr>
+          <tr><td>Ex8.4 <code>aⁿbⁿ²</code> / Quiz(c) <code>k=jn</code></td><td><code>aᵐbᵐ²</code> / <code>aᵐbᵐcᵐ²</code></td><td>跨段必用 <b><code>i=0</code></b>: <code>(m−k₁)²&lt;m²−k₂</code> / <code>m(m−k)&lt;m²−l</code></td></tr>
+          <tr><td>Ex8.6 <b>PL II</b> <code>n<sub>a</sub>=n<sub>b</sub></code></td><td><code>aᵐb²ᵐaᵐ</code></td><td><code>|uvyz|≤m ⇒ vy</code> 全在两端 <code>a</code>，<b><code>i=2</code></b> 杀！</td></tr>
+        </table>
+
+        <div class="sub en">3. 示范英文答案 · 证明是 CFL（10 pts 大题两大招）+ 闭包与判定</div>
+        <div class="ans">
+          <span class="ans-tag">EN MODEL</span><b>Method 1 — NPDA Construction (2024–25 Q5 &amp; 2025–26 Q4: <code>L={aⁿbʲaᵏbˡ : n+j ≤ k+l}</code>):</b><br>
+          <i>"Since NPDA ≡ CFL, we construct 5-state NPDA <code>M=({q₀..q₄},{a,b},{X,z},δ,q₀,z,{q₄})</code>:"</i><br>
+          • <code>q₀</code> (read <code>aⁿ</code>): <code>a,z→Xz; a,X→XX</code>; <code>q₀→q₁</code>: <code>λ,z→z; λ,X→X</code>.<br>
+          • <code>q₁</code> (read <code>bʲ</code>): <code>b,z→Xz; b,X→XX</code>; <code>q₁→q₂</code>: <code>λ,z→z; λ,X→X</code>.<br>
+          • <code>q₂</code> (read <code>aᵏ</code>): <code>a,X→λ; a,z→z</code>; <code>q₂→q₃</code>: <code>λ,z→z; λ,X→X</code>.<br>
+          • <code>q₃</code> (read <code>bˡ</code>): <code>b,X→λ; b,z→z</code>; <code>q₃→((q₄))</code>: <code>λ,z→z</code>.<br>
+          <i>"Correctness: <code>q₀→q₁</code> pushes <code>n+j</code> copies of <code>X</code> for <code>aⁿbʲ</code>; <code>q₂→q₃</code> reads <code>aᵏbˡ</code>, popping at most one <code>X</code> per symbol and allowing extra symbols on <code>z</code>. <code>M</code> reaches <code>q₄</code> iff all <code>X</code>'s are popped (<code>n+j ≤ k+l</code>). Hence <code>L(M)=L</code> is a CFL."</i>
+        </div>
+        <div class="ans">
+          <span class="ans-tag">EN MODEL</span><b>Method 2 — Regular Closure (2023–24 Q4: <code>L={aⁿbⁿ : 5∤n}</code> / HW5 Q4):</b><br>
+          <i>"Let <code>L₁={aⁿbⁿ : n≥0}</code> (CFL via <code>S→aSb|λ</code>) and <code>R=L((a⁵)*(a+a²+a³+a⁴)b*)={aᵏbˡ : 5∤k}</code> (regular).<br>
+          • (⊆) If <code>w∈L₁∩R</code>, then <code>w=aⁿbⁿ</code> (by <code>L₁</code>) and <code>5∤n</code> (by <code>R</code>), so <code>w∈L</code>.<br>
+          • (⊇) If <code>w∈L</code>, then <code>w=aⁿbⁿ</code> with <code>n=5q+r</code> (<code>r∈{1,2,3,4}</code>), so <code>w∈L₁</code> and <code>w=(a⁵)<sup>q</sup>a<sup>r</sup>bⁿ∈R</code> ⇒ <code>w∈L₁∩R</code>.<br>
+          Thus <code>L = L₁∩R</code>. By closure of CFLs under intersection with regular languages, <code>L</code> is a CFL."</i>
+        </div>
+        <p><b>Closure &amp; Decision:</b> Closed: <code>∪, ·, *, ∩Reg, −Reg</code>; <b>NOT closed</b>: <code>∩, complement, −</code> (<code>aⁿbⁿcᵐ ∩ aᵐbⁿcⁿ</code>). Decision: Membership (CNF+CYK <code>O(n³)</code>); Emptiness (<code>S∉G</code>); <b>Infiniteness</b> (remove useless, <code>λ</code>, unit → dependency graph has directed cycle ⇔ infinite); Equivalence = Undecidable.</p>
+      </div>
+    </div>
+
+    <!-- B 面右栏：Lec 9 标准 TM & 伪代码 + Lec 10 变体、UTM 与可数性示范英文证明 -->
+    <div class="col">
+      <div class="mod">
+        <div class="mod-h hot">
+          <span class="mod-title"><span class="mod-num">LEC 9</span>标准单带 TM、伪代码与必考母图</span>
+          <span class="mod-wt">20–30 pts ★</span>
+        </div>
+
+        <div class="thm">
+          <b>Standard TM:</b> <code>M=(Q,Σ,Γ,δ,q₀,◊,F)</code>, <code>δ: Q×Γ → Q×Γ×{L,R}</code>. ID <code>x₁qx₂</code> (head scans 1st char of <code>x₂</code>).<br>
+          <b>5 Hard Rules:</b> ① Deterministic, NO <code>λ</code>; ② <b class="hl">ONLY <code>L/R</code> (NO <code>S</code>!)</b>; ③ No trap states; ④ <b class="hl">Final states have ZERO outgoing edges</b>; ⑤ Reject = halt in non-final OR <b>infinite loop</b> (e.g., <code>a,a,R; b,b,L</code> on <code>ab</code>).<br>
+          <b>Function TM (<code>q₀w ⊢* q<sub>f</sub> f(w)</code>):</b> Unary <code>n=1ⁿ</code> (<code>0</code>=blank), <b class="hl">erase ALL aux symbols &amp; halt at leftmost char of <code>f(w)</code>!</b>
+        </div>
+
+        <div class="sub en">1. 示范英文答案 · TM 伪代码 &amp; 正则语言 TM（2024–26 连续两年必考！）</div>
+        <div class="ans">
+          <span class="ans-tag">EN MODEL</span><b>2024–25 Q7 &amp; 2025–26 Q6: TM Pseudocode for <code>f(x) = max(0, x−2)</code> (Unary <code>1ˣ</code>, <code>0</code>=blank):</b><br>
+          <i>Input: unary integer <code>x</code> represented as <code>1ˣ</code> (<code>◊</code> if <code>x=0</code>), head at leftmost cell.</i><br>
+          1. Scan cell 1: if <code>◊</code> (<code>x=0</code>), halt (tape is blank = <code>0</code>); else write <code>◊</code> and move <code>R</code>.<br>
+          2. Scan cell 2: if <code>◊</code> (<code>x=1</code>), halt (tape is blank = <code>0</code>); else write <code>◊</code> and move <code>R</code>.<br>
+          3. Scan cell 3: if <code>◊</code> (<code>x=2</code>), halt (tape is blank = <code>0</code>); else (<code>1</code>, so <code>x&gt;2</code>) keep <code>1</code> and halt (tape contains <code>1<sup>x−2</sup></code> with head at its leftmost <code>1</code>).<br>
+          <i>(Standard TM without <code>S</code>, 5 states <code>F={q₃}</code>: <code>q₀</code>: <code>◊,◊,R→((q₃)); 1,◊,R→q₁</code> | <code>q₁</code>: <code>◊,◊,R→((q₃)); 1,◊,R→q₂</code> | <code>q₂</code>: <code>◊,◊,R→((q₃)); 1,1,R→q<sub>b</sub></code> | <code>q<sub>b</sub></code>: <code>∀c∈{1,◊}, c,c,L→((q₃))</code>.)</i>
+        </div>
+        <div class="ans">
+          <span class="ans-tag">EN MODEL</span><b>Regular TM Rule: NEVER loop on <code>q<sub>f</sub></code> — only enter <code>((q<sub>f</sub>))</code> on blank <code>◊,◊,R</code>!</b><br>
+          • <b>2025–26 Q5 <code>{ab(ba)*}</code> (≤6 states → 5 states, <code>F={q₄}</code>):</b> <code>q₀: a,a,R→q₁</code> | <code>q₁: b,b,R→q₂</code> | <code>q₂: ◊,◊,R→((q₄)); b,b,R→q₃</code> | <code>q₃: a,a,R→q₂</code>. (<code>q₄</code> has no outgoing edges ✓)<br>
+          • <b>2024–25 Q6 <code>{aaaa*b*}</code> (6 states, <code>F={q₅}</code>):</b> <code>q₀→q₁→q₂→q₃</code> (3× <code>a,a,R</code>) | <code>q₃: a,a,R; b,b,R→q₄; ◊,◊,R→((q₅))</code> | <code>q₄: b,b,R; ◊,◊,R→((q₅))</code>.
+        </div>
+
+        <div class="sub">2. 7 台经典标准单带 TM 速抄（含 2023–24 Q7 &amp; HW5 Q3）</div>
+        <div class="tip"><b>① <code>aⁿbⁿ (n≥1)</code> (5态):</b> <code>q₀:a,x,R→q₁; y,R→q₃</code> | <code>q₁:a/y,R; b,y,L→q₂</code> | <code>q₂:a/y,L; x,R→q₀</code> | <code>q₃:y,R; ◊,L→((q₄))</code></div>
+        <div class="tip"><b>② <code>aⁿbⁿcⁿ (n≥0)</code> (7态):</b> <code>q₀:◊,R→((q₆))</code><i>(n≥1删)</i><code>; a,x,R→q₁; y,R→q₄</code> | <code>q₁:a/y,R; b,y,R→q₂</code> | <code>q₂:b/z,R; c,z,L→q₃</code> | <code>q₃:a/b/y/z,L; x,R→q₀</code> | <code>q₄:y,R; z,R→q₅</code> | <code>q₅:z,R; ◊,L→((q₆))</code></div>
+        <div class="tip"><b>③ <code>wwᴿ ({0,1}*)</code> (7态):</b> <code>q₀:◊,R→((q₆)); 0,◊,R→q₁; 1,◊,R→q₂</code> | <code>q₁/q₂:0/1,R; ◊,L→q₃/q₄</code> | <code>q₃/q₄:0/1,◊,L→q₅</code> | <code>q₅:0/1,L; ◊,R→q₀</code></div>
+        <div class="tip"><b>④ <code>0ᵃ1ᵇ2ᶜ (a+c=b)</code> (23–24 Q7 · 9态):</b> Phase1 <code>q₀(◊→((q₈)); 0,R; 1→q₁; 2→q₂) → q₁(1,R; 2→q₂; ◊,L→q₃) → q₂(2,R; ◊,L→q₃) → q₃(0/1/2,L; ◊,R→q₄)</code> | Phase2 <code>q₄(X/Y/Z,R; 0,X,R→q₅; 1,Y,R→q₇; ◊,L→((q₈)))</code> | <code>q₅(0/Y,R; 1,Y,L→q₆)</code> | <code>q₇(1/Z,R; 2,Z,L→q₆)</code> | <code>q₆(all L; ◊,R→q₄)</code></div>
+        <div class="tip"><b>⑤ <code>x+y</code> (5态 <code>1ˣ01ʸ→1ˣ⁺ʸ0</code>):</b> <code>q₀:1,R; 0,1,R→q₁</code> | <code>q₁:1,R; ◊,L→q₂</code> | <code>q₂:1,0,L→q₃</code> | <code>q₃:1,L; ◊,R→((q₄))</code> &nbsp;<b>⑥ <code>2x</code> (4态):</b> <code>q₀:1,$,R; ◊,L→q₁</code> | <code>q₁:1,L; $,1,R→q₂; ◊,R→((q₃))</code> | <code>q₂:1,R; ◊,1,L→q₁</code></div>
+        <div class="tip"><b>⑦ <code>m∸n</code> (7态):</b> <code>q₀:1/0,R; ◊,L→q₁</code> | <code>q₁:1,◊,L→q₂; 0,◊,L→q₅</code> | <code>q₂:1/0,L; ◊,R→q₃</code> | <code>q₃:1,◊,R→q₀; 0,◊,R→q₄</code> | <code>q₄:1,◊,R; ◊,L→((q₆))</code> | <code>q₅:1,L; ◊,R→((q₆))</code> &nbsp;|&nbsp; <b><code>f(w)=wᴿ</code> (HW5 Q3 · 7态):</b> <code>q₀</code>立<code>#</code>→<code>q₁</code>倒找<code>0/1→X</code>→<code>q₂/q₃</code>写右端→<code>q₄</code>回<code>#</code>→<code>q₅</code>擦<code>X,#</code>右移停<code>((q₆))</code></div>
+        <div class="svg-card">
+          <div class="svg-cap">⚙️ 例题图灵机状态转移图 · <b>① 2025–26 Q5 <code>{ab(ba)*}</code></b>（上 · 正则 TM）与 <b>② Ex 9.7 <code>{aⁿbⁿ}</code></b>（下 · 划标记 TM）</div>
+          <svg viewBox="0 0 380 113" xmlns="http://www.w3.org/2000/svg" style="font-family:Consolas,monospace">
+            <defs>
+              <marker id="tm-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#36434f"/></marker>
+            </defs>
+            <!-- Top: 2025-26 Q5 {ab(ba)*} -->
+            <text x="3" y="9" font-size="7" font-weight="700" fill="#1d4e89">① 25–26 Q5 {ab(ba)*} (≤6态):</text>
+            <line x1="8" y1="33" x2="22" y2="33" stroke="#36434f" stroke-width="1" marker-end="url(#tm-arr)"/>
+            <circle cx="32" cy="33" r="8.5" fill="#fff" stroke="#1a232b" stroke-width="1"/>
+            <text x="32" y="36" text-anchor="middle" font-size="7.6" font-weight="700">q₀</text>
+            <line x1="41" y1="33" x2="86" y2="33" stroke="#36434f" stroke-width="1" marker-end="url(#tm-arr)"/>
+            <text x="64" y="29" text-anchor="middle" font-size="6.8">a,a,R</text>
+            <circle cx="96" cy="33" r="8.5" fill="#fff" stroke="#1a232b" stroke-width="1"/>
+            <text x="96" y="36" text-anchor="middle" font-size="7.6" font-weight="700">q₁</text>
+            <line x1="105" y1="33" x2="150" y2="33" stroke="#36434f" stroke-width="1" marker-end="url(#tm-arr)"/>
+            <text x="128" y="29" text-anchor="middle" font-size="6.8">b,b,R</text>
+            <circle cx="160" cy="33" r="8.5" fill="#fff" stroke="#1a232b" stroke-width="1"/>
+            <text x="160" y="36" text-anchor="middle" font-size="7.6" font-weight="700">q₂</text>
+            <path d="M169,30 Q202,22 234,30" fill="none" stroke="#36434f" stroke-width="1" marker-end="url(#tm-arr)"/>
+            <text x="202" y="23" text-anchor="middle" font-size="6.8">b,b,R</text>
+            <circle cx="244" cy="33" r="8.5" fill="#fff" stroke="#1a232b" stroke-width="1"/>
+            <text x="244" y="36" text-anchor="middle" font-size="7.6" font-weight="700">q₃</text>
+            <path d="M235,37 Q202,47 170,37" fill="none" stroke="#36434f" stroke-width="1" marker-end="url(#tm-arr)"/>
+            <text x="202" y="50" text-anchor="middle" font-size="6.8">a,a,R</text>
+            <path d="M167,25 C205,10 285,10 328,25" fill="none" stroke="#0f5c5c" stroke-width="1.1" marker-end="url(#tm-arr)"/>
+            <text x="248" y="9" text-anchor="middle" font-size="6.8" font-weight="700" fill="#0f5c5c">◊, ◊, R (零出边)</text>
+            <circle cx="337" cy="33" r="9.5" fill="#e3f3ec" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="337" cy="33" r="7.2" fill="none" stroke="#0f5c5c" stroke-width="0.9"/>
+            <text x="337" y="36" text-anchor="middle" font-size="7.6" font-weight="700" fill="#0f5c5c">q₄</text>
+            <line x1="3" y1="54" x2="376" y2="54" stroke="#d4dce2" stroke-width="0.7" stroke-dasharray="3,2"/>
+            <!-- Bottom: Ex 9.7 {a^n b^n} (5 states, zero-crossing layout) -->
+            <text x="3" y="63" font-size="7" font-weight="700" fill="#b33224">② Ex 9.7 {aⁿbⁿ} (5态):</text>
+            <circle cx="28" cy="87" r="9.5" fill="#e3f3ec" stroke="#0f5c5c" stroke-width="1"/>
+            <circle cx="28" cy="87" r="7.2" fill="none" stroke="#0f5c5c" stroke-width="0.9"/>
+            <text x="28" y="90" text-anchor="middle" font-size="7.6" font-weight="700" fill="#0f5c5c">q₄</text>
+            <line x1="88" y1="87" x2="40" y2="87" stroke="#0f5c5c" stroke-width="1" marker-end="url(#tm-arr)"/>
+            <text x="64" y="83" text-anchor="middle" font-size="6.8" font-weight="700" fill="#0f5c5c">◊,◊,L</text>
+            <circle cx="98" cy="87" r="8.5" fill="#fff" stroke="#1a232b" stroke-width="1"/>
+            <text x="98" y="90" text-anchor="middle" font-size="7.6" font-weight="700">q₃</text>
+            <path d="M93,79 C84,65 112,65 103,78" fill="none" stroke="#36434f" stroke-width="0.95" marker-end="url(#tm-arr)"/>
+            <text x="98" y="64" text-anchor="middle" font-size="6.5">y,y,R</text>
+            <line x1="162" y1="87" x2="109" y2="87" stroke="#36434f" stroke-width="1" marker-end="url(#tm-arr)"/>
+            <text x="136" y="83" text-anchor="middle" font-size="6.8">y,y,R</text>
+            <line x1="150" y1="69" x2="164" y2="80" stroke="#36434f" stroke-width="1" marker-end="url(#tm-arr)"/>
+            <circle cx="172" cy="87" r="8.5" fill="#fff" stroke="#1a232b" stroke-width="1"/>
+            <text x="172" y="90" text-anchor="middle" font-size="7.6" font-weight="700">q₀</text>
+            <line x1="181" y1="87" x2="236" y2="87" stroke="#36434f" stroke-width="1" marker-end="url(#tm-arr)"/>
+            <text x="209" y="83" text-anchor="middle" font-size="6.8">a,x,R</text>
+            <circle cx="246" cy="87" r="8.5" fill="#fff" stroke="#1a232b" stroke-width="1"/>
+            <text x="246" y="90" text-anchor="middle" font-size="7.6" font-weight="700">q₁</text>
+            <path d="M241,79 C232,65 260,65 251,78" fill="none" stroke="#36434f" stroke-width="0.95" marker-end="url(#tm-arr)"/>
+            <text x="246" y="64" text-anchor="middle" font-size="6.5">a,a,R | y,y,R</text>
+            <line x1="255" y1="87" x2="312" y2="87" stroke="#36434f" stroke-width="1" marker-end="url(#tm-arr)"/>
+            <text x="284" y="83" text-anchor="middle" font-size="6.8">b,y,L</text>
+            <circle cx="322" cy="87" r="8.5" fill="#fff" stroke="#1a232b" stroke-width="1"/>
+            <text x="322" y="90" text-anchor="middle" font-size="7.6" font-weight="700">q₂</text>
+            <path d="M317,79 C308,65 336,65 327,78" fill="none" stroke="#36434f" stroke-width="0.95" marker-end="url(#tm-arr)"/>
+            <text x="322" y="64" text-anchor="middle" font-size="6.5">a,a,L | y,y,L</text>
+            <path d="M315,94 C275,105 219,105 179,94" fill="none" stroke="#36434f" stroke-width="1" marker-end="url(#tm-arr)"/>
+            <text x="247" y="111" text-anchor="middle" font-size="6.8">x,x,R</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="mod">
+        <div class="mod-h hot">
+          <span class="mod-title"><span class="mod-num">LEC 10</span>TM 变体、UTM、可数性与压轴英文证明</span>
+          <span class="mod-wt">10–15 pts ★ 压轴</span>
+        </div>
+
+        <ul>
+          <li><b>Simulations (All ≡ Standard TM!):</b> Stay (<code>L</code> then <code>∀x,R</code>); <code>k</code>-track (<code>Γᵏ</code>); Semi-infinite (2-track fold + <code>#</code>); <b><code>k</code>-tape (<code>2k</code> tracks: content + <code>0/1</code> head marker; speeds <code>O(n²)→O(n)</code>)</b>; <b>NTM → DTM via BFS</b> (<i>"DFS fails because a non-accepting branch may loop forever and trap DFS, whereas BFS explores level by level and finds any finite accepting branch."</i>). <b>Determinism:</b> <code>NFA≡DFA | <b>NPDA⊋DPDA</b> | NTM≡DTM</code>.</li>
+          <li><b>UTM &amp; Hierarchy:</b> 3 tapes (<code>⟨M⟩</code>, simulated tape, state); binary unary encoding (<code>0</code>-sep fields, <code>00</code>-sep rules) ⇒ <b>all TMs are countable</b> (Proper Order: length-first then lex). <b>LBA</b> = NTM bounded by <code>[,]</code> (<code>O(n)</code> space, CSL) ⇒ <code>Reg ⊊ DCFL ⊊ CFL ⊊ CSL ⊊ RE ⊊ All</code>.</li>
+        </ul>
+
+        <div class="sub en">示范英文答案 · 可数性 &amp; 对角线压轴题（2024–26 连续两年！）</div>
+        <div class="ans">
+          <span class="ans-tag">EN MODEL</span><b>2025–26 Q7: Prove <code>P(ℕ)</code> is uncountable (Cantor's Diagonalization):</b><br>
+          <i>"Let <code>ℕ={1,2,3,…}</code>. Assume for contradiction that <code>P(ℕ)</code> is countable. Since <code>P(ℕ)</code> is infinite, we can enumerate all subsets of <code>ℕ</code> as <code>S₁, S₂, S₃, …</code>. Define the diagonal set <b><code>D = {i ∈ ℕ : i ∉ Sᵢ}</code></b>. Clearly <code>D ⊆ ℕ</code>, so <b><code>D ∈ P(ℕ)</code></b>. Thus there exists some <code>k ∈ ℕ</code> such that <code>D = S<sub>k</sub></code>. Consider whether <code>k ∈ D</code>: if <code>k ∈ D</code> then <code>k ∉ S<sub>k</sub> = D</code>; if <code>k ∉ D = S<sub>k</sub></code> then <code>k ∈ D</code>. Hence <code>k ∈ D ⇔ k ∉ S<sub>k</sub> ⇔ k ∉ D</code>, a contradiction. Therefore, <code>P(ℕ)</code> is uncountable. ∎"</i> (Same proof for <code>2<sup>Σ*</sup></code> using Proper Order <code>w₁,w₂,…</code> and <code>L<sub>D</sub>={wᵢ : wᵢ∉Lᵢ}</code>!)
+        </div>
+        <div class="ans">
+          <span class="ans-tag">EN MODEL</span><b>2024–25 Q8: Prove <code>ℕ × ℕ</code> is countable (Diagonal Enumeration):</b><br>
+          <i>"Let <code>ℕ={1,2,3,…}</code>. Arrange <code>ℕ×ℕ</code> in an infinite 2D grid and partition it into finite diagonals <code>D<sub>s</sub> = {(i,j) ∈ ℕ×ℕ : i+j = s}</code> for <code>s = 2, 3, 4, …</code> (each <code>D<sub>s</sub></code> has <code>s−1</code> pairs). Enumerate pairs by increasing <code>s</code> and increasing <code>i</code>: <code>(1,1), (1,2), (2,1), (1,3), (2,2), (3,1), …</code>. Since each <code>D<sub>s</sub></code> is finite (hence countable) and finite unions of countable sets are countable, every pair <code>(a,b) ∈ ℕ×ℕ</code> lies on <code>D<sub>a+b</sub></code> and is reached in finitely many steps, yielding a bijection <code>f(i,j) = (i+j−2)(i+j−1)/2 + i</code> with <code>ℕ</code>. Thus <code>ℕ×ℕ</code> is countable. ∎"</i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- B 面底部通栏：交卷前 20 秒 6 条极限防丢分清单 -->
+  <div class="guard-grid">
+    <div><b>✓ 1. CNF</b>: 序 <code>λ→Unit→先G后R</code>; <code>A→a</code>保留; CYK <code>AB≠BA</code></div>
+    <div><b>✓ 2. PDA/DCFL</b>: 正则借壳写<code>x,z→z</code>; 证DCFL必造DPDA+验双准则</div>
+    <div><b>✓ 3. 泵引理</b>: 题含<code>m</code>改<code>p</code>; <code>n&lt;j,n≤k≤j</code>含<code>b</code>用<code>i=0</code>; 平方<code>i=0</code>; 素数<code>i=p+1</code></div>
+    <div><b>✓ 4. 证CFL</b>: <code>aⁿbʲaᵏbˡ</code>用5态NPDA; Regular Closure必写<code>⊆,⊇</code></div>
+    <div><b>✓ 5. 标准TM</b>: <b>无S、无λ、终态0出边</b>(正则见<code>◊</code>进<code>q<sub>f</sub></code>); 函数机清场+停最左</div>
+    <div><b>✓ 6. 压轴证明</b>: <code>P(ℕ)</code>必写<code>D∈P(ℕ)</code>; <code>ℕ×ℕ</code>斜线<code>i+j=s</code>; NTM用<b>BFS</b>非DFS</div>
+  </div>
+</section>
+
+</div>
+
+<script>
+document.querySelectorAll('[data-size]').forEach(btn => {
+  btn.onclick = () => {
+    document.body.classList.remove('compact', 'large');
+    const v = btn.dataset.size;
+    if (v === 'compact' || v === 'large') document.body.classList.add(v);
+    document.querySelectorAll('[data-size]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  };
+});
+
+(function initZoom() {
+  const wrap = document.querySelector('.sheets-wrap');
+  const slider = document.getElementById('zoom-slider');
+  const valEl = document.getElementById('zoom-val');
+  const ZOOM_KEY = 'csci3130_cheatsheet_zoom_pct';
+  let pct = 100;
+
+  function applyZoom(nextPct, save = true) {
+    pct = Math.max(50, Math.min(250, Math.round(nextPct)));
+    wrap.style.setProperty('--zoom', (pct / 100).toFixed(2));
+    slider.value = pct;
+    valEl.textContent = pct + '%';
+    if (save) {
+      try { localStorage.setItem(ZOOM_KEY, String(pct)); } catch {}
+    }
+  }
+
+  try {
+    const saved = parseInt(localStorage.getItem(ZOOM_KEY), 10);
+    if (saved >= 50 && saved <= 250) applyZoom(saved, false);
+  } catch {}
+
+  slider.addEventListener('input', () => applyZoom(Number(slider.value)));
+  document.getElementById('zoom-in').onclick = () => applyZoom(pct + 15);
+  document.getElementById('zoom-out').onclick = () => applyZoom(pct - 15);
+  valEl.onclick = () => applyZoom(100);
+  document.getElementById('zoom-fit').onclick = () => {
+    const sheet = document.querySelector('.sheet');
+    if (!sheet) return;
+    const baseWidth = sheet.offsetWidth || 794;
+    const avail = Math.max(360, window.innerWidth - 48);
+    applyZoom(Math.floor((avail / baseWidth) * 100));
+  };
+
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      applyZoom(pct + (e.deltaY < 0 ? 10 : -10));
+    }
+  }, { passive: false });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target !== slider) return;
+    if (e.key === '=' || e.key === '+') applyZoom(pct + 15);
+    else if (e.key === '-') applyZoom(pct - 15);
+    else if (e.key === '0') applyZoom(100);
+  });
+})();
+</script>
+</body>
+</html>

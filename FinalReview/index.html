@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSCI3130 期末冲刺总控台 · 知识点 + 可视化 + 真题打卡 + 复习计划</title>
+<link rel="stylesheet" href="../web-assets/katex.min.css">
+<link rel="stylesheet" href="assets/review-app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html">CSCI3130 · FINAL HUB</a>
+  <nav class="nav-links" aria-label="期末复习章节">
+    <a href="index.html" class="curr">🏠 总控台</a>
+    <a href="01-有限自动机与子集构造.html">01 FA与子集</a>
+    <a href="02-正则语言与泵引理.html">02 正则泵引理</a>
+    <a href="03-CFG化简与范式CYK.html">03 CFG与CYK</a>
+    <a href="04-下推自动机PDA.html">04 PDA与DPDA</a>
+    <a href="05-CFL性质与泵引理.html">05 CFL性质</a>
+    <a href="06-标准图灵机设计与计算.html">06 图灵机设计</a>
+    <a href="07-图灵机变体_UTM与可数性层级.html">07 变体与可数</a>
+    <a href="近三年期末真题答案.html" style="color:#18574f;font-weight:700">📝 三年真题答案</a>
+    <a href="cheatsheet.html" style="color:#8e5818;font-weight:700">📄 Cheat Sheet</a>
+  </nav>
+  <div class="top-tools">
+    <button type="button" class="pill-btn" id="btn-reset-progress" title="清空本地真题与计划打卡">重置进度</button>
+  </div>
+  <span class="progress" id="progress"></span>
+</header>
+<div class="layout hub-layout">
+  <main class="page">
+    <h1>CSCI3130 期末冲刺总控台（知识点 + 交互可视化 + 真题打卡 + 复习计划）</h1>
+    <div class="hero-meta">
+      <span class="badge ok">✅ 官方范围与近三年原卷双重核验：仅考 Lectures 6–10（M03–M07）</span>
+      <span class="badge warn">⏰ 2026-12-11（周五）17:30–19:00 · 90 分钟闭卷 + 1 张双面 A4 手写 Cheat Sheet</span>
+      <span class="badge">Final 占 40%（HW 10% + Quiz 20% + Mid 30% + Final 40%）</span>
+      <span class="badge danger">已全量整合：2023–24 / 2024–25 / 2025–26 三年期末真题 + 2627T1 HW4–5</span>
+    </div>
+
+    <div class="callout tip">
+      <div class="callout-title">🧠 为什么这样组织？（CSCI3130 期末高分四步闭环）</div>
+      <p>本总控台沿用 <b>「核心定义压缩 → 交互式步进/实时运行可视化 → 两级主动回忆真题（英文原文 + 思路提示 + 标准解析）→ 本地打卡与复习计划追踪」</b> 闭环：</p>
+      <ol>
+        <li><b>聚焦 Lectures 6–10（M03 CNF · M04 PDA/DCFL · M05 CFL 泵引理/性质 · M06 标准 TM · M07 变体/可数性）</b>：经逐页核验 CUHK Library 近三年期末卷（2023–24、2024–25、2025–26），<b>每年 100% 只考 Lec 6–10（M03–M07）</b>，不出 Lec 1–5 独立题，也不考 Lec 11+！但 <b>M01–M02 的 DFA/RE 技巧</b>会借壳出现在 NPDA/TM 与 Regular Closure 题中，作前置速查保留。</li>
+        <li><b>全量真题已就位（57 题，含近三年期末全 22 道大题）</b>：每题带英文原题干（顶部可一键开关）、两级折叠与 <code>不会 / 模糊 / 稳了</code> 打卡，随时在章节内筛选「只看未稳」或「错题/模糊本」。</li>
+        <li><b>手抄 Cheat Sheet 特别提醒</b>：三年期末原卷均明文要求<b>1 张双面 A4 本人手写（handwritten）</b>。下方蓝图与 <a href="cheatsheet.html"><b>cheatsheet.html</b></a> 已按 <b>Lec 6–10 考纲</b>重排双面 A4，压缩前置 FA/RE、腾出全版面给 M03–M07 必考公式与真题模板，可直接 1:1 抄写！</li>
+      </ol>
+    </div>
+
+    <h2>一、全科掌握度总览 &amp; 7 大专题冲刺入口</h2>
+    <div class="viz-box" style="margin-top:12px">
+      <div class="viz-head" style="margin-bottom:8px;padding-bottom:8px">
+        <div>
+          <div class="viz-title">总体真题备考就绪度（汇总 7 大模块共 57 道精选真题 · 其中 M03–M07 期末直考 45 题）</div>
+          <div class="viz-sub" id="hub-overall-sub">正在读取本地打卡进度…</div>
+        </div>
+        <span class="badge ok" id="hub-overall-pct">0%</span>
+      </div>
+      <div class="bar-track" style="height:11px"><div class="bar-fill" id="hub-overall-bar"></div></div>
+    </div>
+
+    <div class="hub-grid" id="hub-mod-grid"></div>
+
+    <h2>二、高频 T/F + 一句话理由「闪电刷题机」</h2>
+    <p>2026–27 T1 期中卷 Problem 1 连出 10 道 T/F 概念陷阱题；下表已将这 10 道原题与 Lec 6–10 全部高频坑合编为 24 张闪卡，碎片时间随时刷一遍：</p>
+    <div class="viz-mount" data-viz="tf-trainer"></div>
+
+    <h2>三、近三年期末真题 × 2627T1 作业「高频母题映射表」</h2>
+    <p>经核对 <b>2023–24、2024–25、2025–26</b> 三年原卷，CSCI3130 期末（90 分钟 / 100 分）题型高度稳定，全部落在 <b>M03–M07（Lec 6–10）</b>（直接打开 <a href="近三年期末真题答案.html"><b>📝 近三年期末真题完整答案（22 题按原卷顺序 + 英文满分示范 + 状态图）→</b></a> · 另见 <a href="../PastExam/期末资料与真题清单.html"><b>近三年真题 PDF 原件与清单 →</b></a>）：</p>
+    <table>
+      <thead>
+        <tr><th>核心母题（分值占比）</th><th>近三年期末真实出题（2023–26）+ 本学期作业</th><th>对应冲刺章</th><th>考场防坑红线</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>CFG 三步化简 + CNF 转换（10–20 分）</b></td><td>2025–26 Q1 · 2023–24 Q1 · HW4 Q1–2 · Mid P5(d)</td><td><a href="03-CFG化简与范式CYK.html">03 CFG与CYK</a></td><td>铁律 <b>消 λ → 消单位 → 先生成 G 后可达 R</b>；单终结符 <code>A→a</code> 原样保留；CYK <code>AB ≠ BA</code></td></tr>
+        <tr><td><b>NPDA 构造 + CFG→NPDA + DCFL 证明（20–30 分）</b></td><td>2025–26 Q2 · 2024–25 Q1–3 · 2023–24 Q2,3,5 · HW4 Q3–4</td><td><a href="04-下推自动机PDA.html">04 PDA与DPDA</a></td><td>正则题借壳 NPDA 全写 <code>x,z→z</code>；<code>aⁿbⁿ⁺ᵐcᵐ</code> 见 <code>z</code> 换压 <code>B</code>；<b>证 DCFL 必造 DPDA</b>（<code>n&gt;m</code> 延迟压栈）</td></tr>
+        <tr><td><b>CFL 泵引理 + 证明语言是 CFL（年年 30 分！）</b></td><td>2025–26 Q3–4 · 2024–25 Q4–5 · 2023–24 Q4,6 · HW5 Q1,4</td><td><a href="05-CFL性质与泵引理.html">05 CFL性质</a></td><td><code>aⁿbʲcᵏ(n&lt;j,n≤k≤j)</code> 含 <code>b</code> 必用 <b><code>i=0</code></b>；<code>aⁿbʲaᵏbˡ(n+j≤k+l)</code> 用 5 态 NPDA 秒杀；Regular Closure 必证双向包含</td></tr>
+        <tr><td><b>标准 TM 识别 + 伪代码函数计算（20–30 分！）</b></td><td>2025–26 Q5–6 · 2024–25 Q6–7 · 2023–24 Q7 · HW5 Q3</td><td><a href="06-标准图灵机设计与计算.html">06 图灵机设计</a></td><td>正则语言 TM <b>唯有见 <code>◊</code> 才进终态</b>（终态零出边）；<b>伪代码算 max(0,x−2)</b> 连续两年考；<code>0ᵃ1ᵇ2ᶜ(a+c=b)</code> 先验序</td></tr>
+        <tr><td><b>可数性 / 幂集对角线 + TM 变体（10–15 分）</b></td><td>2025–26 Q7 (P(ℕ)) · 2024–25 Q8 (ℕ×ℕ) · HW5 Q2</td><td><a href="07-图灵机变体_UTM与可数性层级.html">07 变体与可数</a></td><td><code>ℕ×ℕ</code> 用斜线枚举 <code>i+j=s</code>（别漏有限步说明）；<code>P(ℕ)</code> 用对角线 <code>D={i∉Sᵢ}</code>；<code>NTM≡DTM</code>（BFS）</td></tr>
+        <tr><td><b>前置基础：DFA / RE 设计（隐身拿 15–30 分）</b></td><td>隐身于 2025–26 Q2, Q5 · 2024–25 Q6 · 2023–24 Q4</td><td><a href="01-有限自动机与子集构造.html">01</a> · <a href="02-正则语言与泵引理.html">02</a></td><td>虽不出 Lec 1–5 独立题，但构图手感和 RE 滤网写法直接在 M04/M05/M06 变现</td></tr>
+      </tbody>
+    </table>
+
+    <h2>四、期末分阶段冲刺复习计划（可勾选打卡，进度自动保存）</h2>
+    <div class="callout context" style="margin-bottom:12px">
+      <div class="callout-title">📅 策略原则：100% 锁定 Lectures 6–10（M03–M07），刷透 2023–26 三年原卷 + 手抄 A4 蓝图定稿</div>
+      注：本地已完备同步 <b>Lec 6–10 全部讲义 + HW4–5 + 2023–24 / 2024–25 / 2025–26 三年 CUHK Library 期末原卷</b>（并已验证无 Lec 11+、无独立 Lec 1–5 题）。可直接按下方 7 阶段打卡冲刺！
+    </div>
+
+    <div class="viz-box" style="margin-top:10px">
+      <div class="viz-head" style="margin-bottom:10px;padding-bottom:8px">
+        <div>
+          <div class="viz-title">冲刺计划完成度（共 7 个阶段任务）</div>
+          <div class="viz-sub" id="plan-sub">勾选已完成阶段，进度自动存于浏览器本地</div>
+        </div>
+        <span class="badge ok" id="plan-pct">0 / 7</span>
+      </div>
+      <div class="bar-track" style="height:9px"><div class="bar-fill" id="plan-bar"></div></div>
+      <div class="plan-grid" id="plan-list"></div>
+    </div>
+
+    <h2>五、双面 A4 手写 Cheat Sheet 蓝图（<a href="cheatsheet.html" style="font-size:16px">📄 打开双面 A4 排版底稿 →</a>）</h2>
+    <div class="callout tip" style="margin:10px 0 14px">
+      <div class="callout-title">✍️ 考场实操说明：本页提供严格 2 页 A4 极简高清底稿（附 PDF 导出版）</div>
+      点击 <a href="cheatsheet.html"><b>cheatsheet.html</b></a>（或直接查看已生成的 <a href="cheatsheet.pdf"><b>cheatsheet.pdf</b></a>）即可预览 <b>A 面（M01–M04）+ B 面（M05–M07）</b> 完整浓缩底稿。若期末要求<b>本人手写</b>，请直接按底稿的 4 栏分区照抄高频公式、TM 7 母图与 10 道 CFL 泵引理击杀表，1.5 小时即可高质量抄完！
+    </div>
+    <div class="viz-grid-2" style="gap:18px">
+      <div class="callout cheat" style="margin:0">
+        <div class="callout-title">📄 A4 正面（A 面：前置速查 + M03 CNF/CYK + M04 PDA/DCFL）</div>
+        <ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px;line-height:1.72">
+          <li><b>前置 FA/RE 速查（极简浓缩）</b>：DFA/RE 积木公式，专供 M04/M06 正则伪装题与 M05 Regular Closure 写滤网 <code>R</code></li>
+          <li><b>M03 CFG 化简与 CYK（10–20 分）</b>：化简铁律（消λ→消单位→先G后R）、CNF 5 步（<code>A→a</code> 原样留）与 <code>2n−1</code>、CYK 递推（含 2023–24 / 2025–26 Q1 要点）</li>
+          <li><b>M04 PDA 与 DCFL（20–30 分）</b>：DPDA 两条硬准则、6 类基础 + 3 大期末新招（正则借壳 <code>x,z→z</code>、<code>aⁿbⁿ⁺ᵐcᵐ</code> 换压、<code>n&gt;m</code> 延迟压栈 DPDA）、CFG→NPDA</li>
+        </ul>
+      </div>
+      <div class="callout cheat" style="margin:0">
+        <div class="callout-title">📄 A4 背面（B 面：M05 CFL 性质 + M06 标准 TM + M07 可数性与层级）</div>
+        <ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px;line-height:1.72">
+          <li><b>M05 CFL 性质（年年 30 分）</b>：三类泵引理横评、14 题选串+击杀 <code>i</code> 速查表（含 <code>n&lt;j,n≤k≤j</code> 与 <code>aⁿb²ⁿaⁿ</code>）、<code>aⁿbʲaᵏbˡ(n+j≤k+l)</code> NPDA、Regular Closure、判无穷</li>
+          <li><b>M06 标准 TM（20–30 分）</b>：七元组与 5 铁律、正则 TM 见 <code>◊→q_f</code>、<b>TM 伪代码 <code>max(0,x−2)</code></b>、7 台母图 + <code>0ᵃ1ᵇ2ᶜ(a+c=b)</code></li>
+          <li><b>M07 变体 / UTM / 可数性（10–15 分）</b>：7 大变体口诀、双带 <code>wwᴿ</code>、<b><code>P(ℕ)</code> 不可数对角线模板 + <code>ℕ×ℕ</code> 斜线枚举模板</b>、LBA 与乔姆斯基 4 层</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="runinfo">CSCI3130 Final Review Suite · 纯离线静态页面 · 配套全课程资料：<a href="../课程笔记索引.html">课程笔记总目录</a> · <a href="../PastExam/期末资料与真题清单.html">近三年真题与资料清单</a> · <a href="../lec8-答题分步教程.html">Lec 8 答题教程</a> · <a href="../lec9-画图灵机分步教程.html">Lec 9 画图灵机教程</a></div>
+  </main>
+</div>
+<script src="assets/visualizers.js"></script>
+<script src="assets/review-app.js"></script>
+<script>
+(function(){
+  const MODS = [
+    { id: 'm3', num: 'MODULE 03 · 期末起点', file: '03-CFG化简与范式CYK.html', title: 'CFG 化简、范式与 CYK ★', weight: '期末 10–20 分 · Lec 6', src: 'HW3–4 · 2023–24 Q1 · 2025–26 Q1', qids: ['m3q1','m3q2','m3q3','m3q4','m3q5','m3q6','m3q7','m3q8'], desc: '推导树与二义性、s-grammar、三大化简铁律（消λ→消单位→先G后R）、CNF/GNF 转换与 CYK 填表。含「CNF 步进器」与「CYK 动态填表器」及近两年真题。' },
+    { id: 'm4', num: 'MODULE 04 · 期末主力', file: '04-下推自动机PDA.html', title: '下推自动机 PDA 与 DPDA ★', weight: '期末 20–30 分 · Lec 7', src: 'HW4 Q3–4 · 2023–26 Final ×7 题', qids: ['m4q1','m4q2','m4q3','m4q4','m4q5','m4q6','m4q7','m4q8','m4q9','m4q10'], desc: 'NPDA 七元组、DPDA 两条硬准则（含 n<m / n>m 延迟压栈）、正则伪装 NPDA、aⁿbⁿ⁺ᵐcᵐ、CFG→NPDA。含「PDA 栈播放器」与「DPDA 诊断器」。' },
+    { id: 'm5', num: 'MODULE 05 · 年年 30 分', file: '05-CFL性质与泵引理.html', title: 'CFL 性质、泵引理与判定 ★', weight: '期末 30 分大头 · Lec 8', src: 'HW5 Q1,4 · 2023–26 Final ×6 题', qids: ['m5q1','m5q2','m5q3','m5q4','m5q5','m5q6','m5q7','m5q8','m5q9','m5q10'], desc: 'CFL/线性泵引理、14 道选串击杀表（含 n<j,n≤k≤j 与 aⁿb²ⁿaⁿ）、aⁿbʲaᵏbˡ(n+j≤k+l) 证 CFL、Regular Closure 与三大判定。含「滑动窗口模拟器」。' },
+    { id: 'm6', num: 'MODULE 06 · 期末大头', file: '06-标准图灵机设计与计算.html', title: '标准图灵机设计与计算 ★', weight: '期末 20–30 分 · Lec 9', src: 'HW5 Q3 · 2023–26 Final ×5 题', qids: ['m6q1','m6q2','m6q3','m6q4','m6q5','m6q6','m6q7','m6q8','m6q9'], desc: '标准 TM 五铁律、正则 TM（见◊→q_f）、TM 伪代码 max(0,x−2)、7 台母图 + 0ᵃ1ᵇ2ᶜ(a+c=b)。含「6 机实时纸带模拟器」。' },
+    { id: 'm7', num: 'MODULE 07 · 期末压轴', file: '07-图灵机变体_UTM与可数性层级.html', title: 'TM 变体、UTM、可数性与层级 ★', weight: '期末 10–15 分 · Lec 10', src: 'HW5 Q2 · 2024–25 Q8 · 2025–26 Q7', qids: ['m7q1','m7q2','m7q3','m7q4','m7q5','m7q6','m7q7','m7q8'], desc: '7 大变体模拟、双带 wwᴿ、UTM 编码、P(ℕ) 不可数对角线与 ℕ×ℕ 斜线枚举、LBA 与乔姆斯基 4 层。含「对角线翻转器」与「乔姆斯基实验室」。' },
+    { id: 'm1', num: 'MODULE 01 · 前置速查', file: '01-有限自动机与子集构造.html', title: '有限自动机与子集构造（前置）', weight: '不单考 · 服务 M04–06', src: 'HW1–2 · Quiz 1–2 · Mid P2', qids: ['m1q1','m1q2','m1q3','m1q4','m1q5','m1q6'], desc: '期末不出 Lec 1–2 独立题，但 2025–26 Q2/Q5、2024–25 Q6 直接考正则状态机设计；含子集构造与 DFA 最小化实验室。' },
+    { id: 'm2', num: 'MODULE 02 · 前置速查', file: '02-正则语言与泵引理.html', title: '正则语言与正则泵引理（前置）', weight: '不单考 · 服务 M05–06', src: 'Quiz 2 · HW3 Q1 · Mid P3–4', qids: ['m2q1','m2q2','m2q3','m2q4','m2q5','m2q6'], desc: '期末不出 Lec 3–4 独立题，但 RE 积木构造直接用于 2023–24 Q4 / HW5 Q4 Regular Closure；含正则泵引理对抗模拟器。' }
+  ];
+
+  const PLAN = [
+    { id: 'p1', day: 'Stage 1 (3h)', title: '攻克 M05 CFL 性质与泵引理（年年 30 分主力）', desc: '跑通滑动窗口模拟器 + HW5 Q1 + 近三年真题 m5q8–m5q10（尤其 aⁿbʲaᵏbˡ 的 5 态 NPDA 与 n<j, n≤k≤j 的 i=0 跨段杀招）；默写 Regular Closure 双向证明。', out: '产出：14 题选串表熟记' },
+    { id: 'p2', day: 'Stage 2 (3h)', title: '攻克 M06 标准图灵机设计（年年 20–30 分）', desc: '在纸带模拟器跑通 6 台母图；重点刷透 2023–26 真题 m6q7–m6q9（正则 TM 的 ◊→q_f 画法、连续两年考的 max(0,x−2) 伪代码、0ᵃ1ᵇ2ᶜ 三段匹配）。', out: '产出：母图 + 伪代码稳过' },
+    { id: 'p3', day: 'Stage 3 (2.5h)', title: '攻克 M04 PDA / DPDA / CFG→NPDA（年年 20–30 分）', desc: '刷完 HW4 Q3–4 + 近三年真题 m4q7–m4q10（正则伪装 NPDA、aⁿbⁿ⁺ᵐcᵐ 换压、n<m 与 n>m 延迟压栈 DPDA、CFG→NPDA），用 DPDA 诊断器自检两条硬准则。', out: '产出：PDA 全套题型满稳' },
+    { id: 'p4', day: 'Stage 4 (2h)', title: '攻克 M03 CFG 化简/CNF 与 M07 可数性/变体（20–35 分）', desc: '手算 2025–26 Q1 与 2023–24 Q1 的完整化简→CNF；默写 2025–26 Q7（P(ℕ) 不可数对角线）与 2024–25 Q8（ℕ×ℕ 斜线枚举）及 HW5 Q2 双带 TM。', out: '产出：CNF + 压轴证明满分' },
+    { id: 'p5', day: 'Stage 5 (1h)', title: '速刷 M01–M02 前置手感 & 24 题 T/F 闪电刷题机', desc: '快速过一遍 DFA 状态设计公式与 RE 积木表，保障 M04/M05/M06 里涉及正则语言的部分零卡壳；刷通本页「24 题 T/F 闪电刷题机」。', out: '产出：正则前置零失误' },
+    { id: 'p6', day: 'Stage 6 (1.5h)', title: '90 分钟全真限时模考（直刷 2025–26 / 2024–25 原卷）', desc: '打开 PastExam/Final/Library/ 下已下载的 2025–26 与 2024–25 原卷，严格按考场 90 分钟闭卷限时手写整卷，对照 M03–M07 解析批改并把卡壳题标为「不会/模糊」。', out: '产出：90 分钟真实控时感' },
+    { id: 'p7', day: 'Stage 7 (2h)', title: '对照蓝图定稿「双面 A4 手写 Cheat Sheet」+ 考前清错题', desc: '打开 cheatsheet.html 按全新 Lec 6–10 分区亲手抄写（重点抄齐 7 台 TM、14 题 CFL 选串表、DCFL 模板、P(ℕ)/ℕ×ℕ 英文骨架）；考前只看手写纸和错题本！', out: '产出：考场手写 A4 成品' }
+  ];
+
+  function renderHub() {
+    const store = ReviewStore.getAll();
+    let totalQ = 0, totalOk = 0, totalFuzzy = 0, totalHard = 0;
+    const grid = document.getElementById('hub-mod-grid');
+    grid.innerHTML = MODS.map(m => {
+      const n = m.qids.length;
+      let ok = 0, fuzzy = 0, hard = 0;
+      m.qids.forEach(id => {
+        if (store[id] === 'ok') ok++;
+        else if (store[id] === 'fuzzy') fuzzy++;
+        else if (store[id] === 'hard') hard++;
+      });
+      totalQ += n; totalOk += ok; totalFuzzy += fuzzy; totalHard += hard;
+      const pct = Math.round((ok / n) * 100);
+      return `<a class="mod-card" href="${m.file}">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="mod-num">${m.num}</span>
+            <span class="q-pts">${m.weight}</span>
+          </div>
+          <div class="mod-name">${m.title}</div>
+          <div class="mod-desc">${m.desc}</div>
+        </div>
+        <div class="mod-foot">
+          <div style="margin-bottom:6px;font-size:11.5px;color:#1a7267;font-weight:600">${m.src}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:5px;font-size:11.5px">
+            <span>稳了 ${ok}/${n} (${pct}%)</span>
+            <span>模糊 ${fuzzy} · 不会 ${hard}</span>
+          </div>
+        </div>
+      </a>`;
+    }).join('');
+    const overall = totalQ ? Math.round((totalOk / totalQ) * 100) : 0;
+    document.getElementById('hub-overall-bar').style.width = overall + '%';
+    document.getElementById('hub-overall-pct').textContent = overall + '% 就绪';
+    document.getElementById('hub-overall-sub').textContent =
+      `已稳固掌握 ${totalOk} / ${totalQ} 题 · 模糊 ${totalFuzzy} 题 · 不会 ${totalHard} 题 · 剩余未打卡 ${totalQ - totalOk - totalFuzzy - totalHard} 题`;
+  }
+
+  function renderPlan() {
+    const pStore = PlanStore.getAll();
+    let doneCnt = 0;
+    const host = document.getElementById('plan-list');
+    host.innerHTML = PLAN.map(item => {
+      const done = !!pStore[item.id];
+      if (done) doneCnt++;
+      return `<label class="plan-item ${done ? 'done' : ''}">
+        <input type="checkbox" class="plan-check" data-pid="${item.id}" ${done ? 'checked' : ''}>
+        <span class="plan-day">${item.day}</span>
+        <div>
+          <div class="plan-title">${item.title}</div>
+          <div class="plan-meta">${item.desc}</div>
+        </div>
+        <span class="plan-out">${item.out}</span>
+      </label>`;
+    }).join('');
+    const pct = Math.round((doneCnt / PLAN.length) * 100);
+    document.getElementById('plan-bar').style.width = pct + '%';
+    document.getElementById('plan-pct').textContent = `${doneCnt} / ${PLAN.length} (${pct}%)`;
+    document.getElementById('plan-sub').textContent = doneCnt === PLAN.length
+      ? '🎉 全部 7 个冲刺阶段已完成！保持节奏，稳稳上考场！'
+      : `已完成 ${doneCnt} 阶段，还剩 ${PLAN.length - doneCnt} 阶段（勾选自动保存在本地）`;
+    host.querySelectorAll('.plan-check').forEach(cb => {
+      cb.onchange = () => { PlanStore.set(cb.dataset.pid, cb.checked); renderPlan(); };
+    });
+  }
+
+  document.getElementById('btn-reset-progress').onclick = () => {
+    if (confirm('确定清空全部 7 章真题掌握度与复习计划打卡记录吗？')) {
+      ReviewStore.clearAll();
+      PlanStore.clearAll();
+      renderHub();
+      renderPlan();
+    }
+  };
+  initReviewPage();
+  renderHub();
+  renderPlan();
+})();
+</script>
+</body>
+</html>
